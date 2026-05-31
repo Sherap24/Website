@@ -1,21 +1,41 @@
 export const siteData = {
   personal: {
     name: "Asahi Lama Sherpa",
-    // Hero headline options considered:
-    // 1. "I build things that predict outcomes before they happen"
-    // 2. "Shipping ML models that actually work in production"
-    // 3. "Building intelligent systems that founders bet on"
-    headline: "Building intelligent systems that founders bet on",
-    
-    // One-liner options considered:
-    // 1. "ML engineer who turns research into shipping code"
-    // 2. "I build, ship, and iterate on intelligent systems"
-    // 3. "Probabilistic models → production systems → measurable impact"
-    // 4. "Building ML systems that solve real problems, not just papers"
-    // 5. "Turning AI research into products people actually use"
-    tagline: "Building ML systems that solve real problems, not just papers",
-    
-    intro: "I ship intelligent systems that deliver measurable impact. From probabilistic match predictors to real-time face recognition, I focus on building things that work in production—not just in notebooks.",
+    headline: "I build machine learning systems that survive outside the notebook.",
+    tagline:
+      "Computer science + mathematics student building data systems, research tools, and product-minded AI projects.",
+    intro:
+      "I ship intelligent systems that deliver measurable impact. From probabilistic match predictors to real-time face recognition, I focus on building things that work in production—not just in notebooks.",
+    hero: {
+      eyebrow: "SYSTEMS · RESEARCH · STORY",
+      ctas: [
+        { label: "Explore Projects", href: "/projects" },
+        { label: "About Me", href: "/about" },
+      ],
+      identity: {
+        engineer: {
+          title: "The Engineer",
+          blurb:
+            "I turn messy data into systems people can inspect, test, and use.",
+          chips: ["Winning XI", "Who's That?", "QuickQuant", "Data pipelines"],
+          href: "/projects",
+          ctaLabel: "View Projects →",
+        },
+        teammate: {
+          title: "The Teammate",
+          blurb:
+            "I make complex work easier to understand, present, and move forward.",
+          chips: [
+            "2× IPDA Debate Champion",
+            "Research presenter",
+            "RA leadership",
+            "Datathon team lead",
+          ],
+          href: "/about",
+          ctaLabel: "View About →",
+        },
+      },
+    },
     
     email: "doc.asahi24@gmail.com",
     github: "https://github.com/Sherap24",
@@ -34,6 +54,8 @@ export const siteData = {
     { label: "Contact", href: "/contact" },
   ],
 
+  // Add projects here — new entries appear on /projects automatically.
+  // Set featured: true to include on the homepage (first N by order; see home.featuredProjectLimit).
   projects: [
     {
       title: "Winning XI",
@@ -129,6 +151,27 @@ Outside of code, I've won national debate championships (2×), led teams to opti
     background: "I combine technical depth (research presentations, competitive ML) with communication skills (national debate champion) and leadership experience (RA, team lead). I'm looking for AI/ML internships where I can ship intelligent systems that matter.",
   },
 
+  home: {
+    /** Max featured projects shown on the homepage (first featured items in array order). */
+    featuredProjectLimit: 3,
+    teasers: {
+      eyebrow: "SELECTED SYSTEMS",
+      title: "Built, measured, shipped",
+      subtitle: "Metrics and method for each project—full case studies on Projects.",
+    },
+  },
+
+  proofStrip: {
+    points: [
+      "2× National IPDA Debate Champion",
+      "2× Research Poster Presenter",
+      "100+ Residents Supported",
+      "$1M+ resource allocation",
+    ],
+    roleCta:
+      "Currently looking for Summer 2026 SWE / ML / Data roles where I can build useful systems and communicate clearly across teams.",
+  },
+
   footer: {
     tagline: "Built with Next.js, TypeScript, and excessive attention to detail.",
     buildNote: "Last deployed: when something broke in production",
@@ -137,3 +180,15 @@ Outside of code, I've won national debate championships (2×), led teams to opti
 
 export type Project = typeof siteData.projects[0];
 export type Achievement = typeof siteData.achievements[0];
+
+/** All projects for /projects — grows as you add to siteData.projects. */
+export function getAllProjects(): Project[] {
+  return siteData.projects;
+}
+
+/** Featured projects for the homepage teaser row. */
+export function getFeaturedProjects(): Project[] {
+  return siteData.projects
+    .filter((p) => p.featured)
+    .slice(0, siteData.home.featuredProjectLimit);
+}

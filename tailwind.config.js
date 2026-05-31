@@ -5,15 +5,18 @@ module.exports = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
         accent: {
-          DEFAULT: '#3b82f6', // blue-500
-          dark: '#2563eb', // blue-600
+          DEFAULT: 'rgb(var(--color-accent) / <alpha-value>)',
+          dark: 'rgb(var(--color-accent-dark) / <alpha-value>)',
         },
-        border: 'rgb(var(--color-border))', // Add border color
+        engineer: 'rgb(var(--color-engineer) / <alpha-value>)',
+        teammate: 'rgb(var(--color-teammate) / <alpha-value>)',
+        research: 'rgb(var(--color-research) / <alpha-value>)',
+        leadership: 'rgb(var(--color-leadership) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
       },
       animation: {
         'fade-in': 'fadeIn 0.6s ease-out',
@@ -32,4 +35,4 @@ module.exports = {
     },
   },
   plugins: [],
-}
+};

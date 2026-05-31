@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ThemeToggle } from './ThemeToggle';
 import { siteData } from '@/content/siteData';
 import { useState } from 'react';
 
@@ -17,6 +16,11 @@ export function Navbar() {
     return pathname.startsWith(href);
   };
 
+  const navLinkClass = (href: string) =>
+    isActive(href)
+      ? 'px-4 py-2 font-semibold text-accent underline decoration-2 underline-offset-8 decoration-accent/50'
+      : 'px-4 py-2 rounded-lg font-medium text-[rgb(var(--color-text-secondary))] transition-colors duration-200 hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-bg-secondary))]';
+
   return (
     <nav className="sticky top-0 z-50 bg-[rgb(var(--color-bg-primary))]/80 backdrop-blur-md border-b border-[rgb(var(--color-border))]">
       <div className="container-custom">
@@ -26,32 +30,20 @@ export function Navbar() {
             href="/"
             className="text-xl font-bold hover:text-accent transition-colors duration-200"
           >
-            {siteData.personal.name}
+            A.L.S
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
             {siteData.nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                  isActive(item.href)
-                    ? 'bg-accent text-white'
-                    : 'text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-bg-secondary))]'
-                }`}
-              >
+              <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
                 {item.label}
               </Link>
             ))}
-            <div className="ml-2">
-              <ThemeToggle />
-            </div>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center gap-2">
-            <ThemeToggle />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg hover:bg-[rgb(var(--color-bg-secondary))] transition-colors"
@@ -100,10 +92,10 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`px-4 py-3 rounded-lg font-medium transition-all duration-200 ${
+                  className={`px-4 py-3 rounded-lg transition-all duration-200 ${
                     isActive(item.href)
-                      ? 'bg-accent text-white'
-                      : 'text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-bg-secondary))]'
+                      ? 'font-semibold text-accent underline decoration-2 underline-offset-4 decoration-accent/50'
+                      : 'font-medium text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-bg-secondary))]'
                   }`}
                 >
                   {item.label}
