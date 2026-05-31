@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { siteData } from '@/content/siteData';
+import { getAllProjects, siteData } from '@/content/siteData';
 import { ProjectGrid } from '@/components/ProjectGrid';
 import { SectionHeader } from '@/components/SectionHeader';
 
@@ -17,7 +17,7 @@ export default function ProjectsPage() {
           subtitle="Production ML systems, competitive predictors, and real-time AI applications."
         />
         
-        <ProjectGrid projects={siteData.projects} />
+        <ProjectGrid projects={getAllProjects()} />
       </section>
 
       {/* Additional Context */}
