@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Playfair_Display  } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { Navbar } from '@/components/Navbar';
@@ -7,6 +7,10 @@ import { Footer } from '@/components/Footer';
 import { siteData } from '@/content/siteData';
 
 const inter = Inter({ subsets: ['latin'] });
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-display',
+});
 
 export const metadata: Metadata = {
   title: {
@@ -37,8 +41,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      <body className={`${inter.className} ${playfair.variable}`}>
+        <ThemeProvider
+          attribute="data-theme"
+          defaultTheme="night"
+          forcedTheme="night"
+          themes={['night']}
+          enableSystem={false}
+          storageKey="portfolio-theme"
+        >
           <div className="flex flex-col min-h-screen">
             <Navbar />
             <main className="flex-grow">{children}</main>

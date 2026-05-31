@@ -3,38 +3,58 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --color-bg-primary: 255 255 255;
-    --color-bg-secondary: 249 250 251;
-    --color-text-primary: 17 24 39;
-    --color-text-secondary: 75 85 99;
-    --color-border: 229 231 235;
+  /* Night — default constellation palette */
+  [data-theme='night'],
+  :root:not([data-theme]) {
+    --color-bg-primary: 11 15 26;
+    --color-bg-secondary: 17 24 39;
+    --color-text-primary: 242 239 232;
+    --color-text-secondary: 167 173 187;
+    --color-border: 60 68 86;
+    --color-engineer: 201 111 91;
+    --color-teammate: 214 179 106;
+    --color-research: 125 134 201;
+    --color-leadership: 111 165 142;
+    --color-accent: 201 111 91;
+    --color-accent-dark: 168 88 72;
   }
 
-  .dark {
-    --color-bg-primary: 17 24 39;
-    --color-bg-secondary: 31 41 55;
-    --color-text-primary: 243 244 246;
-    --color-text-secondary: 156 163 175;
-    --color-border: 55 65 81;
+  /* Evening theme — disabled for V2 (night only). Re-enable with ThemeToggle + themes array.
+  [data-theme='evening'] {
+    --color-bg-primary: 244 234 220;
+    --color-bg-secondary: 236 220 200;
+    --color-text-primary: 39 35 31;
+    --color-text-secondary: 111 102 93;
+    --color-border: 200 188 172;
+    --color-engineer: 185 95 77;
+    --color-teammate: 185 136 61;
+    --color-research: 105 113 173;
+    --color-leadership: 93 141 120;
+    --color-accent: 185 95 77;
+    --color-accent-dark: 160 78 62;
   }
+  */
 
   * {
     @apply border-border;
   }
 
-  body {
-    @apply bg-[rgb(var(--color-bg-primary))] text-[rgb(var(--color-text-primary))];
-    @apply transition-colors duration-200;
+  html {
+    @apply transition-colors duration-300;
   }
 
-  /* Focus styles for accessibility */
+  body {
+    @apply bg-[rgb(var(--color-bg-primary))] text-[rgb(var(--color-text-primary))];
+    @apply transition-colors duration-300;
+  }
+
   *:focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
 
-  /* Reduced motion support */
   @media (prefers-reduced-motion: reduce) {
+    html,
+    body,
     *,
     *::before,
     *::after {
@@ -82,5 +102,127 @@
   .card-hover {
     @apply hover:border-accent hover:shadow-lg;
     @apply hover:-translate-y-1;
+  }
+
+  .heading-display {
+    font-family: var(--font-display), serif;
+  }
+
+  .glass-panel {
+    @apply relative overflow-hidden rounded-[2rem] border border-white/15;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.08) 38%, rgba(255,255,255,0.03) 100%);
+    box-shadow:
+      0 20px 60px rgba(15, 23, 42, 0.18),
+      inset 0 1px 0 rgba(255,255,255,0.24);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .glass-panel-dark {
+    @apply relative overflow-hidden rounded-[2rem] border border-white/10;
+    background:
+      linear-gradient(135deg, rgba(15,23,42,0.78) 0%, rgba(15,23,42,0.62) 45%, rgba(15,23,42,0.46) 100%);
+    box-shadow:
+      0 24px 70px rgba(2, 6, 23, 0.34),
+      inset 0 1px 0 rgba(255,255,255,0.10);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .glass-sheen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(140deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.10) 18%, rgba(255,255,255,0.03) 32%, transparent 55%);
+  }
+
+  .glass-edge::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: calc(2rem - 1px);
+    pointer-events: none;
+    border: 1px solid rgba(255,255,255,0.08);
+    mask: linear-gradient(to bottom, white, rgba(255,255,255,0.1));
+  }
+
+  .ambient-orb {
+    @apply absolute rounded-full blur-3xl pointer-events-none;
+  }
+
+  .hero-surface {
+    @apply relative overflow-hidden rounded-[2rem] border;
+    border-color: rgb(var(--color-border));
+    box-shadow: 0 18px 60px rgba(15, 23, 42, 0.10);
+  }
+
+  .hero-grid-dark {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+
+  .section-atmosphere {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-theme='night'] .section-atmosphere::before,
+  :root:not([data-theme]) .section-atmosphere::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(201, 111, 91, 0.12), transparent 30%),
+      radial-gradient(circle at 85% 18%, rgba(125, 134, 201, 0.08), transparent 28%),
+      radial-gradient(circle at 50% 100%, rgba(111, 165, 142, 0.06), transparent 28%);
+    pointer-events: none;
+  }
+
+  /* [data-theme='evening'] .section-atmosphere::before { ... } */
+
+  .section-atmosphere::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.55;
+    background:
+      linear-gradient(to bottom, rgba(255,255,255,0.03), rgba(255,255,255,0)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.035)' stroke-width='1'%3E%3Cpath d='M0 80h160M80 0v160'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 160px 160px;
+  }
+
+  /* [data-theme='evening'] .section-atmosphere::after { ... } */
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes constellation-pulse {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.18);
+        opacity: 0.82;
+      }
+    }
+
+    .constellation-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: constellation-pulse 6s ease-in-out infinite;
+    }
   }
 }
