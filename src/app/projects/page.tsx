@@ -26,7 +26,7 @@ export default function ProjectsPage() {
           <h3 className="text-xl font-bold mb-4">Building in Public</h3>
           <p className="text-[rgb(var(--color-text-secondary))] mb-4">
             Every project here started with a real problem and ended with working code. 
-            I focus on building systems that deliver measurable impact—whether that's 
+            I focus on building systems that deliver measurable impact, whether that's 
             prediction accuracy, inference speed, or scale.
           </p>
           <p className="text-[rgb(var(--color-text-secondary))]">
