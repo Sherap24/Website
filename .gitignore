@@ -23,7 +23,12 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+.env
 .env*.local
+
+# agent handoff / private notes (local only)
+handover.md
+CONTINUATION_PROMPT.md
 
 # vercel
 .vercel

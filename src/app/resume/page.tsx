@@ -147,8 +147,7 @@ export default function ResumePage() {
         <div className="card p-8 text-center">
           <h2 className="text-2xl font-bold mb-4">Interested in working together?</h2>
           <p className="text-[rgb(var(--color-text-secondary))] mb-6">
-            I'm actively seeking AI/ML internship opportunities where I can build intelligent 
-            systems that create real impact.
+            {siteData.personal.connectMessage}
           </p>
           <a href="/contact" className="btn-primary">
             Get in Touch
