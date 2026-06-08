@@ -32,8 +32,11 @@
 3. **Save & Refresh** (15 seconds)
    - Save `siteData.ts`
    - Browser auto-refreshes
-   - Project appears on Projects page
-   - If `featured: true`, also appears on homepage
+   - Project appears on **Projects** (`/projects`) automatically
+   - If `featured: true`, it can appear on the **homepage** (up to `home.featuredProjectLimit` projects, first featured entries in array order)
+
+4. **Optional: change homepage slot count**
+   - In `siteData.ts`, set `home.featuredProjectLimit` (default `3`)
 
 ## Done! ✅
 
@@ -96,9 +99,12 @@ Your project is now live on your portfolio.
 ## Adding Multiple Projects
 
 Just copy-paste the object template and fill it out for each project.
-They appear in the order you list them in the array.
+They appear in the order you list them in the `projects` array on `/projects`.
 
-To reorder: just drag the objects up/down in the array.
+- **`featured: false`** — Projects page only (good for older or WIP work).
+- **`featured: true`** — Eligible for the homepage; the first `featuredProjectLimit` featured projects (by array order) show as teasers.
+- **Reorder** — Drag objects up/down in the array. Homepage teasers follow that order among featured items.
+- **Deep links** — Homepage “Open case study →” links to `/projects#your-slug` (each card uses `id={slug}`).
 
 ---
 

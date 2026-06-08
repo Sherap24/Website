@@ -60,7 +60,7 @@ export function BuilderProfileSection() {
           </h2>
           <p className="mt-6 max-w-xl text-lg leading-9 text-[rgb(var(--color-text-secondary))]">
             A snapshot of how I approach systems, teams, and problem solving.
-            These aren’t self-ratings — they reflect the types of environments
+            These aren't self-ratings. They reflect the types of environments
             and challenges where I do my best work.
           </p>
         </div>
