@@ -30,7 +30,7 @@ export function ProofStrip() {
             className="mr-2 inline-block h-1.5 w-1.5 translate-y-[-1px] rounded-full bg-leadership/70"
             aria-hidden
           />
-          {proofStrip.roleCta}
+          {personal.connectMessage}
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
