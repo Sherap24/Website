@@ -15,7 +15,7 @@ export function HeroTitleCard() {
       <div className="speedlines -z-10" aria-hidden />
       <div className="pitch-lines -z-10 hidden md:block" aria-hidden />
 
-      <div className="container-custom grid min-h-[calc(100svh-4rem-2.75rem)] items-center gap-12 py-12 md:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)] lg:gap-16 md:py-16">
+      <div className="container-custom grid min-h-[calc(100svh-4rem-2.75rem)] items-center gap-12 py-12 md:grid-cols-[minmax(0,1fr)_minmax(19rem,22rem)] lg:gap-16 md:py-16">
         <div className="min-w-0">
           <p className="mb-6 inline-flex items-center gap-3 text-base text-[rgb(var(--color-text-secondary))]">
             <span className="rounded bg-chakra px-2 py-0.5 font-display text-lg leading-tight text-ink">EP. 01</span>
@@ -52,7 +52,7 @@ export function HeroTitleCard() {
           </div>
         </div>
 
-        <div className="min-w-0 md:justify-self-end">
+        <div className="w-full min-w-0 md:justify-self-center lg:-translate-x-[6%]">
           <PlayerCard />
         </div>
       </div>
