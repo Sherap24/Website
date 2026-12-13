@@ -9,6 +9,7 @@ import { ArchitectureFlow } from '@/components/projects/ArchitectureFlow';
 import { ProjectImage } from '@/components/projects/ProjectImage';
 import { ArcMedia } from '@/components/projects/ArcMedia';
 import { LawyerStamp } from '@/components/projects/LawyerStamp';
+import { Arrow } from '@/components/Arrow';
 
 type Params = { slug: string };
 
@@ -63,7 +64,7 @@ export default function ProjectPage({ params }: { params: Params }) {
     <article className="container-custom py-10">
       <nav aria-label="Breadcrumb" className="mb-6 text-sm">
         <Link href="/projects" className="link-primary">
-          ← All projects
+          <Arrow dir="left" /> All projects
         </Link>
       </nav>
 
@@ -73,16 +74,13 @@ export default function ProjectPage({ params }: { params: Params }) {
             <StatusBadge status={project.status} label={project.statusLabel} />
             <span className="text-sm text-[rgb(var(--color-text-secondary))]">
               {project.category} · {project.year}
+              {project.arc && <span className="text-chakra"> · Episode {idx + 1}, {project.arc.toLowerCase()}</span>}
             </span>
           </div>
-          {project.arc && <p className="mb-2 font-display text-xl text-chakra">Episode {idx + 1} · {project.arc}</p>}
           <h1 className="heading-display mb-3 text-[clamp(3rem,7vw,5.5rem)] uppercase">{project.title}</h1>
           <p className="mb-5 text-xl text-[rgb(var(--color-text-secondary))]">{project.tagline}</p>
 
-          <div className="mb-6 border-l-4 border-chakra pl-4">
-            <p className="mb-1 font-display text-lg text-chakra">TL;DR</p>
-            <p className="max-w-[65ch] leading-7">{project.summary}</p>
-          </div>
+          <p className="mb-6 max-w-[62ch] text-lg leading-8">{project.summary}</p>
           {project.disclaimer && (
             <p className="mb-6 max-w-[65ch] rounded-lg border-2 border-dashed border-chakra/70 px-4 py-3 text-sm">
               {project.disclaimer}
@@ -111,12 +109,12 @@ export default function ProjectPage({ params }: { params: Params }) {
           <div className="flex flex-wrap gap-3">
             {project.repo && (
               <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                View code on GitHub ↗
+                View code on GitHub <Arrow dir="out" />
               </a>
             )}
             {project.demo && (
               <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary">
-                Live demo ↗
+                Live demo <Arrow dir="out" />
               </a>
             )}
           </div>
@@ -140,7 +138,7 @@ export default function ProjectPage({ params }: { params: Params }) {
 
       {project.metrics.some((m) => !m.placeholder) && (
         <section aria-label="Key metrics" className="mt-10">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-[2px] overflow-hidden rounded-lg border-2 border-paper/80 bg-paper/80 md:grid-cols-4">
             {project.metrics.filter((m) => !m.placeholder).map((m) => (
               <MetricTile key={m.label} metric={m} />
             ))}
@@ -201,7 +199,7 @@ export default function ProjectPage({ params }: { params: Params }) {
               {project.relatedResearch.map((slug) => (
                 <li key={slug}>
                   <Link href={`/research/${slug}`} className="btn-secondary">
-                    {slug.replace(/-/g, ' ')} →
+                    {slug.replace(/-/g, ' ')} <Arrow />
                   </Link>
                 </li>
               ))}
@@ -213,7 +211,7 @@ export default function ProjectPage({ params }: { params: Params }) {
       <nav aria-label="More projects" className="mt-10 grid gap-4 border-t border-[rgb(var(--color-border))] pt-8 sm:grid-cols-2">
         {prev ? (
           <Link href={`/projects/${prev.slug}`} className="card card-hover p-4">
-            <span className="text-xs text-[rgb(var(--color-text-secondary))]">← Previous</span>
+            <span className="text-xs text-[rgb(var(--color-text-secondary))]"><Arrow dir="left" /> Previous</span>
             <span className="block font-semibold">{prev.title}</span>
           </Link>
         ) : (
@@ -221,7 +219,7 @@ export default function ProjectPage({ params }: { params: Params }) {
         )}
         {next && (
           <Link href={`/projects/${next.slug}`} className="card card-hover p-4 sm:text-right">
-            <span className="text-xs text-[rgb(var(--color-text-secondary))]">Next →</span>
+            <span className="text-xs text-[rgb(var(--color-text-secondary))]">Next <Arrow /></span>
             <span className="block font-semibold">{next.title}</span>
           </Link>
         )}

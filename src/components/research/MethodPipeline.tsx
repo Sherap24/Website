@@ -1,4 +1,5 @@
 import type { PipelineStage } from '@/content/types';
+import { Arrow } from '@/components/Arrow';
 
 export function MethodPipeline({ stages }: { stages: PipelineStage[] }) {
   return (
@@ -15,7 +16,7 @@ export function MethodPipeline({ stages }: { stages: PipelineStage[] }) {
               aria-hidden="true"
               className="absolute -right-2 top-1/2 hidden -translate-y-1/2 text-research lg:block"
             >
-              →
+              <Arrow />
             </span>
           )}
         </li>
