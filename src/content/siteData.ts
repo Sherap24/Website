@@ -25,9 +25,9 @@ const legacyProjects = projectEntries.map((p) => ({
 export const siteData = {
   personal: {
     name: "Asahi Lama Sherpa",
-    headline: "I study intelligent systems and build the tools that make them useful.",
+    headline: "Curious. Competitive. Generalist.",
     tagline:
-      "Computer Science and Mathematics student at Mississippi State University working across machine learning, computer vision, biosignals, and scientific data.",
+      "CS + Math at Mississippi State. I build things that see, predict and keep score: computer vision, forecasting models and research tools.",
     intro:
       "Undergraduate researcher and engineer. I pose precise questions, evaluate methods honestly, and turn them into systems other people can inspect, test, and reuse.",
     hero: {
@@ -74,8 +74,8 @@ export const siteData = {
   },
 
   nav: [
-    { label: "Research", href: "/research" },
     { label: "Projects", href: "/projects" },
+    { label: "Research", href: "/research" },
     { label: "About", href: "/about" },
     { label: "CV", href: "/cv" },
     { label: "Contact", href: "/contact" },
@@ -124,15 +124,17 @@ export const siteData = {
   ],
 
   about: {
-    eyebrow: "STORY · PEOPLE · PROOF",
-    title: "Researcher, engineer, teammate",
+    eyebrow: "Origin story",
+    title: "Generalist by design. Competitive by default.",
     subtitle:
-      "Research and engineering are one practice: ask a precise question, build the instrument, report what the evidence does and does not show.",
-    bio: `I'm Asahi Lama Sherpa, a Computer Science and Mathematics double major at Mississippi State University (Shackouls Honors College). I work at the intersection of machine learning, computer vision, biosignals, and scientific data.
+      "I pick up whatever the problem needs: particle-physics data, sleep EEG, football odds, a webcam that fires a Rasengan. Then I try to win.",
+    bio: `I'm Asahi Lama Sherpa, a Computer Science and Mathematics double major in the Shackouls Honors College at Mississippi State. I'm a generalist on purpose: my favourite moment is when a new field stops feeling foreign, and it's even better when there's a scoreboard.
 
-My research spans three posters: classifying rare particle events in 3D point clouds (X-17 boson search), analyzing sleep EEG for ADHD with clinical collaborators at UMMC, and recognizing construction-worker activity from video, including an honest measurement of how poorly the model transfers to smartphone footage.
+That curiosity has taken me through three research posters (rare particle events in 3D point clouds, sleep EEG for ADHD with clinicians at UMMC, and construction-worker activity from video) and into projects that see, predict and keep score: NotADegen, Jutsunami and Basketball All Net AI.
 
-I build systems the same way I do research: with explicit assumptions, held-out evaluation, and uncertainty reported rather than hidden. Outside the lab I have won two national debate championships, led a datathon team to a runner-up finish, and served as a Resident Advisor, all of which taught me to explain complex work clearly to any audience.`,
+The competitive part shows up everywhere else: two national debate championships, a datathon runner-up finish, back-to-back second places in a World Cup prediction contest (still bitter), night-league soccer and pickup hoops. Next up is a master's, going deeper on machine learning that has to hold up outside the notebook.
+
+Off the clock: too much anime (see Jutsunami), too many football opinions (see NotADegen) and a standing offer to debate either.`,
 
     proofChips: [
       "3 research posters",
@@ -172,6 +174,7 @@ I build systems the same way I do research: with explicit assumptions, held-out 
     ],
 
     currentFocus: [
+      "NotADegen: growing the prospective forecast ledger and shipping v1.1 data intelligence for the Premier League and Champions League",
       "Basketball All Net AI: building a hand-labelled, session-split evaluation set so make/miss claims come with real precision and recall",
       "Jutsunami: collecting participant-separated sessions to measure live recognition accuracy and latency",
       "Domain adaptation for pose-based activity recognition, following the construction-video poster",
@@ -331,8 +334,8 @@ I build systems the same way I do research: with explicit assumptions, held-out 
   },
 
   footer: {
-    tagline: "Built with Next.js, TypeScript, and excessive attention to detail.",
-    buildNote: "Last deployed: when something broke in production",
+    tagline: "Built with Next.js, TypeScript and the competitive energy of a group-stage decider.",
+    buildNote: "Psst. Type \"rasengan\" anywhere.",
   },
 };
 

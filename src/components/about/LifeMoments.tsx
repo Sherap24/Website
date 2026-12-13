@@ -54,7 +54,7 @@ function MomentCard({
     >
       <Image
         src={imagePath}
-        alt=""
+        alt={title}
         fill
         className="object-cover scale-[0.92] transition-transform duration-500 group-hover:scale-100"
         style={{ objectPosition: imagePosition }}
@@ -73,7 +73,7 @@ function MomentCard({
       <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
         <div className="mb-2 flex items-center gap-2">
           <span className={`inline-block h-1.5 w-1.5 rounded-full ${styles.dot}`} aria-hidden />
-          <h3 className={`text-sm font-semibold uppercase tracking-[0.18em] ${styles.label}`}>
+          <h3 className={`font-display text-lg text-chakra ${styles.label}`}>
             {title}
           </h3>
         </div>
@@ -94,7 +94,7 @@ export function LifeMoments() {
     <section className="py-12 md:py-16" aria-labelledby="life-moments-heading">
       <div className="container-custom">
         <div className="mb-8 max-w-2xl md:mb-10">
-          <p className="mb-2 text-xs uppercase tracking-[0.22em] text-[rgb(var(--color-text-secondary))]">
+          <p className="mb-2 font-display text-lg text-chakra">
             Beyond the notebook
           </p>
           <h2

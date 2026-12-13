@@ -6,17 +6,21 @@
   /* Night — default constellation palette */
   [data-theme='night'],
   :root:not([data-theme]) {
-    --color-bg-primary: 11 15 26;
-    --color-bg-secondary: 17 24 39;
-    --color-text-primary: 242 239 232;
-    --color-text-secondary: 167 173 187;
-    --color-border: 60 68 86;
-    --color-engineer: 201 111 91;
-    --color-teammate: 214 179 106;
-    --color-research: 125 134 201;
+    /* Season Arc palette: night ink, warm paper, ball-orange chakra, one cool ki note */
+    --color-bg-primary: 13 15 22;
+    --color-bg-secondary: 21 24 34;
+    --color-text-primary: 244 240 230;
+    --color-text-secondary: 170 172 182;
+    --color-border: 52 56 70;
+    --color-engineer: 255 122 36;
+    --color-teammate: 232 190 92;
+    --color-research: 132 160 220;
     --color-leadership: 111 165 142;
-    --color-accent: 201 111 91;
-    --color-accent-dark: 168 88 72;
+    --color-accent: 255 122 36;
+    --color-accent-dark: 226 98 18;
+    --color-chakra: 255 122 36;
+    --color-ki: 110 196 232;
+    --space-section: clamp(5rem, 10vw, 8.5rem);
   }
 
   /* Evening theme — disabled for V2 (night only). Re-enable with ThemeToggle + themes array.
@@ -37,6 +41,11 @@
 
   * {
     @apply border-border;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
   }
 
   html {
@@ -103,8 +112,9 @@
   .btn-primary {
     @apply inline-flex items-center justify-center;
     @apply px-6 py-3 rounded-lg font-medium;
-    @apply bg-accent text-white;
-    @apply hover:bg-accent-dark transition-all duration-200;
+    @apply bg-accent text-[rgb(var(--color-bg-primary))] font-semibold;
+    box-shadow: 4px 4px 0 rgb(var(--color-text-primary) / 0.9);
+    @apply hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all duration-150;
     @apply focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
     @apply disabled:opacity-50 disabled:cursor-not-allowed;
   }
@@ -112,9 +122,9 @@
   .btn-secondary {
     @apply inline-flex items-center justify-center;
     @apply px-6 py-3 rounded-lg font-medium;
-    @apply bg-[rgb(var(--color-bg-secondary))] text-[rgb(var(--color-text-primary))];
-    @apply border-2 border-[rgb(var(--color-border))];
-    @apply hover:border-accent transition-all duration-200;
+    @apply bg-transparent text-[rgb(var(--color-text-primary))];
+    @apply border-2 border-[rgb(var(--color-text-primary)/0.85)];
+    @apply hover:border-accent hover:text-accent transition-all duration-150;
     @apply focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
   }
 
@@ -130,7 +140,12 @@
   }
 
   .heading-display {
-    font-family: var(--font-display), serif;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: 0.005em;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
 
   .glass-panel {
@@ -203,10 +218,7 @@
     position: absolute;
     inset: 0;
     z-index: -2;
-    background:
-      radial-gradient(circle at 15% 20%, rgba(201, 111, 91, 0.12), transparent 30%),
-      radial-gradient(circle at 85% 18%, rgba(125, 134, 201, 0.08), transparent 28%),
-      radial-gradient(circle at 50% 100%, rgba(111, 165, 142, 0.06), transparent 28%);
+    background: rgb(var(--color-bg-primary));
     pointer-events: none;
   }
 
@@ -260,6 +272,164 @@
     body {
       background: #fff !important;
       color: #000 !important;
+    }
+  }
+}
+
+/* ───────────── Season Arc: anime title cards × match-day sport ───────────── */
+@layer components {
+  .section-gap {
+    padding-block: var(--space-section);
+  }
+
+  /* Manga focus lines radiating from the hero's focal point */
+  .speedlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-conic-gradient(
+      from 0deg at 70% 46%,
+      rgb(var(--color-text-primary) / 0.07) 0deg 0.5deg,
+      transparent 0.5deg 3.2deg
+    );
+    -webkit-mask-image: radial-gradient(ellipse at 70% 46%, transparent 18%, #000 62%);
+    mask-image: radial-gradient(ellipse at 70% 46%, transparent 18%, #000 62%);
+  }
+
+  /* Halftone screen-tone */
+  .halftone {
+    background-image: radial-gradient(rgb(var(--color-text-primary) / 0.09) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+  }
+
+  /* Pitch markings: halfway line and centre circle */
+  .pitch-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background:
+      radial-gradient(circle at 70% 46%, transparent 13.6rem, rgb(var(--color-text-primary) / 0.08) 13.65rem, rgb(var(--color-text-primary) / 0.08) 13.75rem, transparent 13.8rem),
+      linear-gradient(90deg, transparent calc(70% - 1px), rgb(var(--color-text-primary) / 0.07) calc(70% - 1px), rgb(var(--color-text-primary) / 0.07) 70%, transparent 70%);
+  }
+
+  .title-outline {
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(var(--color-chakra));
+  }
+
+  .stat-num {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The lawyer's stamp */
+  .stamp {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
+    border: 3px double rgb(var(--color-chakra));
+    color: rgb(var(--color-chakra));
+    background: rgb(var(--color-bg-primary) / 0.82);
+    font-family: var(--font-display), Impact, sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    transform: rotate(-7deg);
+    box-shadow: 4px 4px 0 rgb(var(--color-bg-primary));
+  }
+
+  /* Hard offset shadow, comic-panel style */
+  .panel {
+    border: 2px solid rgb(var(--color-text-primary) / 0.9);
+    box-shadow: 8px 8px 0 rgb(var(--color-chakra));
+  }
+
+  /* Broadcast ticker */
+  .ticker-track {
+    display: flex;
+    width: max-content;
+  }
+
+  /* Player card flip */
+  .flip {
+    perspective: 1400px;
+  }
+  .flip-inner {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .flip[data-flipped='true'] .flip-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes ticker {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+    .ticker-track {
+      animation: ticker 48s linear infinite;
+    }
+    .ticker:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes wipe-in {
+      from {
+        clip-path: inset(0 100% 0 0);
+        transform: translateX(-0.4em) skewX(-8deg);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+        transform: none;
+      }
+    }
+    .wipe-in {
+      animation: wipe-in 0.75s cubic-bezier(0.7, 0, 0.2, 1) both;
+    }
+
+    @keyframes speed-breathe {
+      0%,
+      100% {
+        opacity: 0.75;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.025);
+      }
+    }
+    .speedlines {
+      animation: speed-breathe 5s ease-in-out infinite;
+    }
+
+    @keyframes stamp-in {
+      0% {
+        opacity: 0;
+        transform: rotate(-7deg) scale(2.2);
+      }
+      70% {
+        opacity: 1;
+        transform: rotate(-7deg) scale(0.94);
+      }
+      100% {
+        transform: rotate(-7deg) scale(1);
+      }
+    }
+    .stamp-in {
+      animation: stamp-in 0.45s cubic-bezier(0.3, 0, 0.3, 1) both;
     }
   }
 }

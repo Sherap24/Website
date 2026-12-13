@@ -50,10 +50,11 @@ export function Navbar() {
           {/* Logo/Name */}
           <Link
             href="/"
-            className="text-xl font-bold hover:text-accent transition-colors duration-200"
-            aria-label="Asahi Lama Sherpa — home"
+            className="group flex items-center gap-2 font-display text-2xl tracking-wide transition-colors duration-200 hover:text-chakra"
+            aria-label="Asahi Lama Sherpa, home"
           >
-            A.L.S
+            <span aria-hidden className="h-3 w-3 rotate-45 bg-chakra transition-transform duration-300 group-hover:rotate-[225deg]" />
+            ASAHI
           </Link>
 
           {/* Desktop Navigation */}

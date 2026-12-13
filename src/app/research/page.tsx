@@ -14,7 +14,7 @@ export default function ResearchPage() {
   return (
     <div className="container-custom py-12">
       <header className="max-w-3xl">
-        <p className="text-xs uppercase tracking-[0.22em] text-research">Research</p>
+        <p className="font-display text-lg text-chakra">Research</p>
         <h1 className="heading-display mt-3 text-4xl font-bold md:text-5xl">
           Questions first, then methods.
         </h1>

@@ -3,12 +3,12 @@ import { siteData } from '@/content/siteData';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[rgb(var(--color-border))] mt-12" aria-label="Site footer">
+    <footer className="border-t-2 border-paper/80" aria-label="Site footer">
       <div className="container-custom py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* About */}
           <div>
-            <h3 className="font-bold text-lg mb-2">{siteData.personal.name}</h3>
+            <h3 className="font-display text-3xl mb-2">{siteData.personal.name}</h3>
             <p className="text-[rgb(var(--color-text-secondary))] text-sm">
               {siteData.personal.tagline}
             </p>
@@ -74,7 +74,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-[rgb(var(--color-border))] mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-[rgb(var(--color-text-secondary))]">
-            {siteData.footer.tagline}
+            {siteData.footer.tagline} <span className="text-paper">{siteData.footer.buildNote}</span>
           </p>
           <p className="text-sm text-[rgb(var(--color-text-secondary))]">
             © {new Date().getFullYear()} {siteData.personal.name} ·{' '}

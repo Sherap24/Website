@@ -91,7 +91,7 @@ export default function ResearchDossier({ params }: Props) {
             Overview
           </h2>
           <div className="card mt-4 border-l-4 border-l-research p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research">
+            <p className="font-display text-lg text-chakra">
               Guiding question
             </p>
             <p className="mt-2 text-lg">{entry.question}</p>
@@ -212,11 +212,11 @@ export default function ResearchDossier({ params }: Props) {
           className="grid gap-4 border-t border-[rgb(var(--color-border))] pt-8 sm:grid-cols-2"
         >
           <Link href={`/research/${prev.slug}`} className="card card-hover p-4">
-            <span className={`text-xs uppercase tracking-wider ${body}`}>← Previous</span>
+            <span className={`font-display text-lg text-chakra ${body}`}>← Previous</span>
             <span className="mt-1 block font-semibold">{prev.shortTitle}</span>
           </Link>
           <Link href={`/research/${next.slug}`} className="card card-hover p-4 sm:text-right">
-            <span className={`text-xs uppercase tracking-wider ${body}`}>Next →</span>
+            <span className={`font-display text-lg text-chakra ${body}`}>Next →</span>
             <span className="mt-1 block font-semibold">{next.shortTitle}</span>
           </Link>
         </nav>
@@ -228,7 +228,7 @@ export default function ResearchDossier({ params }: Props) {
 function Meta({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-[0.18em] text-[rgb(var(--color-text-secondary))]">
+      <dt className="font-display text-lg text-chakra">
         {label}
       </dt>
       <dd className="mt-0.5">{children}</dd>

@@ -9,7 +9,7 @@ export function AboutFocus() {
       <section className="border-t border-[rgb(var(--color-border))] py-12 md:py-16">
         <div className="container-custom">
           <div className="mb-8 max-w-2xl">
-            <p className="mb-2 text-xs uppercase tracking-[0.22em] text-[rgb(var(--color-text-secondary))]">
+            <p className="mb-2 font-display text-lg text-chakra">
               Right now
             </p>
             <h2 className="heading-display text-2xl md:text-3xl">Current focus</h2>
@@ -40,7 +40,7 @@ export function AboutFocus() {
       <section className="py-12 md:pb-16">
         <div className="container-custom">
           <div className="mb-8 max-w-2xl">
-            <p className="mb-2 text-xs uppercase tracking-[0.22em] text-[rgb(var(--color-text-secondary))]">
+            <p className="mb-2 font-display text-lg text-chakra">
               Technical depth
             </p>
             <h2 className="heading-display text-2xl md:text-3xl">Areas I work in</h2>

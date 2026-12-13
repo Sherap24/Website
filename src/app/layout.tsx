@@ -1,22 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Playfair_Display  } from 'next/font/google';
+import { Inter, Anton, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { RasenganEasterEgg } from '@/components/fx/RasenganEasterEgg';
 import { siteData } from '@/content/siteData';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-display',
-  display: 'swap',
-});
+const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-display', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 const SITE_URL = 'https://www.asahilamasherpa.com';
-const TITLE = 'Asahi Lama Sherpa — CS & Mathematics | ML Research & Engineering';
+const TITLE = 'Asahi Lama Sherpa: curious, competitive, generalist';
 const DESCRIPTION =
-  'Computer Science and Mathematics student at Mississippi State University working across machine learning, computer vision, biosignals, and scientific data. Research posters, project case studies, and CV.';
+  'CS + Math at Mississippi State. I build things that see, predict and keep score: computer vision, football forecasting, research posters and one very serious anime jutsu detector.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -55,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0b0f1a',
+  themeColor: '#0d0f16',
   colorScheme: 'dark',
 };
 
@@ -79,7 +77,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} ${playfair.variable}`}>
+      <body className={`${inter.className} ${anton.variable} ${mono.variable}`}>
         <ThemeProvider
           attribute="data-theme"
           defaultTheme="night"
@@ -102,6 +100,7 @@ export default function RootLayout({
             </main>
             <Footer />
           </div>
+          <RasenganEasterEgg />
         </ThemeProvider>
       </body>
     </html>
