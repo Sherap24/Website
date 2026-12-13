@@ -17,6 +17,14 @@ module.exports = {
         research: 'rgb(var(--color-research) / <alpha-value>)',
         leadership: 'rgb(var(--color-leadership) / <alpha-value>)',
         border: 'rgb(var(--color-border) / <alpha-value>)',
+        chakra: 'rgb(var(--color-chakra) / <alpha-value>)',
+        ki: 'rgb(var(--color-ki) / <alpha-value>)',
+        ink: 'rgb(var(--color-bg-primary) / <alpha-value>)',
+        paper: 'rgb(var(--color-text-primary) / <alpha-value>)',
+      },
+      fontFamily: {
+        display: ['var(--font-display)', 'Impact', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       animation: {
         'fade-in': 'fadeIn 0.6s ease-out',

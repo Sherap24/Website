@@ -1,14 +1,17 @@
-import { HeroSplit } from '@/components/home/HeroSplit';
-import { ProjectTeasers } from '@/components/home/ProjectTeasers';
-import { ProofStrip } from '@/components/home/ProofStrip';
+import { HeroTitleCard } from '@/components/home/HeroTitleCard';
+import { ArcsSection } from '@/components/home/ArcsSection';
+import { TrophyCase } from '@/components/home/TrophyCase';
+import { ResearchTeasers } from '@/components/home/ResearchTeasers';
+import { ContactCta } from '@/components/home/ContactCta';
 
-// Homepage V2: HeroSplit → ProjectTeasers → ProofStrip (see handover.md)
 export default function HomePage() {
   return (
-    <div className="pb-10 md:pb-14">
-      <HeroSplit />
-      <ProjectTeasers />
-      <ProofStrip />
-    </div>
+    <>
+      <HeroTitleCard />
+      <ArcsSection />
+      <TrophyCase />
+      <ResearchTeasers />
+      <ContactCta />
+    </>
   );
 }
