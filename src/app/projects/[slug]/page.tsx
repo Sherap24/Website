@@ -1,0 +1,218 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getAllProjects, getProject } from '@/content/projects';
+import { Badge } from '@/components/Badge';
+import { StatusBadge } from '@/components/projects/StatusBadge';
+import { MetricTile } from '@/components/projects/MetricTile';
+import { ArchitectureFlow } from '@/components/projects/ArchitectureFlow';
+import { ProjectImage } from '@/components/projects/ProjectImage';
+
+type Params = { slug: string };
+
+export function generateStaticParams(): Params[] {
+  return getAllProjects().map((p) => ({ slug: p.slug }));
+}
+
+export function generateMetadata({ params }: { params: Params }): Metadata {
+  const p = getProject(params.slug);
+  if (!p) return { title: 'Project not found' };
+  return {
+    title: p.title,
+    description: p.summary,
+    openGraph: { title: p.title, description: p.summary, images: [p.image] },
+  };
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="py-8">
+      <h2 id={id} className="mb-4 text-2xl font-bold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function BulletList({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-2 text-[rgb(var(--color-text-secondary))]">
+      {items.map((t) => (
+        <li key={t} className="flex gap-3">
+          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <span>{t}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function ProjectPage({ params }: { params: Params }) {
+  const project = getProject(params.slug);
+  if (!project) notFound();
+
+  const all = [...getAllProjects()].sort((a, b) => a.order - b.order);
+  const idx = all.findIndex((p) => p.slug === project.slug);
+  const prev = idx > 0 ? all[idx - 1] : undefined;
+  const next = idx < all.length - 1 ? all[idx + 1] : undefined;
+
+  return (
+    <article className="container-custom py-10">
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm">
+        <Link href="/projects" className="link-primary">
+          ← All projects
+        </Link>
+      </nav>
+
+      <header className="grid gap-8 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <StatusBadge status={project.status} label={project.statusLabel} />
+            <span className="text-xs uppercase tracking-widest text-[rgb(var(--color-text-secondary))]">
+              {project.category} · {project.year}
+            </span>
+          </div>
+          <h1 className="mb-2 text-4xl font-bold md:text-5xl">{project.title}</h1>
+          <p className="mb-5 text-xl text-[rgb(var(--color-text-secondary))]">{project.tagline}</p>
+
+          <div className="mb-6 rounded-xl border border-accent/25 bg-accent/5 p-4">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-accent">TL;DR</p>
+            <p>{project.summary}</p>
+          </div>
+
+          <dl className="mb-6 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-[rgb(var(--color-text-secondary))]">Role</dt>
+              <dd className="font-medium">{project.role}</dd>
+            </div>
+            {project.team && (
+              <div>
+                <dt className="text-[rgb(var(--color-text-secondary))]">Team</dt>
+                <dd className="font-medium">{project.team}</dd>
+              </div>
+            )}
+          </dl>
+
+          <div className="mb-5 flex flex-wrap gap-2">
+            {project.tags.map((t) => (
+              <Badge key={t}>{t}</Badge>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              View code on GitHub ↗
+            </a>
+            {project.demo && (
+              <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                Live demo ↗
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-2">
+          <div className="card relative aspect-[4/3] overflow-hidden">
+            <ProjectImage
+              src={project.image}
+              alt={`${project.title} preview`}
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
+              priority
+            />
+          </div>
+        </div>
+      </header>
+
+      {project.metrics.length > 0 && (
+        <section aria-label="Key metrics" className="mt-10">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {project.metrics.map((m) => (
+              <MetricTile key={m.label} metric={m} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="mx-auto mt-6 max-w-4xl">
+        <Section id="problem" title="Problem">
+          <p className="text-[rgb(var(--color-text-secondary))]">{project.problem}</p>
+        </Section>
+
+        <Section id="approach" title="Approach">
+          <BulletList items={project.approach} />
+        </Section>
+
+        <Section id="architecture" title="Architecture">
+          <ArchitectureFlow stages={project.architecture} />
+        </Section>
+
+        <Section id="decisions" title="Engineering decisions & trade-offs">
+          <BulletList items={project.decisions} />
+        </Section>
+
+        <Section id="results" title="Results">
+          <BulletList items={project.results} />
+        </Section>
+
+        <Section id="limitations" title="Limitations and what I'd do next">
+          <BulletList items={project.limitations} />
+        </Section>
+
+        {project.gallery && project.gallery.length > 0 && (
+          <Section id="gallery" title="Gallery">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {project.gallery.map((g) => (
+                <figure key={g.src} className="card overflow-hidden">
+                  <div className="relative aspect-video bg-black/20">
+                    <ProjectImage
+                      src={g.src}
+                      alt={g.alt ?? g.caption}
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-contain"
+                    />
+                  </div>
+                  <figcaption className="p-3 text-sm text-[rgb(var(--color-text-secondary))]">
+                    {g.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </Section>
+        )}
+
+        {project.relatedResearch && project.relatedResearch.length > 0 && (
+          <Section id="related" title="Related research">
+            <ul className="flex flex-wrap gap-3">
+              {project.relatedResearch.map((slug) => (
+                <li key={slug}>
+                  <Link href={`/research/${slug}`} className="btn-secondary">
+                    {slug.replace(/-/g, ' ')} →
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+      </div>
+
+      <nav aria-label="More projects" className="mt-10 grid gap-4 border-t border-[rgb(var(--color-border))] pt-8 sm:grid-cols-2">
+        {prev ? (
+          <Link href={`/projects/${prev.slug}`} className="card card-hover p-4">
+            <span className="text-xs text-[rgb(var(--color-text-secondary))]">← Previous</span>
+            <span className="block font-semibold">{prev.title}</span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <Link href={`/projects/${next.slug}`} className="card card-hover p-4 sm:text-right">
+            <span className="text-xs text-[rgb(var(--color-text-secondary))]">Next →</span>
+            <span className="block font-semibold">{next.title}</span>
+          </Link>
+        )}
+      </nav>
+    </article>
+  );
+}

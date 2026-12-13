@@ -1,0 +1,72 @@
+/** Shared content contracts for Research and Projects. Do not change field names without updating all consumers. */
+
+export type Metric = {
+  label: string;
+  value: string;
+  note?: string;
+  /** true => value is a stand-in to be replaced once final numbers exist (tracked in PLACEHOLDERS.md) */
+  placeholder?: boolean;
+};
+
+export type Link = { label: string; href: string; external?: boolean };
+export type Figure = { src: string; caption: string; alt?: string };
+export type PipelineStage = { stage: string; description: string };
+
+export type ResearchEntry = {
+  slug: string;
+  title: string;
+  shortTitle: string;
+  field: string; // e.g. "Experimental physics + ML"
+  venue: string; // e.g. "MSU Undergraduate Research Symposium"
+  year: string;
+  affiliation: string;
+  mentors: { name: string; role?: string; affiliation?: string }[];
+  collaborators?: string[];
+  role: string; // Asahi's contribution, specific verbs
+  status: string; // e.g. "Poster presented" (never imply peer review)
+  oneLiner: string; // <= 160 chars
+  question: string;
+  background: string[]; // 1-3 short paragraphs
+  methods: PipelineStage[];
+  keyResults: Metric[];
+  findings: string[];
+  limitations: string[];
+  nextSteps: string[];
+  tags: string[];
+  posterPdf: string; // /research/<file>.pdf
+  posterImage: string; // /research/<file>.png (preview raster)
+  figures?: Figure[];
+  links?: Link[];
+  relatedProjects?: string[]; // project slugs
+  featured: boolean;
+};
+
+export type ProjectStatus = 'shipped' | 'in-progress' | 'prototype';
+
+export type ProjectEntry = {
+  slug: string;
+  title: string;
+  tagline: string;
+  summary: string; // 2-3 sentences
+  status: ProjectStatus;
+  statusLabel: string; // human label e.g. "Working prototype"
+  category: string; // e.g. "Computer vision"
+  year: string;
+  tags: string[];
+  metrics: Metric[];
+  problem: string;
+  approach: string[];
+  architecture: PipelineStage[];
+  decisions: string[]; // engineering decisions & trade-offs
+  results: string[];
+  limitations: string[];
+  role: string;
+  team?: string;
+  repo: string; // GitHub URL (assumed to exist at launch)
+  demo?: string;
+  image: string; // /projects/<slug>.png or .jpg|gif
+  gallery?: Figure[];
+  relatedResearch?: string[]; // research slugs
+  featured: boolean;
+  order: number;
+};

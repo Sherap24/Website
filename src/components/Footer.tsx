@@ -1,8 +1,9 @@
+import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[rgb(var(--color-border))] mt-20">
+    <footer className="border-t border-[rgb(var(--color-border))] mt-12" aria-label="Site footer">
       <div className="container-custom py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* About */}
@@ -15,16 +16,16 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-bold text-lg mb-2">Quick Links</h3>
+            <h3 className="font-bold text-lg mb-2">Explore</h3>
             <div className="flex flex-col gap-2">
               {siteData.nav.map((item) => (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
                   className="text-[rgb(var(--color-text-secondary))] hover:text-accent transition-colors text-sm"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
             </div>
           </div>
@@ -75,8 +76,11 @@ export function Footer() {
           <p className="text-sm text-[rgb(var(--color-text-secondary))]">
             {siteData.footer.tagline}
           </p>
-          <p className="text-sm text-[rgb(var(--color-text-secondary))] italic">
-            {siteData.footer.buildNote}
+          <p className="text-sm text-[rgb(var(--color-text-secondary))]">
+            © {new Date().getFullYear()} {siteData.personal.name} ·{' '}
+            <a href={`mailto:${siteData.personal.email}`} className="hover:text-accent">
+              {siteData.personal.email}
+            </a>
           </p>
         </div>
       </div>

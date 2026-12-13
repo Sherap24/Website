@@ -3,7 +3,7 @@
 import { useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
 
-export type ConstellationFocus = 'engineer' | 'teammate';
+export type ConstellationFocus = 'engineer' | 'teammate' | 'research';
 
 type Cluster = 'engineer' | 'teammate' | 'research' | 'leadership';
 
@@ -63,6 +63,11 @@ function clusterColor(cluster: Cluster): string {
 }
 
 function clusterWeight(cluster: Cluster, focus: ConstellationFocus): number {
+  if (focus === 'research') {
+    if (cluster === 'research') return 1;
+    if (cluster === 'engineer') return 0.55;
+    return 0.28;
+  }
   if (focus === 'engineer') {
     if (cluster === 'engineer') return 1;
     if (cluster === 'research') return 0.55;

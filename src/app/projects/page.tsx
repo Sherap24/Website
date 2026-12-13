@@ -1,45 +1,47 @@
 import type { Metadata } from 'next';
-import { getAllProjects, siteData } from '@/content/siteData';
+import Link from 'next/link';
+import { getAllProjects } from '@/content/projects';
+import { siteData } from '@/content/siteData';
 import { ProjectGrid } from '@/components/ProjectGrid';
-import { SectionHeader } from '@/components/SectionHeader';
 
 export const metadata: Metadata = {
   title: 'Projects',
-  description: 'ML systems and intelligent applications built for production and impact.',
+  description:
+    'Computer vision, machine learning and data systems: working prototypes with documented methods, limitations and evaluation plans.',
 };
 
 export default function ProjectsPage() {
+  const projects = getAllProjects();
   return (
     <div className="container-custom py-12">
-      <section className="py-8">
-        <SectionHeader
-          title="All Projects"
-          subtitle="Production ML systems, competitive predictors, and real-time AI applications."
-        />
-        
-        <ProjectGrid projects={getAllProjects()} />
-      </section>
+      <header className="mb-10 max-w-3xl">
+        <p className="mb-3 text-xs uppercase tracking-[0.22em] text-[rgb(var(--color-text-secondary))]">
+          Systems · Engineering · Evidence
+        </p>
+        <h1 className="mb-4 text-4xl font-bold md:text-5xl">Projects</h1>
+        <p className="text-lg text-[rgb(var(--color-text-secondary))]">
+          Systems I design, build and evaluate. Each case study states the problem, the architecture,
+          the engineering decisions, and an honest account of what is and is not yet validated.
+        </p>
+        <p className="mt-3 text-sm text-[rgb(var(--color-text-secondary))]">
+          Looking for the research behind them?{' '}
+          <Link href="/research" className="link-primary">
+            See Research →
+          </Link>
+        </p>
+      </header>
 
-      {/* Additional Context */}
+      <ProjectGrid projects={projects} />
+
       <section className="py-12">
-        <div className="card p-8 max-w-3xl mx-auto">
-          <h3 className="text-xl font-bold mb-4">Building in Public</h3>
-          <p className="text-[rgb(var(--color-text-secondary))] mb-4">
-            Every project here started with a real problem and ended with working code. 
-            I focus on building systems that deliver measurable impact, whether that's 
-            prediction accuracy, inference speed, or scale.
-          </p>
+        <div className="card mx-auto max-w-3xl p-8">
+          <h2 className="mb-3 text-xl font-bold">Code and reproducibility</h2>
           <p className="text-[rgb(var(--color-text-secondary))]">
-            All code is open source on{' '}
-            <a
-              href={siteData.personal.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-primary"
-            >
+            Repositories include setup instructions, tests and documented limitations. Browse them on{' '}
+            <a href={siteData.personal.github} target="_blank" rel="noopener noreferrer" className="link-primary">
               GitHub
             </a>
-            . Feel free to explore, fork, or reach out with questions.
+            .
           </p>
         </div>
       </section>

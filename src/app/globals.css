@@ -41,6 +41,12 @@
 
   html {
     @apply transition-colors duration-300;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  ::selection {
+    background: rgb(var(--color-accent) / 0.35);
   }
 
   body {
@@ -52,7 +58,26 @@
     @apply outline-2 outline-offset-2 outline-accent;
   }
 
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    background: rgb(var(--color-accent));
+    color: #fff;
+    font-weight: 600;
+    transition: top 0.15s ease;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
     html,
     body,
     *,
@@ -223,6 +248,18 @@
       transform-box: fill-box;
       transform-origin: center;
       animation: constellation-pulse 6s ease-in-out infinite;
+    }
+  }
+
+  @media print {
+    nav[aria-label='Primary'],
+    footer,
+    .skip-link {
+      display: none !important;
+    }
+    body {
+      background: #fff !important;
+      color: #000 !important;
     }
   }
 }
