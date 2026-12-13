@@ -357,6 +357,7 @@
   }
   .flip-inner {
     position: relative;
+    display: grid;
     transform-style: preserve-3d;
     transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -364,12 +365,11 @@
     transform: rotateY(180deg);
   }
   .flip-face {
+    grid-area: 1 / 1;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
   .flip-back {
-    position: absolute;
-    inset: 0;
     transform: rotateY(180deg);
   }
 
@@ -431,5 +431,56 @@
     .stamp-in {
       animation: stamp-in 0.45s cubic-bezier(0.3, 0, 0.3, 1) both;
     }
+  }
+}
+
+/* Rasengan easter egg: the burst fades itself out; a timer unmounts it */
+@layer components {
+  .rasengan-burst {
+    animation: rasengan-life 2.2s ease-in-out both;
+  }
+  .rasengan-orb {
+    position: relative;
+    width: 9rem;
+    height: 9rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(250 252 255) 0%, rgb(150 215 245 / 0.95) 42%, rgb(60 140 220 / 0) 72%);
+  }
+  .rasengan-ring {
+    position: absolute;
+    inset: 0.6rem;
+    border-radius: 9999px;
+    border: 3px solid rgb(220 240 255 / 0.75);
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+  }
+  .rasengan-ring--2 {
+    inset: 1.6rem;
+    border-width: 2px;
+  }
+  .rasengan-ring--3 {
+    inset: -0.4rem;
+    border-width: 2px;
+    border-left-color: transparent;
+  }
+  @keyframes rasengan-life {
+    0% { opacity: 0; transform: scale(0.4); }
+    15% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rasengan-spin {
+      to { transform: rotate(360deg); }
+    }
+    .rasengan-ring { animation: rasengan-spin 0.5s linear infinite; }
+    .rasengan-ring--2 { animation-duration: 0.35s; animation-direction: reverse; }
+    .rasengan-ring--3 { animation-duration: 0.8s; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Show a still burst instead of an instantly-finished fade */
+  .rasengan-burst {
+    animation-name: none !important;
   }
 }

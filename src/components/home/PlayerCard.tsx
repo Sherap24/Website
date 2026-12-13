@@ -27,13 +27,13 @@ export function PlayerCard() {
   const { personal } = siteData;
 
   return (
-    <div className="flip mx-auto w-full max-w-[20rem]" data-flipped={flipped}>
+    <div className="flip mx-auto w-full max-w-[21rem]" data-flipped={flipped}>
       <button
         type="button"
         onClick={() => setFlipped((f) => !f)}
         aria-pressed={flipped}
         aria-label={flipped ? 'Show player card front' : 'Flip player card for the scouting report'}
-        className="flip-inner block w-full text-left focus-visible:outline-offset-8"
+        className="flip-inner w-full rounded-[1.25rem] text-left focus-visible:outline-offset-4"
       >
         {/* Front */}
         <div className="flip-face panel relative overflow-hidden rounded-[1.25rem] bg-[rgb(var(--color-bg-secondary))]">
@@ -71,9 +71,9 @@ export function PlayerCard() {
         </div>
 
         {/* Back */}
-        <div className="flip-face flip-back panel flex flex-col rounded-[1.25rem] bg-[rgb(var(--color-bg-secondary))] p-5">
-          <p className="font-display text-2xl text-chakra">Scouting report</p>
-          <dl className="mt-3 flex-1 space-y-2.5 text-sm">
+        <div className="flip-face flip-back panel flex flex-col rounded-[1.25rem] bg-[rgb(var(--color-bg-secondary))] px-5 py-4">
+          <p className="font-display text-3xl text-chakra">Scouting report</p>
+          <dl className="mt-3 flex-1 space-y-3 text-base">
             {BACK.map(([k, v]) => (
               <div key={k}>
                 <dt className="text-[rgb(var(--color-text-secondary))]">{k}</dt>
@@ -81,7 +81,7 @@ export function PlayerCard() {
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-sm text-[rgb(var(--color-text-secondary))]">
+          <p className="mt-3 border-t-2 border-paper/20 pt-2 text-sm text-[rgb(var(--color-text-secondary))]">
             Plays every position badly at first, then not badly.
           </p>
         </div>
