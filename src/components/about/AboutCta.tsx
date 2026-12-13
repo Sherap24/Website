@@ -20,8 +20,8 @@ export function AboutCta() {
             <Link href="/contact" className="btn-primary w-full sm:w-auto">
               Get in Touch
             </Link>
-            <Link href={personal.resumePath} className="btn-secondary w-full sm:w-auto">
-              View Resume
+            <Link href="/cv" className="btn-secondary w-full sm:w-auto">
+              View CV
             </Link>
           </div>
         </div>

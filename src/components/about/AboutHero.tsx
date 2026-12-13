@@ -28,7 +28,7 @@ export function AboutHero() {
 
           <div className="space-y-6 md:col-span-3">
             <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-bg-primary))]/90 px-3 py-1 text-xs uppercase tracking-[0.22em] text-[rgb(var(--color-text-secondary))]">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-bg-primary))]/90 px-3 py-1 font-display text-lg text-chakra">
                 <span className="inline-block h-2 w-2 rounded-full bg-teammate" aria-hidden />
                 {about.eyebrow}
               </div>
@@ -62,7 +62,10 @@ export function AboutHero() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/contact" className="btn-primary">
-                Let&apos;s Talk
+                Get in touch
+              </Link>
+              <Link href="/research" className="btn-secondary">
+                Explore Research
               </Link>
               <Link href="/projects" className="btn-secondary">
                 View Projects

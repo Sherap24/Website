@@ -1,48 +1,27 @@
 import type { Metadata } from 'next';
-import { getAllProjects, siteData } from '@/content/siteData';
-import { ProjectGrid } from '@/components/ProjectGrid';
-import { SectionHeader } from '@/components/SectionHeader';
+import { ArcsSection } from '@/components/home/ArcsSection';
 
 export const metadata: Metadata = {
   title: 'Projects',
-  description: 'ML systems and intelligent applications built for production and impact.',
+  description:
+    'NotADegen, Jutsunami, Basketball All Net AI and more: forecasting, computer vision and data systems with honest evaluation.',
 };
 
 export default function ProjectsPage() {
   return (
-    <div className="container-custom py-12">
-      <section className="py-8">
-        <SectionHeader
-          title="All Projects"
-          subtitle="Production ML systems, competitive predictors, and real-time AI applications."
-        />
-        
-        <ProjectGrid projects={getAllProjects()} />
-      </section>
-
-      {/* Additional Context */}
-      <section className="py-12">
-        <div className="card p-8 max-w-3xl mx-auto">
-          <h3 className="text-xl font-bold mb-4">Building in Public</h3>
-          <p className="text-[rgb(var(--color-text-secondary))] mb-4">
-            Every project here started with a real problem and ended with working code. 
-            I focus on building systems that deliver measurable impact, whether that's 
-            prediction accuracy, inference speed, or scale.
-          </p>
-          <p className="text-[rgb(var(--color-text-secondary))]">
-            All code is open source on{' '}
-            <a
-              href={siteData.personal.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-primary"
-            >
-              GitHub
-            </a>
-            . Feel free to explore, fork, or reach out with questions.
+    <>
+      <header className="relative isolate overflow-hidden">
+        <div className="speedlines -z-10 opacity-70" aria-hidden />
+        <div className="container-custom pb-16 pt-16 md:pb-20 md:pt-24">
+          <p className="font-display text-xl text-chakra">Season 2026 · every episode</p>
+          <h1 className="heading-display mt-3 text-[clamp(3.4rem,9vw,7.5rem)] uppercase">Projects</h1>
+          <p className="mt-5 max-w-[58ch] text-lg leading-8 text-[rgb(var(--color-text-secondary))]">
+            Forecasting, computer vision and data systems. Each case study covers the problem, the architecture, the
+            trade-offs and what is not proven yet.
           </p>
         </div>
-      </section>
-    </div>
+      </header>
+      <ArcsSection showHeader={false} />
+    </>
   );
 }
