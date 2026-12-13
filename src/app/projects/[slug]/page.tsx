@@ -7,6 +7,8 @@ import { StatusBadge } from '@/components/projects/StatusBadge';
 import { MetricTile } from '@/components/projects/MetricTile';
 import { ArchitectureFlow } from '@/components/projects/ArchitectureFlow';
 import { ProjectImage } from '@/components/projects/ProjectImage';
+import { ArcMedia } from '@/components/projects/ArcMedia';
+import { LawyerStamp } from '@/components/projects/LawyerStamp';
 
 type Params = { slug: string };
 
@@ -27,7 +29,7 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="py-8">
-      <h2 id={id} className="mb-4 text-2xl font-bold">
+      <h2 id={id} className="heading-display mb-4 text-[clamp(2rem,3.5vw,2.6rem)]">
         {title}
       </h2>
       {children}
@@ -40,7 +42,7 @@ function BulletList({ items }: { items: string[] }) {
     <ul className="space-y-2 text-[rgb(var(--color-text-secondary))]">
       {items.map((t) => (
         <li key={t} className="flex gap-3">
-          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rotate-45 bg-chakra" />
           <span>{t}</span>
         </li>
       ))}
@@ -69,17 +71,23 @@ export default function ProjectPage({ params }: { params: Params }) {
         <div className="lg:col-span-3">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={project.status} label={project.statusLabel} />
-            <span className="text-xs uppercase tracking-widest text-[rgb(var(--color-text-secondary))]">
+            <span className="text-sm text-[rgb(var(--color-text-secondary))]">
               {project.category} · {project.year}
             </span>
           </div>
-          <h1 className="mb-2 text-4xl font-bold md:text-5xl">{project.title}</h1>
+          {project.arc && <p className="mb-2 font-display text-xl text-chakra">Episode {idx + 1} · {project.arc}</p>}
+          <h1 className="heading-display mb-3 text-[clamp(3rem,7vw,5.5rem)] uppercase">{project.title}</h1>
           <p className="mb-5 text-xl text-[rgb(var(--color-text-secondary))]">{project.tagline}</p>
 
-          <div className="mb-6 rounded-xl border border-accent/25 bg-accent/5 p-4">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-accent">TL;DR</p>
-            <p>{project.summary}</p>
+          <div className="mb-6 border-l-4 border-chakra pl-4">
+            <p className="mb-1 font-display text-lg text-chakra">TL;DR</p>
+            <p className="max-w-[65ch] leading-7">{project.summary}</p>
           </div>
+          {project.disclaimer && (
+            <p className="mb-6 max-w-[65ch] rounded-lg border-2 border-dashed border-chakra/70 px-4 py-3 text-sm">
+              {project.disclaimer}
+            </p>
+          )}
 
           <dl className="mb-6 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
             <div>
@@ -101,9 +109,11 @@ export default function ProjectPage({ params }: { params: Params }) {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              View code on GitHub ↗
-            </a>
+            {project.repo && (
+              <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                View code on GitHub ↗
+              </a>
+            )}
             {project.demo && (
               <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary">
                 Live demo ↗
@@ -113,22 +123,25 @@ export default function ProjectPage({ params }: { params: Params }) {
         </div>
 
         <div className="lg:col-span-2">
-          <div className="card relative aspect-[4/3] overflow-hidden">
-            <ProjectImage
-              src={project.image}
-              alt={`${project.title} preview`}
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              className="object-cover"
-              priority
-            />
+          <div className="relative">
+            <div className="panel relative aspect-[4/3] overflow-hidden rounded-xl bg-ink">
+              <ArcMedia
+                video={project.video}
+                image={project.image}
+                alt={`${project.title} demo`}
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                priority
+              />
+            </div>
+            {project.stamp && <LawyerStamp text={project.stamp} className="absolute -bottom-5 left-4 max-w-[15rem]" />}
           </div>
         </div>
       </header>
 
-      {project.metrics.length > 0 && (
+      {project.metrics.some((m) => !m.placeholder) && (
         <section aria-label="Key metrics" className="mt-10">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {project.metrics.map((m) => (
+            {project.metrics.filter((m) => !m.placeholder).map((m) => (
               <MetricTile key={m.label} metric={m} />
             ))}
           </div>

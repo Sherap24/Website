@@ -66,6 +66,14 @@ export type ProjectEntry = {
   demo?: string;
   image: string; // /projects/<slug>.png or .jpg|gif
   gallery?: Figure[];
+  /** Short muted loop shown on cards (mp4). Falls back to `image`. */
+  video?: string;
+  /** Anime-style arc label shown on cards, e.g. "Current arc". */
+  arc?: string;
+  /** Tongue-in-cheek stamp rendered over the card (NotADegen's lawyer). */
+  stamp?: string;
+  /** Plain-language disclaimer shown on the case study. */
+  disclaimer?: string;
   relatedResearch?: string[]; // research slugs
   featured: boolean;
   order: number;

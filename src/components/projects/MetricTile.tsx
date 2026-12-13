@@ -3,11 +3,11 @@ import type { Metric } from '@/content/types';
 export function MetricTile({ metric }: { metric: Metric }) {
   return (
     <div
-      className="rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-bg-secondary))] p-4"
+      className="rounded-xl border-2 border-paper/80 bg-[rgb(var(--color-bg-secondary))] p-4"
       title={metric.placeholder ? 'To be finalized' : undefined}
     >
       <p
-        className={`text-2xl font-bold ${
+        className={`stat-num text-2xl font-bold ${
           metric.placeholder ? 'text-[rgb(var(--color-text-secondary))] border-b border-dashed border-[rgb(var(--color-border))] inline-block' : 'text-accent'
         }`}
       >

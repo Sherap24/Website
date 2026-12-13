@@ -15,7 +15,7 @@ const { cv, personal } = siteData;
 
 function H({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-3 border-b border-[rgb(var(--color-border))] pb-1 text-xs font-semibold uppercase tracking-[0.22em] text-research print:text-black">
+    <h2 className="mb-3 border-b border-[rgb(var(--color-border))] pb-1 font-display text-lg text-chakra print:text-black">
       {children}
     </h2>
   );

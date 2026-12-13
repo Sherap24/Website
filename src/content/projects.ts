@@ -8,6 +8,65 @@ const gh = (repo: string) => `https://github.com/Sherap24/${repo}`;
  */
 export const projects: ProjectEntry[] = [
   {
+    slug: 'notadegen',
+    title: 'NotADegen',
+    tagline: 'Football forecasts, written down before kickoff',
+    summary:
+      'A local forecasting lab for the Premier League and Champions League. Poisson, Dixon-Coles and Elo models are scored against a naive baseline on past seasons and on forecasts locked into a tamper-evident ledger before every kickoff. It says out loud where the models lose.',
+    status: 'in-progress',
+    statusLabel: 'Active · v1.0 shipped, v1.1 in progress',
+    category: 'Probabilistic modeling · Sports analytics',
+    year: '2026',
+    tags: ['Python 3.12', 'DuckDB', 'Dixon-Coles', 'Elo', 'Streamlit', 'pytest', 'GitHub Actions'],
+    metrics: [
+      { label: 'Fixtures tracked', value: '524', note: '380 Premier League + 144 Champions League' },
+      { label: 'CL test set', value: '376 matches', note: 'All team models beat naive on home/draw/away by ~0.07–0.08 log loss' },
+      { label: 'Automated tests', value: '319', note: 'v1.1 development branch' },
+      { label: 'Bets placed', value: '0', note: 'Paper-only. By design.' },
+    ],
+    problem:
+      'Football predictions are everywhere and almost nobody checks them honestly. The goal was a forecaster that commits to its numbers before kickoff, cannot quietly edit them afterwards, and reports where it fails to beat a dumb baseline.',
+    approach: [
+      'Build reproducible 90-minute forecasts from Poisson, Dixon-Coles and Elo models (plus a cross-league Elo for the Champions League).',
+      'Backtest on held-out seasons with log loss against a naive baseline, split into development, validation and test.',
+      'Record every live forecast before kickoff in an append-only, hash-chained ledger collected hourly by a scheduled task.',
+      'Hide any forecast whose inputs are stale or fail an integrity check, and show the reason instead.',
+    ],
+    architecture: [
+      { stage: 'Data', description: 'openfootball (CC0) history pinned to fixed commits, plus the free football-data.org API for the current season.' },
+      { stage: 'Store', description: 'DuckDB tables with integrity and freshness checks on every ingest.' },
+      { stage: 'Models', description: 'Frozen Poisson, Dixon-Coles and Elo versions producing home/draw/away, score grids, totals and both-teams-to-score.' },
+      { stage: 'Ledger', description: 'Hash-chained, append-only prospective forecasts with locks and verified backups.' },
+      { stage: 'Dashboard', description: 'Streamlit app: fixtures, probabilities across models, form, head-to-head, standings and abstention reasons.' },
+    ],
+    decisions: [
+      'Paper-only by design: it never places wagers, executes orders or recommends bets.',
+      'Model versions are frozen before evaluation so results cannot be tuned after the fact.',
+      'Abstain instead of guess: stale or failing inputs hide the forecast and say why.',
+      'Secret scanning keeps the API key out of git.',
+    ],
+    results: [
+      'Premier League: Poisson, Dixon-Coles and Elo beat the naive baseline on home/draw/away and exact score across development, validation and the 2025/26 test season.',
+      'No model reliably beats naive on total goals or both-teams-to-score, and the dashboard says so.',
+      'Champions League v2 showed a validation gain (−0.0227 log loss) that did not hold on the test set. It is reported, not hidden.',
+    ],
+    limitations: [
+      'Forecasts cover 90 minutes only; no lineups, injuries or extra time.',
+      'Champions League qualification estimates are an approximation and labelled as such.',
+      'Prospective ledger results need a full season before they mean much.',
+    ],
+    role: 'Sole developer: data pipeline, models, evaluation protocol, ledger and dashboard.',
+    repo: gh('NotADegen'),
+    image: '/projects/notadegen/dashboard.png',
+    arc: 'Current arc',
+    stamp: 'My lawyer told me: not official betting advice',
+    disclaimer:
+      'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
+    relatedResearch: [],
+    featured: true,
+    order: 0,
+  },
+  {
     slug: 'basketball-all-net-ai',
     title: 'Basketball All Net AI',
     tagline: 'Shot-session analysis with pose, ball and hoop tracking',
@@ -21,8 +80,8 @@ export const projects: ProjectEntry[] = [
     metrics: [
       { label: 'Automated tests', value: '48 passing' },
       { label: 'Demo clip', value: '7 attempts', note: '6 estimated makes, 1 uncertain (37 s clip, manual hoop)' },
-      { label: 'Make/miss precision & recall', value: '[XX]% / [XX]%', note: 'Hand-labelled, session-split evaluation set', placeholder: true },
-      { label: 'Uncertain rate', value: '[XX]%', note: 'Share of shots withheld rather than guessed', placeholder: true },
+      { label: 'Form metrics per shot', value: '5', note: 'Elbow, knee, release height, follow-through, drift' },
+      { label: 'Accuracy claimed', value: 'None yet', note: 'Hand-labelled evaluation set is the next milestone' },
     ],
     problem:
       'Shot trackers tend to report confident makes and misses with no way to check them. Published ball-and-hoop work mostly reports detector mAP or very small test sets, and the form literature is inconsistent. The aim was a tool whose every outcome comes with inspectable evidence and which prefers to say "uncertain" over being wrong.',
@@ -58,7 +117,9 @@ export const projects: ProjectEntry[] = [
       'No accuracy figure is claimed yet.',
     ],
     role: 'Sole developer: pipeline design, vision modules, evaluation protocol and Streamlit app.',
-    repo: gh('basketball-all-net-ai'),
+    repo: gh('All-Net-AI'),
+    video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
+    arc: 'Court arc',
     image: '/projects/basketball-all-net-ai/cover.jpg',
     gallery: [
       { src: '/projects/basketball-all-net-ai/demo_annotated.gif', caption: 'Annotated session: pose, ball track and scoring zone.', alt: 'Annotated basketball shooting session' },
@@ -68,24 +129,24 @@ export const projects: ProjectEntry[] = [
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 1,
+    order: 2,
   },
   {
     slug: 'jutsunami',
     title: 'Jutsunami',
-    tagline: 'Real-time gesture recognition from landmarks and a temporal evidence gate',
+    tagline: 'Make a hand sign at your webcam. The jutsu fires.',
     summary:
-      'A local, real-time webcam demo that recognizes four observable, anime-inspired gestures using MediaPipe landmarks, interpretable geometric features and a temporal gate, then renders original OpenCV effects. It is explicit that these are heuristics, not learned models.',
+      'A local, real-time webcam demo that recognizes six anime-inspired moves (Shadow Clone, Rasengan, Chidori, Kamehameha, Unlimited Void, Gear Second) from MediaPipe landmarks, interpretable geometry and a temporal gate. Shadow clones are cut live from the camera feed and copy your moves. Every effect is drawn in code.',
     status: 'shipped',
     statusLabel: 'Open-source demo',
     category: 'Computer vision · Human-computer interaction',
     year: '2026',
     tags: ['MediaPipe Holistic', 'OpenCV', 'Finite-state machines', 'Python', 'pytest', 'GitHub Actions'],
     metrics: [
-      { label: 'Gesture classes', value: '4', note: 'Static and two-stage sequence' },
-      { label: 'Automated tests', value: '18 passing', note: 'Synthetic landmark fixtures' },
-      { label: 'Live precision / recall / F1', value: '[XX] / [XX] / [XX]', note: 'Participant-separated sessions with webcam', placeholder: true },
-      { label: 'Interactive frame rate', value: '[XX] FPS', note: 'Reference laptop CPU', placeholder: true },
+      { label: 'Jutsus', value: '6', note: 'Chainable; the Rasengan can be thrown with a flick' },
+      { label: 'End-to-end speed', value: '~6 FPS', note: 'Author laptop CPU, clones on' },
+      { label: 'Automated tests', value: '130', note: 'Synthetic landmark fixtures' },
+      { label: 'Video saved', value: 'Never', note: 'Capture tools store coordinates only' },
     ],
     problem:
       'Gesture demos are easy to build and hard to trust: thresholds are tuned by eye, ambiguity is hidden and accuracy is rarely measured. Jutsunami treats gesture recognition as an explainable measurement problem with explicit unknown rejection and an evaluation harness that avoids train/test leakage.',
@@ -99,7 +160,7 @@ export const projects: ProjectEntry[] = [
     architecture: [
       { stage: 'Camera and tracking', description: 'OpenCV capture and lazily initialized MediaPipe Holistic, converted at a strict domain boundary.' },
       { stage: 'Features', description: 'Scale-normalized geometry: finger patterns, arm extension, hand and face proximity.' },
-      { stage: 'Recognition', description: 'Rule-based ranked evidence for four gesture paths.' },
+      { stage: 'Recognition', description: 'Rule-based ranked evidence for six moves, with unknown as a first-class answer.' },
       { stage: 'Temporal gate', description: 'Score ≥ 0.72, winner margin ≥ 0.08, six stable frames, Kamehameha-style charge-then-release stage order, two-second cooldown.' },
       { stage: 'Presentation', description: 'Landmark overlay, HUD, original procedural effects and JSONL event log.' },
     ],
@@ -110,7 +171,7 @@ export const projects: ProjectEntry[] = [
       'No franchise footage, art or music is used; effects are original and the project is labelled an independent educational fan project (MIT licensed).',
     ],
     results: [
-      '18 automated tests pass, covering all four moves, unknown rejection, ambiguity rejection, stage ordering, cooldown, reset and serialization.',
+      '130 automated tests cover every move, unknown and ambiguity rejection, stage ordering, cooldown, reset and serialization.',
       'MediaPipe Holistic initializes and runs on CPU; the test suite uses synthetic landmarks and reports no real-person accuracy.',
       'Live per-class precision, recall, false activations and latency are measured with the included capture and evaluation tools on independent sessions.',
     ],
@@ -121,11 +182,18 @@ export const projects: ProjectEntry[] = [
       'One person at a time; apparent 2D arm extension cannot distinguish motion toward the camera.',
     ],
     role: 'Sole developer: system design, geometric features, temporal logic, capture and evaluation tooling, tests and documentation.',
-    repo: gh('jutsunami'),
-    image: '/projects/jutsunami.svg',
+    repo: gh('Jutsunami'),
+    image: '/projects/jutsunami/preview.jpg',
+    video: '/projects/jutsunami/demo.mp4',
+    arc: 'Ninja arc',
+    gallery: [
+      { src: '/projects/jutsunami/clones-rasengan.gif', caption: 'Shadow clones cut from the live feed, mid-Rasengan.', alt: 'Shadow clones performing a Rasengan' },
+      { src: '/projects/jutsunami/kamehameha.gif', caption: 'Charge-then-release Kamehameha, gated in time.', alt: 'Kamehameha effect' },
+      { src: '/projects/jutsunami/two-jutsu.gif', caption: 'Two jutsus chained back to back.', alt: 'Two chained jutsu effects' },
+    ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 2,
+    order: 1,
   },
   {
     slug: 'whos-that',
@@ -174,7 +242,7 @@ export const projects: ProjectEntry[] = [
     ],
     role: 'Co-developer with Piyush Chaudhary: face-recognition and matching pipeline, and the privacy-focused package refactor.',
     team: 'Asahi Lama Sherpa and Piyush Chaudhary (machine learning course project)',
-    repo: gh('whos-that'),
+    repo: '', // gh('whos-that') returns 404: repo is private or missing
     image: '/projects/whos-that.png',
     relatedResearch: [],
     featured: true,
@@ -212,7 +280,7 @@ export const projects: ProjectEntry[] = [
     results: ['Placed second in a competitive prediction tournament in two consecutive years.'],
     limitations: ['Ratings depend on historical match quality and do not model injuries or lineups.'],
     role: 'Sole developer.',
-    repo: gh('winning-xi'),
+    repo: '', // gh('winning-xi') returns 404: repo is private or missing
     image: '/projects/winning-xi.png',
     relatedResearch: [],
     featured: false,
@@ -249,7 +317,7 @@ export const projects: ProjectEntry[] = [
     results: ['Handles 1,000+ articles per day with retrieval under one second.'],
     limitations: ['Retrieval quality was judged qualitatively; a labelled relevance benchmark is future work.'],
     role: 'Sole developer.',
-    repo: gh('quickquant'),
+    repo: '', // gh('quickquant') returns 404: repo is private or missing
     image: '/projects/quickquant.png',
     relatedResearch: [],
     featured: false,
