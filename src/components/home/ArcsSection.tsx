@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getAllProjects } from '@/content/projects';
 import { ArcMedia } from '@/components/projects/ArcMedia';
 import { LawyerStamp } from '@/components/projects/LawyerStamp';
+import { Arrow } from '@/components/Arrow';
 
 export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
   const all = getAllProjects();
@@ -32,7 +33,7 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
                     href={`/projects/${p.slug}`}
                     tabIndex={-1}
                     aria-hidden
-                    className="panel relative block aspect-[16/10] overflow-hidden rounded-xl bg-ink"
+                    className="group panel relative block aspect-[16/10] overflow-hidden rounded-xl bg-ink"
                   >
                     <ArcMedia
                       video={p.video}
@@ -40,6 +41,9 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
                       alt={`${p.title} demo`}
                       sizes="(max-width: 1024px) 100vw, 58vw"
                     />
+                    <span className="absolute left-0 top-0 z-10 rounded-br-lg bg-chakra px-3 py-1 font-display text-lg leading-tight text-ink">
+                      {p.arc ?? p.category}
+                    </span>
                   </Link>
                   {p.stamp && (
                     <LawyerStamp text={p.stamp} className="absolute -bottom-5 right-4 max-w-[15rem] md:right-8" />
@@ -47,10 +51,7 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
                 </div>
 
                 <div className={`min-w-0 lg:col-span-5 ${flip ? 'lg:order-1' : ''}`}>
-                  <p className="font-display text-xl text-chakra">
-                    Arc {String(i + 1).padStart(2, '0')} · {p.arc ?? p.category}
-                  </p>
-                  <h3 className="heading-display text-balance mt-2 text-[clamp(2.6rem,4.6vw,3.8rem)]">
+                  <h3 className="heading-display text-balance text-[clamp(2.6rem,4.6vw,3.8rem)]">
                     <Link href={`/projects/${p.slug}`} className="hover:text-chakra">
                       {p.title}
                     </Link>
@@ -71,11 +72,11 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
 
                   <div className="mt-7 flex flex-wrap items-center gap-5">
                     <Link href={`/projects/${p.slug}`} className="btn-primary">
-                      Full episode →
+                      Full episode <Arrow />
                     </Link>
                     {p.repo && (
-                      <a href={p.repo} target="_blank" rel="noopener noreferrer" className="link-primary font-medium">
-                        Code ↗
+                      <a href={p.repo} target="_blank" rel="noopener noreferrer" className="link-primary inline-flex items-center gap-1">
+                        Code <Arrow dir="out" />
                       </a>
                     )}
                   </div>
@@ -95,9 +96,9 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
                     href={`/projects/${p.slug}`}
                     className="group grid items-baseline gap-1 py-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:gap-6"
                   >
-                    <span className="font-display text-2xl group-hover:text-chakra">{p.title}</span>
+                    <span className="font-display text-2xl transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-2 group-hover:text-chakra">{p.title}</span>
                     <span className="text-[rgb(var(--color-text-secondary))]">{p.tagline}</span>
-                    <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))]">{p.year}</span>
+                    <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))] transition-colors group-hover:text-chakra">{p.year}</span>
                   </Link>
                 </li>
               ))}
@@ -106,11 +107,11 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
                   href="/research"
                   className="group grid items-baseline gap-1 py-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:gap-6"
                 >
-                  <span className="font-display text-2xl group-hover:text-chakra">Lab arc</span>
+                  <span className="font-display text-2xl transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-2 group-hover:text-chakra">Lab arc</span>
                   <span className="text-[rgb(var(--color-text-secondary))]">
                     Three research posters: particle physics, sleep EEG, construction video
                   </span>
-                  <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))]">2025–26</span>
+                  <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))] transition-colors group-hover:text-chakra">2025–26</span>
                 </Link>
               </li>
             </ul>

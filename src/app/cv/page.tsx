@@ -4,6 +4,7 @@ import { siteData } from '@/content/siteData';
 import { researchEntries } from '@/content/research';
 import { getAllProjects } from '@/content/projects';
 import { PrintButton } from './PrintButton';
+import { Arrow } from '@/components/Arrow';
 
 export const metadata: Metadata = {
   title: 'CV',
@@ -31,7 +32,7 @@ export default function CvPage() {
         </a>
         <PrintButton />
         <Link href="/contact" className="link-primary text-sm font-medium">
-          Contact →
+          Contact <Arrow />
         </Link>
       </div>
 

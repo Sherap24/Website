@@ -3,6 +3,9 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
+/** Zooms slightly inside its frame when the surrounding `group` is hovered. */
+const ZOOM = 'transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]';
+
 /**
  * Muted demo loop that only loads and plays while on screen. Shows the still image when the
  * visitor prefers reduced motion or there is no video.
@@ -58,9 +61,9 @@ export function ArcMedia({
         playsInline
         preload="none"
         aria-label={alt}
-        className="absolute inset-0 h-full w-full object-cover"
+        className={`absolute inset-0 h-full w-full object-cover ${ZOOM}`}
       />
     );
   }
-  return <Image src={image} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />;
+  return <Image src={image} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover object-top ${ZOOM}`} />;
 }

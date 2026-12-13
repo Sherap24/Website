@@ -3,7 +3,7 @@ import type { Metric } from '@/content/types';
 export function MetricTile({ metric }: { metric: Metric }) {
   return (
     <div
-      className="rounded-xl border-2 border-paper/80 bg-[rgb(var(--color-bg-secondary))] p-4"
+      className="bg-[rgb(var(--color-bg-primary))] p-4"
       title={metric.placeholder ? 'To be finalized' : undefined}
     >
       <p

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { researchEntries } from '@/content/research';
 import { ResearchIndex } from '@/components/research/ResearchIndex';
+import { Arrow } from '@/components/Arrow';
 
 export const metadata: Metadata = {
   title: 'Research',
@@ -51,7 +52,7 @@ export default function ResearchPage() {
           ))}
         </ul>
         <Link href="/projects" className="link-primary mt-5 inline-block text-sm font-medium">
-          See these methods in engineering projects →
+          See these methods in engineering projects <Arrow />
         </Link>
       </section>
     </div>

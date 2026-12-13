@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 import { PlayerCard } from './PlayerCard';
 import { LiveTicker } from './LiveTicker';
+import { Arrow } from '@/components/Arrow';
 
 const LINES = [
   { text: 'Curious.', cls: '' },
@@ -44,7 +45,7 @@ export function HeroTitleCard() {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a href="#arcs" className="btn-primary text-ink">
-              Watch the arcs ↓
+              Watch the arcs <Arrow dir="down" />
             </a>
             <Link href="/cv" className="btn-secondary">
               Read the CV

@@ -37,13 +37,13 @@ export function Navbar() {
 
   const navLinkClass = (href: string) =>
     isActive(href)
-      ? 'px-4 py-2 font-semibold text-accent underline decoration-2 underline-offset-8 decoration-accent/50 aria-[current=page]:text-accent'
-      : 'px-4 py-2 rounded-lg font-medium text-[rgb(var(--color-text-secondary))] transition-colors duration-200 hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-bg-secondary))]';
+      ? 'relative px-4 py-2 font-semibold text-paper before:absolute before:left-1/2 before:top-full before:h-1.5 before:w-1.5 before:-translate-x-1/2 before:rotate-45 before:bg-chakra'
+      : 'px-4 py-2 font-medium text-[rgb(var(--color-text-secondary))] transition-colors duration-200 hover:text-paper';
 
   return (
     <nav
       aria-label="Primary"
-      className={`sticky top-0 z-50 bg-[rgb(var(--color-bg-primary))]/85 backdrop-blur-md border-b border-[rgb(var(--color-border))] transition-shadow duration-200 ${scrolled ? 'shadow-[0_8px_30px_rgba(0,0,0,0.35)]' : ''}`}
+      className={`sticky top-0 z-50 border-b bg-[rgb(var(--color-bg-primary))] transition-colors duration-200 ${scrolled ? 'border-paper/40' : 'border-[rgb(var(--color-border))]'}`}
     >
       <div className="container-custom">
         <div className="flex items-center justify-between h-16">
