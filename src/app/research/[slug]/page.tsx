@@ -7,6 +7,7 @@ import { MetricTile } from '@/components/research/MetricTile';
 import { MethodPipeline } from '@/components/research/MethodPipeline';
 import { DossierNav } from '@/components/research/DossierNav';
 import { PosterViewer } from '@/components/research/PosterViewer';
+import { Arrow } from '@/components/Arrow';
 
 type Props = { params: { slug: string } };
 
@@ -90,7 +91,7 @@ export default function ResearchDossier({ params }: Props) {
           <h2 id="h-overview" className={h2}>
             Overview
           </h2>
-          <div className="card mt-4 border-l-4 border-l-research p-5">
+          <div className="card mt-4 border-research/50 p-5">
             <p className="font-display text-lg text-chakra">
               Guiding question
             </p>
@@ -176,7 +177,7 @@ export default function ResearchDossier({ params }: Props) {
                       href={`/projects/${s}`}
                       className="inline-block rounded-full border border-[rgb(var(--color-border))] px-3 py-1.5 text-sm hover:border-accent"
                     >
-                      {s.replace(/-/g, ' ')} →
+                      {s.replace(/-/g, ' ')} <Arrow />
                     </Link>
                   </li>
                 ))}
@@ -212,11 +213,11 @@ export default function ResearchDossier({ params }: Props) {
           className="grid gap-4 border-t border-[rgb(var(--color-border))] pt-8 sm:grid-cols-2"
         >
           <Link href={`/research/${prev.slug}`} className="card card-hover p-4">
-            <span className={`font-display text-lg text-chakra ${body}`}>← Previous</span>
+            <span className={`font-display text-lg text-chakra ${body}`}><Arrow dir="left" /> Previous</span>
             <span className="mt-1 block font-semibold">{prev.shortTitle}</span>
           </Link>
           <Link href={`/research/${next.slug}`} className="card card-hover p-4 sm:text-right">
-            <span className={`font-display text-lg text-chakra ${body}`}>Next →</span>
+            <span className={`font-display text-lg text-chakra ${body}`}>Next <Arrow /></span>
             <span className="mt-1 block font-semibold">{next.shortTitle}</span>
           </Link>
         </nav>
