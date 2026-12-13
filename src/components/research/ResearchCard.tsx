@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ResearchEntry } from '@/content/types';
+import { Arrow } from '@/components/Arrow';
 
 export function ResearchCard({ entry }: { entry: ResearchEntry }) {
   const metric = entry.keyResults[0];
@@ -46,7 +47,7 @@ export function ResearchCard({ entry }: { entry: ResearchEntry }) {
         )}
         <div className="mt-auto flex flex-wrap gap-3 pt-5 text-sm font-medium">
           <Link href={`/research/${entry.slug}`} className="link-primary">
-            Read dossier →
+            Read dossier <Arrow />
           </Link>
           <a href={entry.posterPdf} target="_blank" rel="noopener noreferrer" className="link-primary">
             Poster PDF
