@@ -62,7 +62,10 @@ export function AboutHero() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/contact" className="btn-primary">
-                Let&apos;s Talk
+                Get in touch
+              </Link>
+              <Link href="/research" className="btn-secondary">
+                Explore Research
               </Link>
               <Link href="/projects" className="btn-secondary">
                 View Projects

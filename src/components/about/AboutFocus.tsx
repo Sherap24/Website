@@ -14,7 +14,7 @@ export function AboutFocus() {
             </p>
             <h2 className="heading-display text-2xl md:text-3xl">Current focus</h2>
             <p className="mt-3 text-[rgb(var(--color-text-secondary))]">
-              What I&apos;m building and learning at the moment.
+              What I&apos;m researching, building, and learning right now.
             </p>
           </div>
 

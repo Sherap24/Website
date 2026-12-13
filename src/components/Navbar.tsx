@@ -3,11 +3,30 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { siteData } from '@/content/siteData';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
 
   const isActive = (href: string) => {
     if (href === '/') {
@@ -18,17 +37,21 @@ export function Navbar() {
 
   const navLinkClass = (href: string) =>
     isActive(href)
-      ? 'px-4 py-2 font-semibold text-accent underline decoration-2 underline-offset-8 decoration-accent/50'
+      ? 'px-4 py-2 font-semibold text-accent underline decoration-2 underline-offset-8 decoration-accent/50 aria-[current=page]:text-accent'
       : 'px-4 py-2 rounded-lg font-medium text-[rgb(var(--color-text-secondary))] transition-colors duration-200 hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-bg-secondary))]';
 
   return (
-    <nav className="sticky top-0 z-50 bg-[rgb(var(--color-bg-primary))]/80 backdrop-blur-md border-b border-[rgb(var(--color-border))]">
+    <nav
+      aria-label="Primary"
+      className={`sticky top-0 z-50 bg-[rgb(var(--color-bg-primary))]/85 backdrop-blur-md border-b border-[rgb(var(--color-border))] transition-shadow duration-200 ${scrolled ? 'shadow-[0_8px_30px_rgba(0,0,0,0.35)]' : ''}`}
+    >
       <div className="container-custom">
         <div className="flex items-center justify-between h-16">
           {/* Logo/Name */}
           <Link
             href="/"
             className="text-xl font-bold hover:text-accent transition-colors duration-200"
+            aria-label="Asahi Lama Sherpa — home"
           >
             A.L.S
           </Link>
@@ -36,7 +59,12 @@ export function Navbar() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
             {siteData.nav.map((item) => (
-              <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                className={navLinkClass(item.href)}
+              >
                 {item.label}
               </Link>
             ))}
@@ -49,6 +77,7 @@ export function Navbar() {
               className="p-2 rounded-lg hover:bg-[rgb(var(--color-bg-secondary))] transition-colors"
               aria-label="Toggle menu"
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               {mobileMenuOpen ? (
                 <svg
@@ -85,13 +114,14 @@ export function Navbar() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-[rgb(var(--color-border))]">
+          <div id="mobile-menu" className="md:hidden py-4 border-t border-[rgb(var(--color-border))]">
             <div className="flex flex-col gap-2">
               {siteData.nav.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
                   className={`px-4 py-3 rounded-lg transition-all duration-200 ${
                     isActive(item.href)
                       ? 'font-semibold text-accent underline decoration-2 underline-offset-4 decoration-accent/50'

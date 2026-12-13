@@ -1,14 +1,21 @@
 import { HeroSplit } from '@/components/home/HeroSplit';
-import { ProjectTeasers } from '@/components/home/ProjectTeasers';
-import { ProofStrip } from '@/components/home/ProofStrip';
+import { FeaturedPair } from '@/components/home/FeaturedPair';
+import { ResearchTeasers } from '@/components/home/ResearchTeasers';
+import { SystemsShowcase } from '@/components/home/SystemsShowcase';
+import { MethodsStrip } from '@/components/home/MethodsStrip';
+import { EducationEvidence } from '@/components/home/EducationEvidence';
+import { ContactCta } from '@/components/home/ContactCta';
 
-// Homepage V2: HeroSplit → ProjectTeasers → ProofStrip (see handover.md)
 export default function HomePage() {
   return (
-    <div className="pb-10 md:pb-14">
+    <div className="pb-6 md:pb-10">
       <HeroSplit />
-      <ProjectTeasers />
-      <ProofStrip />
+      <FeaturedPair />
+      <ResearchTeasers />
+      <SystemsShowcase />
+      <MethodsStrip />
+      <EducationEvidence />
+      <ContactCta />
     </div>
   );
 }
