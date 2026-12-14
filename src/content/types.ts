@@ -12,6 +12,17 @@ export type Link = { label: string; href: string; external?: boolean };
 export type Figure = { src: string; caption: string; alt?: string };
 export type PipelineStage = { stage: string; description: string };
 
+/**
+ * Reviewer-facing summary shown at the top of a case study: what Asahi personally did,
+ * what was actually evaluated, and the strongest result or limitation. Every number here
+ * must trace to a poster, a repository report, or the CV.
+ */
+export type Glance = {
+  contribution: string;
+  evaluated: string;
+  result: string;
+};
+
 export type ResearchEntry = {
   slug: string;
   title: string;
@@ -35,6 +46,11 @@ export type ResearchEntry = {
   tags: string[];
   posterPdf: string; // /research/<file>.pdf
   posterImage: string; // /research/<file>.png (preview raster)
+  /** Public code repository for the research software, if any. */
+  repo?: string;
+  /** Headline metric for cards; defaults to keyResults[0]. Prefer held-out test over validation. */
+  headline?: Metric;
+  glance?: Glance;
   figures?: Figure[];
   links?: Link[];
   relatedProjects?: string[]; // project slugs
@@ -64,6 +80,11 @@ export type ProjectEntry = {
   team?: string;
   repo: string; // GitHub URL (assumed to exist at launch)
   demo?: string;
+  /** Plain descriptor shown beside the title, e.g. "Probabilistic football forecasting". */
+  descriptor?: string;
+  glance?: Glance;
+  /** Links to the exact report, branch or file that backs featured numbers. */
+  evidence?: Link[];
   image: string; // /projects/<slug>.png or .jpg|gif
   gallery?: Figure[];
   /** Short muted loop shown on cards (mp4). Falls back to `image`. */

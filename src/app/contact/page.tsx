@@ -108,9 +108,14 @@ export default function ContactPage() {
               <p className="mt-3 text-sm text-[rgb(var(--color-text-secondary))]">
                 {contact.responseNote}
               </p>
-              <Link href={personal.resumePath} className="btn-secondary mt-4 inline-flex">
-                View Resume
-              </Link>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a href={personal.academicCvPath} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex">
+                  Academic CV (PDF)
+                </a>
+                <a href={personal.resumePath} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex">
+                  Résumé (PDF)
+                </a>
+              </div>
             </div>
           </div>
 
