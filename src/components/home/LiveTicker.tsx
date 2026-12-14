@@ -1,11 +1,12 @@
 const ITEMS = [
+  'Construction vision: 0.940 held-out test accuracy, 0.20 on smartphone video',
   'NotADegen: 524 fixtures tracked, 0 bets placed',
-  'Jutsunami: 6 jutsus, ~6 FPS, 0 frames of video stored',
-  'All Net AI: 7 shots, 6 makes, 1 honest "uncertain"',
+  'Jutsunami: 6 jutsus, ~6 FPS on a laptop CPU, landmark-only evaluation capture',
+  'All Net AI: 7 attempts, 6 estimated makes, 1 honest "uncertain"',
   '2× National IPDA Debate Champion',
   'World Cup predictor: 2nd place, two years running',
   '3 research posters: particle physics, sleep EEG, construction video',
-  'Datathon runner-up: $1M+ allocation problem',
+  'Datathon runner-up: $1M+ resource-allocation problem',
 ];
 
 export function LiveTicker() {

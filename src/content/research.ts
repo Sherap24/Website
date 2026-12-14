@@ -29,20 +29,30 @@ export const researchEntries: ResearchEntry[] = [
       'The goal is decision support for a human reviewer, not a replacement for professional ergonomic or safety inspection. All ergonomic outputs are screening-level.',
     ],
     methods: [
-      { stage: 'Video', description: 'Public CWPV dataset (about 2,773 videos, 21 subjects, 8 motions) plus 10 locally recorded smartphone clips used only as a domain-transfer stress test.' },
+      { stage: 'Video', description: 'Public CWPV source dataset (about 2,773 videos, 21 subjects, 8 motions, several camera views). This study mapped the motions to five activity classes and used the camera_1 view. 10 locally recorded smartphone clips were used only as a domain-transfer stress test.' },
       { stage: 'Pose estimation', description: 'MediaPipe Pose extracts per-frame skeletons from each clip.' },
       { stage: 'Kinematic features', description: 'Joint angles, velocities, accelerations and window statistics computed from the pose stream.' },
-      { stage: 'Classifier', description: 'Random Forest and Logistic Regression, evaluated on subject-disjoint train, validation and test splits.' },
+      { stage: 'Classifier', description: 'Random Forest and Logistic Regression on subject-disjoint train, validation (99 videos) and test (133 videos) splits; the test split was evaluated once, after the model was frozen.' },
       { stage: 'Reports', description: 'Screening-level ergonomic duration-frequency indicators and zone entry-exit events on the same pose stream.' },
     ],
     keyResults: [
-      { label: 'Validation accuracy (RF)', value: '0.980', note: 'Macro-F1 0.976' },
-      { label: 'Held-out test accuracy (RF)', value: '0.940', note: 'Macro-F1 0.914, subject-disjoint' },
-      { label: 'Smartphone transfer accuracy', value: '0.20', note: 'Macro-F1 0.11, 10 evaluation-only clips' },
+      { label: 'Held-out test accuracy (RF)', value: '0.940', note: 'Macro-F1 0.914 · 133 videos from unseen participants' },
+      { label: 'Smartphone transfer accuracy', value: '0.20', note: 'Macro-F1 0.11 · 10 evaluation-only clips' },
+      { label: 'Validation accuracy (RF)', value: '0.980', note: 'Macro-F1 0.976 · 99 videos' },
       { label: 'Automated tests', value: '80 passed', note: 'worker_activity package' },
     ],
+    headline: { label: 'Held-out test accuracy (subject-disjoint)', value: '0.940', note: 'Macro-F1 0.914' },
+    repo: 'https://github.com/Sherap24/rula-worker-activity',
+    glance: {
+      contribution:
+        'Lead author. I designed and built the pose → kinematic features → classifier pipeline, ran the subject-disjoint evaluation, feature ablations and smartphone transfer test, and packaged everything as the tested worker_activity command-line tool with annotated video reports.',
+      evaluated:
+        "Five activity classes mapped from CWPV's 8 motions, one camera view, subject-disjoint splits (99 validation and 133 held-out test videos; the test split was scored once after freezing). Separately, 10 self-recorded smartphone clips as an evaluation-only transfer stress test.",
+      result:
+        'Random Forest reached 0.940 accuracy and 0.914 macro-F1 on held-out participants. On the smartphone clips it fell to 0.20 accuracy (macro-F1 0.11), which is the central limitation and the reason for the next step: domain adaptation.',
+    },
     findings: [
-      'Random Forest generalized well to held-out CWPV subjects (test accuracy 0.940, macro-F1 0.914).',
+      'Random Forest generalized well to held-out CWPV subjects (test accuracy 0.940, macro-F1 0.914 on 133 videos).',
       'Overhead work and carrying were the strongest classes on held-out test; kneeling and squatting were harder to separate.',
       'Week-7 feature ablations compared the full feature set against angles-only, kinematics-only, angles+kinematics, sequence-only and window-only variants.',
       'Models transferred poorly to smartphone footage, which is the central cautionary result of the project.',
@@ -62,6 +72,8 @@ export const researchEntries: ResearchEntry[] = [
     posterPdf: '/research/construction-activity-poster.pdf',
     posterImage: '/research/construction-activity-poster.png',
     links: [
+      { label: 'Code: worker_activity package', href: 'https://github.com/Sherap24/rula-worker-activity', external: true },
+      { label: 'Held-out test summary (Week 8)', href: 'https://github.com/Sherap24/rula-worker-activity/blob/HEAD/TASKS_WEEK8.md', external: true },
       { label: 'CWPV dataset (Kou, 2024)', href: 'https://doi.org/10.6084/m9.figshare.27907818.v3', external: true },
       { label: 'MediaPipe (Lugaresi et al., 2019)', href: 'https://arxiv.org/abs/1906.08172', external: true },
     ],
@@ -79,7 +91,7 @@ export const researchEntries: ResearchEntry[] = [
     mentors: [{ name: 'Jaspreet Randhawa', role: 'Faculty mentor', affiliation: 'Mississippi State University' }],
     role:
       'Undergraduate research assistant. Built the 3D event visualization, clustering and interactive inspection tools and set up the PointNet classification workflow for AT-TPC point-cloud events.',
-    status: 'Poster presented (research symposium); funded by SRI seed funding',
+    status: 'Poster presented (research symposium); supported by SRI seed funding',
     oneLiner:
       'Machine-learning and visualization tools for finding rare electron-positron "seagull" events in 3D AT-TPC data, and a surprising triplet-event signal.',
     question:
@@ -92,7 +104,7 @@ export const researchEntries: ResearchEntry[] = [
       { stage: 'Visualization', description: 'Tools for 3D event reconstruction and an interactive system to examine recorded events.' },
       { stage: 'Clustering', description: 'Clustering algorithms to identify individual particle tracks.' },
       { stage: 'Preprocessing', description: 'Point-cloud normalization, fixed-size sampling (1024 points), feature extraction and augmentation.' },
-      { stage: 'Classification', description: 'PointNet multi-class classifier (seagull, triplet, background) with an ensemble approach to improve accuracy.' },
+      { stage: 'Classification', description: 'PointNet workflow with ensembling. The poster frames the task as three classes (seagull, triplet, background); the code repository targets seagull versus everything else. No held-out accuracy is reported.' },
     ],
     keyResults: [
       { label: 'Events measured', value: '5,000', note: 'AT-TPC, Notre Dame' },
@@ -100,13 +112,23 @@ export const researchEntries: ResearchEntry[] = [
       { label: 'Seagull (e+e-) events', value: '11', note: '2.2% of the sample' },
       { label: 'Triplet events', value: '4', note: '0.8% of the sample' },
     ],
+    headline: { label: 'Events measured', value: '5,000', note: '500 hand-labeled' },
+    repo: 'https://github.com/Sherap24/3D-Particle-Plot',
+    glance: {
+      contribution:
+        'I built the 3D event visualization, track-clustering and interactive inspection tools, and set up the PointNet classification workflow (normalization, 1,024-point sampling, augmentation, ensembling).',
+      evaluated:
+        'A hand-labeled sample of 500 of the 5,000 events measured at the Notre Dame Nuclear Science Laboratory. The poster frames classification as three classes (seagull, triplet, background); the repository frames it as seagull versus everything else.',
+      result:
+        'The labeled sample is 86.6% background with only 11 seagull and 4 triplet events, so no classifier accuracy is claimed. Unexpected triplet events were flagged as a possible explanation for the reported angular anomaly.',
+    },
     findings: [
       'In the labeled 500-event sample, about 86.6% were background or junk, 4.4% spiral patterns and 4.6% ambiguous, so class imbalance dominates the problem.',
       'Triplet events appeared unexpectedly in preliminary visualization. If not properly accounted for, they could potentially explain the observed angular-correlation anomaly.',
       'The project establishes reusable methodology for analyzing 3D point-cloud data from rare-event experiments.',
     ],
     limitations: [
-      'The poster reports the labeled-sample distribution, not final classifier accuracy.',
+      'The poster reports the labeled-sample distribution, not final classifier accuracy; the repository notes that current models still produce many false positives.',
       'Only 11 seagull and 4 triplet events appear in the 500-event sample, so statistical power is low.',
       'Even clean-looking seagull events contain background noise.',
       'The poster does not claim to confirm or refute the X-17 hypothesis.',
@@ -120,6 +142,7 @@ export const researchEntries: ResearchEntry[] = [
     posterPdf: '/research/x17-boson-poster.pdf',
     posterImage: '/research/x17-boson-poster.png',
     links: [
+      { label: 'Code: 3D-Particle-Plot', href: 'https://github.com/Sherap24/3D-Particle-Plot', external: true },
       { label: 'Krasznahorkay et al., PRL 116 (2016)', href: 'https://doi.org/10.1103/PhysRevLett.116.042501', external: true },
       { label: 'Gustavino, Universe 10(7), 285 (2024)', href: 'https://doi.org/10.3390/universe10070285', external: true },
     ],
@@ -130,7 +153,7 @@ export const researchEntries: ResearchEntry[] = [
     slug: 'adhd-sleep-biosignals',
     title: "The Restless Brain: Unmasking ADHD's Hidden Sleep Patterns",
     shortTitle: 'ADHD Sleep EEG Analysis',
-    field: 'Biosignal processing · Clinical machine learning',
+    field: 'Biosignal processing · Sleep EEG',
     venue: 'Mississippi State University Undergraduate Research Symposium',
     year: '2025',
     affiliation: 'Mississippi State University (Industrial and Systems Engineering) with the University of Mississippi Medical Center',
@@ -160,8 +183,17 @@ export const researchEntries: ResearchEntry[] = [
       { label: 'Participants', value: '107', note: '53 ADHD, 54 non-ADHD' },
       { label: 'Age range', value: '6-18 years' },
       { label: 'Frequency bands', value: '5', note: 'Delta to Gamma' },
-      { label: 'Signals compared', value: '4', note: 'EEG most discriminative' },
+      { label: 'Signals compared', value: '4', note: 'EEG showed the clearest differences' },
     ],
+    headline: { label: 'Participants (53 ADHD, 54 non-ADHD)', value: '107' },
+    glance: {
+      contribution:
+        'First author. I processed the polysomnography EEG in MNE-Python with wake periods removed, extracted Welch band powers and theta/beta ratios, and compared the ADHD and non-ADHD groups.',
+      evaluated:
+        '107 participants aged 6–18 (53 ADHD, 54 non-ADHD) from the University of Mississippi Medical Center: a group-level comparison of five EEG frequency bands and the theta/beta ratio during sleep. No classifier was trained.',
+      result:
+        'Higher delta and theta power in the ADHD group, mainly in frontal regions, and a theta/beta ratio difference that appeared to persist during sleep. The findings are preliminary, with substantial person-to-person variability.',
+    },
     findings: [
       'ADHD participants showed consistently higher delta and theta power, particularly in frontal regions.',
       'The Theta/Beta ratio, a candidate marker during wakefulness, appears to persist during sleep in ADHD participants.',

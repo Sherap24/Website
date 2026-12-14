@@ -10,6 +10,7 @@ import { ProjectImage } from '@/components/projects/ProjectImage';
 import { ArcMedia } from '@/components/projects/ArcMedia';
 import { LawyerStamp } from '@/components/projects/LawyerStamp';
 import { Arrow } from '@/components/Arrow';
+import { Glance } from '@/components/Glance';
 
 type Params = { slug: string };
 
@@ -78,6 +79,9 @@ export default function ProjectPage({ params }: { params: Params }) {
             </span>
           </div>
           <h1 className="heading-display mb-3 text-[clamp(3rem,7vw,5.5rem)] uppercase">{project.title}</h1>
+          {project.descriptor && (
+            <p className="mb-2 font-display text-lg uppercase tracking-wide text-chakra">{project.descriptor}</p>
+          )}
           <p className="mb-5 text-xl text-[rgb(var(--color-text-secondary))]">{project.tagline}</p>
 
           <p className="mb-6 max-w-[62ch] text-lg leading-8">{project.summary}</p>
@@ -136,6 +140,17 @@ export default function ProjectPage({ params }: { params: Params }) {
         </div>
       </header>
 
+      {project.glance && (
+        <Glance
+          className="mt-12"
+          glance={project.glance}
+          links={[
+            !!project.repo && { label: 'Code on GitHub', href: project.repo, external: true },
+            ...(project.evidence ?? []),
+          ]}
+        />
+      )}
+
       {project.metrics.some((m) => !m.placeholder) && (
         <section aria-label="Key metrics" className="mt-10">
           <div className="grid grid-cols-2 gap-[2px] overflow-hidden rounded-lg border-2 border-paper/80 bg-paper/80 md:grid-cols-4">
@@ -147,6 +162,26 @@ export default function ProjectPage({ params }: { params: Params }) {
       )}
 
       <div className="mx-auto mt-6 max-w-4xl">
+        {project.video && (
+          <Section id="demo" title="Watch the demo">
+            <figure className="card overflow-hidden">
+              <video
+                src={project.video}
+                poster={project.image}
+                controls
+                muted
+                playsInline
+                preload="metadata"
+                className="aspect-video w-full bg-black"
+                aria-label={`${project.title} demo video`}
+              />
+              <figcaption className="p-3 text-sm text-[rgb(var(--color-text-secondary))]">
+                Use the player controls to play, pause or replay the clip.
+              </figcaption>
+            </figure>
+          </Section>
+        )}
+
         <Section id="problem" title="Problem">
           <p className="text-[rgb(var(--color-text-secondary))]">{project.problem}</p>
         </Section>
