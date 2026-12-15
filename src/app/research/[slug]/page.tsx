@@ -8,6 +8,8 @@ import { MethodPipeline } from '@/components/research/MethodPipeline';
 import { DossierNav } from '@/components/research/DossierNav';
 import { PosterViewer } from '@/components/research/PosterViewer';
 import { Arrow } from '@/components/Arrow';
+import { Glance } from '@/components/Glance';
+import { siteData } from '@/content/siteData';
 
 type Props = { params: { slug: string } };
 
@@ -81,6 +83,18 @@ export default function ResearchDossier({ params }: Props) {
           )}
         </dl>
       </header>
+
+      {entry.glance && (
+        <Glance
+          className="mt-8 max-w-5xl"
+          glance={entry.glance}
+          links={[
+            { label: 'Poster PDF', href: entry.posterPdf, external: true },
+            !!entry.repo && { label: 'Code on GitHub', href: entry.repo, external: true },
+            { label: 'Academic CV (PDF)', href: siteData.personal.academicCvPath, external: true },
+          ]}
+        />
+      )}
 
       <div className="mt-8">
         <DossierNav sections={sections} />

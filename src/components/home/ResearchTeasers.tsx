@@ -41,6 +41,12 @@ export function ResearchTeasers() {
                 </Link>
               </h3>
               <p className="mt-2 line-clamp-3 leading-7 text-[rgb(var(--color-text-secondary))]">{r.oneLiner}</p>
+              {r.headline && (
+                <p className="mt-3 text-sm">
+                  <span className="stat-num mr-2 font-bold text-paper">{r.headline.value}</span>
+                  <span className="text-[rgb(var(--color-text-secondary))]">{r.headline.label}</span>
+                </p>
+              )}
             </li>
           ))}
         </ul>

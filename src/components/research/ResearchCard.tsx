@@ -4,7 +4,7 @@ import type { ResearchEntry } from '@/content/types';
 import { Arrow } from '@/components/Arrow';
 
 export function ResearchCard({ entry }: { entry: ResearchEntry }) {
-  const metric = entry.keyResults[0];
+  const metric = entry.headline ?? entry.keyResults[0];
   return (
     <article className="card card-hover flex h-full flex-col overflow-hidden">
       <Link
@@ -52,6 +52,11 @@ export function ResearchCard({ entry }: { entry: ResearchEntry }) {
           <a href={entry.posterPdf} target="_blank" rel="noopener noreferrer" className="link-primary">
             Poster PDF
           </a>
+          {entry.repo && (
+            <a href={entry.repo} target="_blank" rel="noopener noreferrer" className="link-primary">
+              Code
+            </a>
+          )}
         </div>
       </div>
     </article>

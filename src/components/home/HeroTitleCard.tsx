@@ -44,12 +44,20 @@ export function HeroTitleCard() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#arcs" className="btn-primary text-ink">
+            <a href="#start" className="btn-primary text-ink">
+              Start here <Arrow dir="down" />
+            </a>
+            <a
+              href={siteData.personal.academicCvPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary"
+            >
+              Academic CV (PDF)
+            </a>
+            <a href="#arcs" className="link-primary inline-flex items-center gap-1 font-medium">
               Watch the arcs <Arrow dir="down" />
             </a>
-            <Link href="/cv" className="btn-secondary">
-              Read the CV
-            </Link>
           </div>
         </div>
 
