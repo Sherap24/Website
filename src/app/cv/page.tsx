@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 import { PrintButton } from './PrintButton';
+import { DocumentViewer, type CvDocument } from './DocumentViewer';
 import { Arrow } from '@/components/Arrow';
 
 export const metadata: Metadata = {
@@ -34,20 +35,24 @@ function ExtLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
-const DOWNLOADS = [
+const DOCUMENTS: CvDocument[] = [
   {
-    label: 'Academic CV · PDF',
+    id: 'cv',
+    label: 'Academic CV',
+    short: 'CV',
     href: personal.academicCvPath,
+    filename: 'Asahi-Lama-Sherpa-CV.pdf',
     pages: '2 pages',
     blurb: 'Research experience, advisors, coursework and posters. The version for graduate applications.',
-    primary: true,
   },
   {
-    label: 'Industry résumé · PDF',
+    id: 'resume',
+    label: 'Industry résumé',
+    short: 'Résumé',
     href: personal.resumePath,
+    filename: 'Asahi-Lama-Sherpa-Resume.pdf',
     pages: '1 page',
     blurb: 'Three research roles, then NotADegen, Basketball All Net AI and Jutsunami. The version for industry roles.',
-    primary: false,
   },
 ];
 
@@ -62,29 +67,8 @@ export default function CvPage() {
           Two documents for two audiences. Shared dates, roles and results are identical in both; the page below
           mirrors the academic CV.
         </p>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {DOWNLOADS.map((d) => (
-            <li key={d.href} className="card flex flex-col p-5">
-              <p className="font-display text-xl">{d.label}</p>
-              <p className={`text-sm ${muted}`}>{d.pages}</p>
-              <p className={`mt-2 flex-1 text-sm leading-6 ${muted}`}>{d.blurb}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <a
-                  href={d.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={d.primary ? 'btn-primary' : 'btn-secondary'}
-                >
-                  Open <Arrow dir="out" />
-                </a>
-                <a href={d.href} download className="link-primary self-center text-sm font-medium">
-                  Download
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 flex flex-wrap items-center gap-4">
+        <DocumentViewer documents={DOCUMENTS} />
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <PrintButton />
           <Link href="/contact" className="link-primary text-sm font-medium">
             Contact <Arrow />

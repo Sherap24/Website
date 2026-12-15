@@ -265,7 +265,7 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
         degree: "B.S. in Computer Science (Artificial Intelligence Concentration); B.S. in Mathematics",
         honors: "Shackouls Honors College",
         date: "Expected May 2027",
-        gpa: "3.85 / 4.00",
+        gpa: "3.86 / 4.00",
         coursework: [
           "Machine Learning and Soft Computing",
           "Mathematical Foundations of Machine Learning",
