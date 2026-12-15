@@ -14,7 +14,7 @@ const RESULTS = [
   {
     result: 'Runner-up',
     comp: 'Datathon',
-    note: 'Led a 4-person team whose ML plan allocated a $1M+ budget.',
+    note: 'Led a four-person team on a $1M+ resource-allocation problem and presented the findings.',
   },
   {
     result: '3 posters',

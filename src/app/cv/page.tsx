@@ -1,82 +1,154 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { siteData } from '@/content/siteData';
-import { researchEntries } from '@/content/research';
-import { getAllProjects } from '@/content/projects';
 import { PrintButton } from './PrintButton';
+import { DocumentViewer, type CvDocument } from './DocumentViewer';
 import { Arrow } from '@/components/Arrow';
 
 export const metadata: Metadata = {
   title: 'CV',
-  description: 'Curriculum vitae: education, research experience, projects, skills, and awards.',
+  description:
+    'Academic CV and industry résumé: education, research experience, posters, projects, skills and leadership.',
   alternates: { canonical: '/cv' },
 };
 
 const { cv, personal } = siteData;
 
-function H({ children }: { children: React.ReactNode }) {
+const muted = 'text-[rgb(var(--color-text-secondary))] print:text-black';
+
+function H({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 className="mb-3 border-b border-[rgb(var(--color-border))] pb-1 font-display text-lg text-chakra print:text-black">
+    <h2
+      id={id}
+      className="mb-3 border-b border-[rgb(var(--color-border))] pb-1 font-display text-lg text-chakra print:text-black"
+    >
       {children}
     </h2>
   );
 }
 
+function ExtLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="link-primary print:text-black">
+      {children}
+    </a>
+  );
+}
+
+const DOCUMENTS: CvDocument[] = [
+  {
+    id: 'cv',
+    label: 'Academic CV',
+    short: 'CV',
+    href: personal.academicCvPath,
+    filename: 'Asahi-Lama-Sherpa-CV.pdf',
+    pages: '2 pages',
+    blurb: 'Research experience, advisors, coursework and posters. The version for graduate applications.',
+  },
+  {
+    id: 'resume',
+    label: 'Industry résumé',
+    short: 'Résumé',
+    href: personal.resumePath,
+    filename: 'Asahi-Lama-Sherpa-Resume.pdf',
+    pages: '1 page',
+    blurb: 'Three research roles, then NotADegen, Basketball All Net AI and Jutsunami. The version for industry roles.',
+  },
+];
+
 export default function CvPage() {
-  const projects = [...getAllProjects()].sort((a, b) => a.order - b.order);
   return (
     <div className="container-custom py-10 md:py-14">
-      <div className="cv-actions mb-8 flex flex-wrap items-center gap-3 print:hidden">
-        <a href={personal.resumePath} download className="btn-primary">
-          Download PDF
-        </a>
-        <PrintButton />
-        <Link href="/contact" className="link-primary text-sm font-medium">
-          Contact <Arrow />
-        </Link>
-      </div>
+      <section aria-labelledby="cv-downloads" className="cv-actions mx-auto mb-10 max-w-4xl print:hidden">
+        <h1 id="cv-downloads" className="heading-display text-[clamp(2.4rem,5vw,3.6rem)] uppercase">
+          CV &amp; résumé
+        </h1>
+        <p className={`mt-2 max-w-[62ch] ${muted}`}>
+          Two documents for two audiences. Shared dates, roles and results are identical in both; the page below
+          mirrors the academic CV.
+        </p>
+        <DocumentViewer documents={DOCUMENTS} />
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <PrintButton />
+          <Link href="/contact" className="link-primary text-sm font-medium">
+            Contact <Arrow />
+          </Link>
+        </div>
+      </section>
 
       <article className="cv-sheet card mx-auto max-w-4xl space-y-8 p-6 md:p-10 print:border-0 print:bg-white print:p-0 print:text-black">
         <header>
-          <h1 className="heading-display text-3xl md:text-4xl">{personal.name}</h1>
-          <p className="mt-2 text-sm text-[rgb(var(--color-text-secondary))] print:text-black">
+          <p className="heading-display text-3xl md:text-4xl">{personal.name}</p>
+          <p className={`mt-2 text-sm ${muted}`}>
+            {personal.location}
+            {' · '}
             <a href={`mailto:${personal.email}`} className="hover:text-accent">{personal.email}</a>
             {' · '}
             <a href={personal.linkedin} className="hover:text-accent">LinkedIn</a>
             {' · '}
             <a href={personal.github} className="hover:text-accent">GitHub</a>
           </p>
-          <p className="mt-4 leading-7 text-[rgb(var(--color-text-secondary))] print:text-black">{cv.summary}</p>
+          <p className={`mt-4 leading-7 ${muted}`}>{cv.summary}</p>
         </header>
 
         <section aria-labelledby="cv-edu">
-          <H><span id="cv-edu">Education</span></H>
+          <H id="cv-edu">Education</H>
           {cv.education.map((e) => (
             <div key={e.school}>
               <div className="flex flex-wrap justify-between gap-x-4">
                 <h3 className="font-semibold">{e.school}</h3>
-                <span className="text-sm text-[rgb(var(--color-text-secondary))] print:text-black">{e.date}</span>
+                <span className={`text-sm ${muted}`}>{e.date}</span>
               </div>
-              <p className="text-sm">{e.degree} · GPA {e.gpa}</p>
-              <p className="mt-1 text-sm text-[rgb(var(--color-text-secondary))] print:text-black">
-                <span className="font-medium text-[rgb(var(--color-text-primary))] print:text-black">Coursework:</span> {e.coursework.join(' · ')}
+              <p className="text-sm">{e.degree}</p>
+              <p className="text-sm">
+                {e.honors} · Overall GPA {e.gpa}
+              </p>
+              <p className={`mt-1 text-sm ${muted}`}>
+                <span className="font-medium text-[rgb(var(--color-text-primary))] print:text-black">
+                  Selected coursework:
+                </span>{' '}
+                {e.coursework.join(', ')}
               </p>
             </div>
           ))}
         </section>
 
-        <section aria-labelledby="cv-exp">
-          <H><span id="cv-exp">Research & Work Experience</span></H>
-          <div className="space-y-5">
-            {cv.experience.map((x) => (
-              <div key={x.role + x.date} className="break-inside-avoid">
+        <section aria-labelledby="cv-interests">
+          <H id="cv-interests">Research interests</H>
+          <p className="text-sm leading-6">{cv.interests}</p>
+        </section>
+
+        <section aria-labelledby="cv-research">
+          <H id="cv-research">Research experience</H>
+          <div className="space-y-6">
+            {cv.research.map((x) => (
+              <div key={x.title} className="break-inside-avoid">
                 <div className="flex flex-wrap justify-between gap-x-4">
-                  <h3 className="font-semibold">{x.role}</h3>
-                  <span className="text-sm text-[rgb(var(--color-text-secondary))] print:text-black">{x.date}</span>
+                  <h3 className="font-semibold">
+                    <Link href={x.dossier} className="hover:text-accent">
+                      {x.title}
+                    </Link>
+                  </h3>
+                  <span className={`text-sm ${muted}`}>{x.date}</span>
                 </div>
-                <p className="text-sm text-[rgb(var(--color-text-secondary))] print:text-black">{x.org} · {x.location}</p>
+                <p className={`text-sm ${muted}`}>{x.role}</p>
+                <p className={`text-sm ${muted}`}>
+                  {x.people}
+                  {' · '}
+                  <Link href={x.dossier} className="link-primary print:text-black">
+                    Dossier &amp; poster
+                  </Link>
+                  {x.repo && (
+                    <>
+                      {' · '}
+                      <ExtLink href={x.repo}>Code</ExtLink>
+                    </>
+                  )}
+                </p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6">
-                  {x.bullets.map((b) => <li key={b}>{b}</li>)}
+                  {x.bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
                 </ul>
               </div>
             ))}
@@ -84,45 +156,91 @@ export default function CvPage() {
         </section>
 
         <section aria-labelledby="cv-posters">
-          <H><span id="cv-posters">Research Posters</span></H>
+          <H id="cv-posters">Research posters and presentations</H>
           <ul className="space-y-3 text-sm leading-6">
-            {researchEntries.map((r) => (
-              <li key={r.slug} className="break-inside-avoid">
-                <Link href={`/research/${r.slug}`} className="font-semibold hover:text-accent">{r.title}</Link>
-                <span className="text-[rgb(var(--color-text-secondary))] print:text-black"> — {r.venue}, {r.year}. {r.role}</span>
+            {cv.posters.map((p) => (
+              <li key={p.href} className="break-inside-avoid">
+                {p.citation}{' '}
+                <Link href={p.href} className="link-primary whitespace-nowrap print:hidden">
+                  Poster <Arrow />
+                </Link>
               </li>
             ))}
           </ul>
         </section>
 
         <section aria-labelledby="cv-proj">
-          <H><span id="cv-proj">Selected Projects</span></H>
+          <H id="cv-proj">Selected technical projects</H>
           <ul className="space-y-3 text-sm leading-6">
-            {projects.map((p) => (
+            {cv.projects.map((p) => (
               <li key={p.slug} className="break-inside-avoid">
-                <Link href={`/projects/${p.slug}`} className="font-semibold hover:text-accent">{p.title}</Link>
-                <span className="text-[rgb(var(--color-text-secondary))] print:text-black"> — {p.tagline}. {p.statusLabel}. {p.tags.slice(0, 5).join(', ')}</span>
+                <Link href={`/projects/${p.slug}`} className="font-semibold hover:text-accent">
+                  {p.name}.
+                </Link>{' '}
+                <span className={muted}>{p.text}</span>
+                {p.repo && (
+                  <>
+                    {' '}
+                    <ExtLink href={p.repo}>Code</ExtLink>
+                  </>
+                )}
               </li>
+            ))}
+          </ul>
+          <p className={`mt-3 text-sm ${muted} print:hidden`}>
+            More, including Jutsunami and Who&apos;s That?, on <Link href="/projects" className="link-primary">Projects</Link>.
+          </p>
+        </section>
+
+        <section aria-labelledby="cv-industry">
+          <H id="cv-industry">Industry research experience</H>
+          {cv.industry.map((x) => (
+            <div key={x.org} className="break-inside-avoid">
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <h3 className="font-semibold">
+                  {x.role}, {x.org}
+                </h3>
+                <span className={`text-sm ${muted}`}>{x.date}</span>
+              </div>
+              <p className={`text-sm ${muted}`}>{x.location}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6">
+                {x.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section aria-labelledby="cv-honors">
+          <H id="cv-honors">Honors and awards</H>
+          <ul className="list-disc space-y-1 pl-5 text-sm leading-6">
+            {cv.honors.map((a) => (
+              <li key={a}>{a}</li>
             ))}
           </ul>
         </section>
 
         <section aria-labelledby="cv-skills">
-          <H><span id="cv-skills">Skills</span></H>
+          <H id="cv-skills">Technical skills</H>
           <dl className="space-y-1.5 text-sm">
             {cv.skills.map((s) => (
               <div key={s.label} className="sm:flex sm:gap-3">
-                <dt className="font-semibold sm:w-48 sm:shrink-0">{s.label}</dt>
-                <dd className="text-[rgb(var(--color-text-secondary))] print:text-black">{s.items.join(', ')}</dd>
+                <dt className="font-semibold sm:w-72 sm:shrink-0">{s.label}</dt>
+                <dd className={muted}>{s.items.join(', ')}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <section aria-labelledby="cv-awards">
-          <H><span id="cv-awards">Awards & Leadership</span></H>
-          <ul className="list-disc space-y-1 pl-5 text-sm leading-6">
-            {cv.awards.map((a) => <li key={a}>{a}</li>)}
+        <section aria-labelledby="cv-lead">
+          <H id="cv-lead">Leadership and campus service</H>
+          <ul className="space-y-1 text-sm leading-6">
+            {cv.leadership.map((l) => (
+              <li key={l.title}>
+                <span className="font-semibold">{l.title}</span> <span className={muted}>({l.date}). {l.text}</span>
+              </li>
+            ))}
           </ul>
         </section>
       </article>

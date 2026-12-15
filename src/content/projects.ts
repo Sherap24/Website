@@ -19,10 +19,25 @@ export const projects: ProjectEntry[] = [
     year: '2026',
     tags: ['Python 3.12', 'DuckDB', 'Dixon-Coles', 'Elo', 'Streamlit', 'pytest', 'GitHub Actions'],
     metrics: [
+      { label: 'Log-loss gain vs naive (CL test)', value: '0.07–0.08', note: '376-match historical test set, home/draw/away; bootstrap 95% intervals exclude zero' },
       { label: 'Fixtures tracked', value: '524', note: '380 Premier League + 144 Champions League' },
-      { label: 'CL test set', value: '376 matches', note: 'All team models beat naive on home/draw/away by ~0.07–0.08 log loss' },
       { label: 'Automated tests', value: '319', note: 'v1.1 development branch' },
       { label: 'Bets placed', value: '0', note: 'Paper-only. By design.' },
+    ],
+    descriptor: 'Probabilistic football forecasting with held-out evaluation',
+    glance: {
+      contribution:
+        'Sole developer: data pipeline, Poisson / Dixon–Coles / Elo models, evaluation protocol, hash-chained forecast ledger and Streamlit dashboard.',
+      evaluated:
+        'Retrospective backtests with chronological development, validation and test splits; model configs were frozen before each test split was scored once. Champions League test: 376 matches (2024/25–2025/26). Premier League test: the 380-fixture 2025/26 season. Paired log-loss differences against a naive baseline, with week-block bootstrap 95% intervals.',
+      result:
+        'On the Champions League test set, Poisson and Dixon–Coles improved home/draw/away log loss over naive by 0.079 and Elo by 0.072, all with intervals excluding zero. No model reliably beats naive on total goals, and a Champions League v2 validation gain did not survive the test set.',
+    },
+    evidence: [
+      { label: 'Champions League evaluation report', href: 'https://github.com/Sherap24/NotADegen/blob/main/docs/champions_league.md', external: true },
+      { label: 'Premier League evaluation report', href: 'https://github.com/Sherap24/NotADegen/blob/main/docs/evaluation.md', external: true },
+      { label: 'Frozen test-run log (CL)', href: 'https://github.com/Sherap24/NotADegen/blob/main/config/test_runs_cl.jsonl', external: true },
+      { label: 'v1.1 development branch', href: 'https://github.com/Sherap24/NotADegen/tree/codex/v1.1-data-intelligence', external: true },
     ],
     problem:
       'Football predictions are everywhere and almost nobody checks them honestly. The goal was a forecaster that commits to its numbers before kickoff, cannot quietly edit them afterwards, and reports where it fails to beat a dumb baseline.',
@@ -46,7 +61,8 @@ export const projects: ProjectEntry[] = [
       'Secret scanning keeps the API key out of git.',
     ],
     results: [
-      'Premier League: Poisson, Dixon-Coles and Elo beat the naive baseline on home/draw/away and exact score across development, validation and the 2025/26 test season.',
+      'Champions League (historical test, 376 matches): home/draw/away log loss 1.009 for naive versus 0.930 for Poisson and Dixon-Coles and 0.937 for Elo; every team model\'s bootstrap 95% interval excludes zero.',
+      'Premier League: Poisson, Dixon-Coles and Elo beat the naive baseline on home/draw/away and exact score across development, validation and the 2025/26 test season. The test season is harder: the gap to naive shrinks from about 0.11 to 0.056 but stays significant.',
       'No model reliably beats naive on total goals or both-teams-to-score, and the dashboard says so.',
       'Champions League v2 showed a validation gain (−0.0227 log loss) that did not hold on the test set. It is reported, not hidden.',
     ],
@@ -106,7 +122,7 @@ export const projects: ProjectEntry[] = [
       'MediaPipe is pinned below 0.10.15 because newer releases removed the legacy Pose API the project uses.',
     ],
     results: [
-      'On one 37-second practice clip with a manually placed hoop the app grouped 7 shot attempts and estimated 6 makes and 1 uncertain.',
+      'On one 37-second practice clip with a manually placed hoop the app grouped 7 shot attempts: 6 estimated makes and 1 uncertain.',
       'These are the app\'s own estimates, not yet checked against hand labels.',
       'A held-out, session-split evaluation set reporting false-make rate, recall and uncertain rate is the next milestone.',
     ],
@@ -117,6 +133,15 @@ export const projects: ProjectEntry[] = [
       'No accuracy figure is claimed yet.',
     ],
     role: 'Sole developer: pipeline design, vision modules, evaluation protocol and Streamlit app.',
+    descriptor: 'Pose, ball and hoop tracking for shooting sessions',
+    glance: {
+      contribution:
+        'Sole developer: shot grouping, pose-based form metrics, ball and hoop tracking, the conservative make / miss / uncertain logic, per-shot evidence exports and the Streamlit app.',
+      evaluated:
+        'So far, one 37-second practice clip with a manually placed hoop. There is no hand-labeled evaluation set yet, so no accuracy is claimed.',
+      result:
+        'The app grouped 7 shot attempts: 6 estimated makes and 1 uncertain. These are its own estimates, not yet checked against labels; a session-split, hand-labeled evaluation is the next milestone.',
+    },
     repo: gh('All-Net-AI'),
     video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
     arc: 'Court arc',
@@ -144,9 +169,9 @@ export const projects: ProjectEntry[] = [
     tags: ['MediaPipe Holistic', 'OpenCV', 'Finite-state machines', 'Python', 'pytest', 'GitHub Actions'],
     metrics: [
       { label: 'Jutsus', value: '6', note: 'Chainable; the Rasengan can be thrown with a flick' },
-      { label: 'End-to-end speed', value: '~6 FPS', note: 'Author laptop CPU, clones on' },
+      { label: 'End-to-end speed', value: '~6 FPS', note: "Demo recording on the author's laptop CPU, live clones on" },
       { label: 'Automated tests', value: '130', note: 'Synthetic landmark fixtures' },
-      { label: 'Video saved', value: 'Never', note: 'Capture tools store coordinates only' },
+      { label: 'Evaluation capture', value: 'Landmarks only', note: 'Capture and evaluation tools store coordinates, never frames. A separate opt-in --record flag saves the app window as a local mp4.' },
     ],
     problem:
       'Gesture demos are easy to build and hard to trust: thresholds are tuned by eye, ambiguity is hidden and accuracy is rarely measured. Jutsunami treats gesture recognition as an explainable measurement problem with explicit unknown rejection and an evaluation harness that avoids train/test leakage.',
@@ -155,7 +180,7 @@ export const projects: ProjectEntry[] = [
       'Compute scale-normalized features: finger extension from joint angles and reach, inter-hand distance divided by shoulder width, face-relative position.',
       'Score each gesture with explainable per-frame evidence in [0, 1].',
       'Gate decisions in time: threshold, winner margin, consecutive-frame stability, ordered stages and cooldown.',
-      'Capture landmark coordinates only (no video frames) and evaluate per class on session-separated data.',
+      'Capture landmark coordinates only (no video frames) for evaluation, and score each class on session-separated data. Recording the display window is a separate, opt-in --record option.',
     ],
     architecture: [
       { stage: 'Camera and tracking', description: 'OpenCV capture and lazily initialized MediaPipe Holistic, converted at a strict domain boundary.' },
@@ -173,7 +198,7 @@ export const projects: ProjectEntry[] = [
     results: [
       '130 automated tests cover every move, unknown and ambiguity rejection, stage ordering, cooldown, reset and serialization.',
       'MediaPipe Holistic initializes and runs on CPU; the test suite uses synthetic landmarks and reports no real-person accuracy.',
-      'Live per-class precision, recall, false activations and latency are measured with the included capture and evaluation tools on independent sessions.',
+      'The included capture and evaluation tools measure per-class precision, recall, false activations and latency on independent sessions; no live real-person results are published yet.',
     ],
     limitations: [
       'Recognizers are hand-written heuristics, not trained models.',
@@ -182,6 +207,15 @@ export const projects: ProjectEntry[] = [
       'One person at a time; apparent 2D arm extension cannot distinguish motion toward the camera.',
     ],
     role: 'Sole developer: system design, geometric features, temporal logic, capture and evaluation tooling, tests and documentation.',
+    descriptor: 'Real-time webcam gesture recognition',
+    glance: {
+      contribution:
+        'Sole developer: landmark geometry features, temporal gating, original procedural effects, capture and evaluation tooling, and the test suite.',
+      evaluated:
+        '130 automated tests on synthetic landmark fixtures. Live accuracy on real people has not been measured yet.',
+      result:
+        "Recognizes six moves with explicit unknown rejection and runs at about 6 FPS end to end on the author's laptop CPU with live clones on.",
+    },
     repo: gh('Jutsunami'),
     image: '/projects/jutsunami/preview.jpg',
     video: '/projects/jutsunami/demo.mp4',
