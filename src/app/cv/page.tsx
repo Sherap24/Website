@@ -46,7 +46,7 @@ const DOWNLOADS = [
     label: 'Industry résumé · PDF',
     href: personal.resumePath,
     pages: '1 page',
-    blurb: 'Projects first: NotADegen, Basketball All Net AI and Jutsunami, plus research highlights.',
+    blurb: 'Three research roles, then NotADegen, Basketball All Net AI and Jutsunami. The version for industry roles.',
     primary: false,
   },
 ];
