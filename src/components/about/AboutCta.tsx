@@ -18,10 +18,10 @@ export function AboutCta() {
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/contact" className="btn-primary w-full sm:w-auto">
-              Get in Touch
+              Send a message
             </Link>
             <Link href="/cv" className="btn-secondary w-full sm:w-auto">
-              View CV
+              View résumé
             </Link>
           </div>
         </div>

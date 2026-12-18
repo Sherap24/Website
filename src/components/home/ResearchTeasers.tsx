@@ -13,7 +13,7 @@ export function ResearchTeasers() {
               Three posters, three fields
             </h2>
             <p className="mt-3 max-w-[60ch] text-lg leading-8 text-[rgb(var(--color-text-secondary))]">
-              Undergraduate research in physics, sleep science and construction. Each dossier lists the question,
+              Undergraduate research in physics, sleep science and construction. Each page covers the question,
               method, results and limitations.
             </p>
           </div>
