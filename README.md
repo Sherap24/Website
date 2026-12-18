@@ -1,80 +1,40 @@
-# Asahi Lama Sherpa — Portfolio
+# asahilamasherpa.com
 
-Personal portfolio site for [asahilamasherpa.com](https://asahilamasherpa.com). Built with Next.js, TypeScript, and Tailwind CSS.
+Source for my portfolio site: projects, research posters and CV.
 
-The homepage uses a **Constellation Systems** layout: hero and identity split, featured project teasers, and a compact proof strip. Other pages (`/projects`, `/resume`, `/about`, `/contact`) share content from a single data file.
+**Live site:** https://www.asahilamasherpa.com
 
-## Quick start
+Built with Next.js 14 (App Router), TypeScript and Tailwind CSS. Hosted on Vercel.
 
-**Prerequisites:** Node.js 18+ and npm.
+## Run it
+
+You need Node.js 18.17 or newer.
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm run build    # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+## Pages
 
-## Tech stack
+| Route | What it shows |
+|---|---|
+| `/` | Home |
+| `/projects`, `/projects/[slug]` | Project list and case studies |
+| `/research`, `/research/[slug]` | Research posters, methods and limits |
+| `/about` | About me |
+| `/cv` | CV (`/resume` redirects here) |
+| `/contact` | Contact form |
 
-- **Framework:** Next.js 14 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Motion:** Motion (Framer Motion)
-- **Theming:** next-themes (Night palette)
+## Where the content lives
 
-## Project structure
+| File | Content |
+|---|---|
+| `src/content/projects.ts` | Project case studies, order and visibility |
+| `src/content/research.ts` | Research entries |
+| `src/content/siteData.ts` | Profile, navigation, about, CV and contact text |
+| `src/content/types.ts` | Types for projects and research |
+| `public/` | Images, demo clips, posters and CV PDFs |
 
-```
-src/
-├── app/                      # Pages and global styles
-│   ├── page.tsx              # Homepage (HeroSplit → ProjectTeasers → ProofStrip)
-│   ├── projects/page.tsx
-│   ├── resume/page.tsx
-│   ├── about/page.tsx
-│   └── contact/page.tsx
-├── components/
-│   ├── home/                 # Homepage sections
-│   ├── Navbar.tsx
-│   ├── Footer.tsx
-│   └── ProjectCard.tsx
-└── content/
-    └── siteData.ts           # Single source of truth for site content
-
-public/
-├── resume.pdf
-├── headshot.png
-└── projects/                 # Project screenshots
-```
-
-## Updating content
-
-All copy, navigation, projects, and achievements live in `src/content/siteData.ts`.
-
-| Task | Where |
-|------|--------|
-| Personal info, hero copy, links | `siteData.personal` |
-| Add or reorder projects | `siteData.projects` |
-| Homepage featured count | `siteData.home.featuredProjectLimit` (default `3`) |
-| Navigation | `siteData.nav` |
-
-To add a project quickly, see [QUICK_ADD_PROJECT.md](./QUICK_ADD_PROJECT.md).
-
-**Featured projects:** set `featured: true` on a project. The first N featured entries (by array order) appear on the homepage, where N is `home.featuredProjectLimit`.
-
-## Development commands
-
-```bash
-npm run dev      # Start dev server
-npm run build    # Production build
-npm run start    # Run production server locally
-npm run lint     # ESLint
-```
-
-## Deployment
-
-Deploy to [Vercel](https://vercel.com) by connecting this repository. Next.js is detected automatically; no environment variables are required for the base site.
-
-## License
-
-Personal portfolio project. Fork and adapt for your own use.
+Set `hidden: true` on a project to take it off the site without deleting it.

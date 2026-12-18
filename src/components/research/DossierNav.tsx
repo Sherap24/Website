@@ -25,7 +25,7 @@ export function DossierNav({ sections }: { sections: DossierSection[] }) {
 
   return (
     <nav
-      aria-label="Dossier sections"
+      aria-label="Page sections"
       className="sticky top-16 z-30 -mx-4 overflow-x-auto border-b border-[rgb(var(--color-border))] bg-[rgb(var(--color-bg-primary))]/90 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
     >
       <ul className="flex gap-1 whitespace-nowrap py-2">

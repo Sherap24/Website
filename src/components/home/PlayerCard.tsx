@@ -4,88 +4,85 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { siteData } from '@/content/siteData';
 
-/** Attributes are self-scouted and entirely biased. */
-const ATTRS = [
-  { k: 'CUR', label: 'Curiosity', v: 99 },
-  { k: 'CMP', label: 'Competitiveness', v: 97 },
-  { k: 'DEB', label: 'Debate', v: 96 },
-  { k: 'MTH', label: 'Math', v: 90 },
-  { k: 'VIS', label: 'Computer vision', v: 89 },
-  { k: 'BNT', label: 'Banter', v: 93 },
+const FRONT = [
+  ['Degree', 'B.S. CS + B.S. Math'],
+  ['Debate', '2× national champion'],
+  ['Off-pitch', 'Soccer, hoops, anime'],
 ];
 
 const BACK = [
-  ['Club', 'Mississippi State · Honors College'],
-  ['Degree', 'B.S. CS + B.S. Math, May 2027'],
-  ['Honours', '2× National IPDA Debate Champion'],
-  ['Lab', '3 research posters across 3 fields'],
-  ['Off-pitch', 'Night-league soccer, pickup hoops, too much anime'],
+  ['School', 'Mississippi State, Shackouls Honors College'],
+  ['Research', '3 posters across 3 fields'],
+  ['World Cup predictor', '2nd place, two years running'],
+  ['On campus', 'Resident Advisor for 100+ residents'],
 ];
+
+const face = 'flip-face panel relative flex flex-col overflow-hidden rounded-[1.25rem] bg-[rgb(var(--color-bg-secondary))]';
+const strip = 'relative bg-chakra py-1.5 text-center text-sm font-semibold text-ink';
+const muted = 'text-[rgb(var(--color-text-secondary))]';
 
 export function PlayerCard() {
   const [flipped, setFlipped] = useState(false);
   const { personal } = siteData;
 
   return (
-    <div className="flip mx-auto w-full max-w-[21rem]" data-flipped={flipped}>
-      <button
-        type="button"
-        onClick={() => setFlipped((f) => !f)}
-        aria-pressed={flipped}
-        aria-label={flipped ? 'Show player card front' : 'Flip player card for the scouting report'}
-        className="flip-inner w-full rounded-[1.25rem] text-left focus-visible:outline-offset-4"
-      >
-        {/* Front */}
-        <div className="flip-face panel relative overflow-hidden rounded-[1.25rem] bg-[rgb(var(--color-bg-secondary))]">
+    <div className="flip relative mx-auto w-full max-w-[17rem]" data-flipped={flipped}>
+      <div className="flip-inner">
+        <div className={face} aria-hidden={flipped}>
           <div className="halftone absolute inset-0 opacity-60" aria-hidden />
-          <div className="relative flex items-start justify-between px-5 pt-4">
-            <div className="leading-none">
-              <span className="stat-num block text-5xl font-bold text-chakra">94</span>
-              <span className="mt-1 block font-display text-xl">GEN</span>
-            </div>
-            <span className="rounded-md border-2 border-paper/80 px-2 py-0.5 font-display text-lg">MSU</span>
+          <div className="relative flex items-start justify-between px-4 pt-3">
+            <p className="font-display leading-none">
+              <span className={`block text-sm ${muted}`}>Class of</span>{' '}
+              <span className="mt-1 block text-3xl text-chakra">2027</span>
+            </p>
+            <span className="rounded-md border-2 border-paper/80 px-2 py-0.5 font-display">MSU</span>
           </div>
-          <div className="relative mx-auto -mt-4 aspect-square w-[72%]">
+          <div className="relative mx-auto -mt-3 aspect-square w-[58%]">
             <Image
               src={personal.headshot}
               alt={`${personal.name}, headshot`}
               fill
               priority
-              sizes="240px"
-              className="rounded-full border-4 border-chakra object-cover"
+              sizes="160px"
+              className="rounded-full border-4 border-chakra object-cover object-[50%_20%]"
             />
           </div>
-          <p className="relative mt-3 text-center font-display text-[1.7rem] leading-tight">ASAHI L. SHERPA</p>
-          <dl className="relative mx-5 mt-3 grid grid-cols-2 gap-x-6 gap-y-1 border-t-2 border-paper/20 pb-4 pt-3">
-            {ATTRS.map((a) => (
-              <div key={a.k} className="flex items-baseline gap-2" title={a.label}>
-                <dd className="stat-num text-lg font-bold">{a.v}</dd>
-                <dt className="font-display text-base text-[rgb(var(--color-text-secondary))]">
-                  {a.k}
-                  <span className="sr-only"> ({a.label})</span>
-                </dt>
+          <p className="relative mt-2 text-center font-display text-xl leading-tight">ASAHI L. SHERPA</p>
+          <dl className="relative mx-4 mb-3 mt-2 flex-1 space-y-1 border-t-2 border-paper/20 pt-2 text-sm">
+            {FRONT.map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-3">
+                <dt className={muted}>{k}</dt>
+                <dd className="text-right font-medium">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="relative bg-chakra py-1.5 text-center text-sm font-semibold text-ink">Tap for the scouting report</p>
-        </div>
-
-        {/* Back */}
-        <div className="flip-face flip-back panel flex flex-col rounded-[1.25rem] bg-[rgb(var(--color-bg-secondary))] px-5 py-4">
-          <p className="font-display text-3xl text-chakra">Scouting report</p>
-          <dl className="mt-3 flex-1 space-y-3 text-base">
-            {BACK.map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-[rgb(var(--color-text-secondary))]">{k}</dt>
-                <dd className="font-medium leading-snug">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 border-t-2 border-paper/20 pt-2 text-sm text-[rgb(var(--color-text-secondary))]">
-            Plays every position badly at first, then not badly.
+          <p className={strip} aria-hidden>
+            Flip for more
           </p>
         </div>
-      </button>
+
+        <div className={`${face} flip-back`} aria-hidden={!flipped}>
+          <dl className="flex-1 space-y-3 px-4 py-4 text-sm">
+            {BACK.map(([k, v]) => (
+              <div key={k}>
+                <dt className={muted}>{k}</dt>
+                <dd className="text-base font-medium leading-snug">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={strip} aria-hidden>
+            Flip back
+          </p>
+        </div>
+      </div>
+
+      {/* Covers the card so the whole thing is clickable while its facts stay readable as text */}
+      <button
+        type="button"
+        onClick={() => setFlipped((f) => !f)}
+        aria-label={flipped ? 'Flip back to the front of the card' : 'Flip for more facts'}
+        className="absolute inset-0 z-10 rounded-[1.25rem] focus-visible:outline-offset-4"
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getAllProjects, getProject } from '@/content/projects';
 import { Badge } from '@/components/Badge';
 import { StatusBadge } from '@/components/projects/StatusBadge';
@@ -20,7 +20,7 @@ export function generateStaticParams(): Params[] {
 
 export function generateMetadata({ params }: { params: Params }): Metadata {
   const p = getProject(params.slug);
-  if (!p) return { title: 'Project not found' };
+  if (!p || p.hidden) return { title: 'Project not found' };
   return {
     title: p.title,
     description: p.summary,
@@ -31,7 +31,7 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="py-8">
-      <h2 id={id} className="heading-display mb-4 text-[clamp(2rem,3.5vw,2.6rem)]">
+      <h2 id={id} className="heading-display mb-4 scroll-mt-24 text-[clamp(2rem,3.5vw,2.6rem)]">
         {title}
       </h2>
       {children}
@@ -55,8 +55,9 @@ function BulletList({ items }: { items: string[] }) {
 export default function ProjectPage({ params }: { params: Params }) {
   const project = getProject(params.slug);
   if (!project) notFound();
+  if (project.hidden) redirect('/projects');
 
-  const all = [...getAllProjects()].sort((a, b) => a.order - b.order);
+  const all = getAllProjects();
   const idx = all.findIndex((p) => p.slug === project.slug);
   const prev = idx > 0 ? all[idx - 1] : undefined;
   const next = idx < all.length - 1 ? all[idx + 1] : undefined;
@@ -75,7 +76,6 @@ export default function ProjectPage({ params }: { params: Params }) {
             <StatusBadge status={project.status} label={project.statusLabel} />
             <span className="text-sm text-[rgb(var(--color-text-secondary))]">
               {project.category} · {project.year}
-              {project.arc && <span className="text-chakra"> · Episode {idx + 1}, {project.arc.toLowerCase()}</span>}
             </span>
           </div>
           <h1 className="heading-display mb-3 text-[clamp(3rem,7vw,5.5rem)] uppercase">{project.title}</h1>
@@ -137,6 +137,11 @@ export default function ProjectPage({ params }: { params: Params }) {
             </div>
             {project.stamp && <LawyerStamp text={project.stamp} className="absolute -bottom-5 left-4 max-w-[15rem]" />}
           </div>
+          {project.mediaCaption && (
+            <p className={`text-sm leading-6 text-[rgb(var(--color-text-secondary))] ${project.stamp ? 'mt-10' : 'mt-3'}`}>
+              {project.mediaCaption}
+            </p>
+          )}
         </div>
       </header>
 
@@ -176,9 +181,15 @@ export default function ProjectPage({ params }: { params: Params }) {
                 aria-label={`${project.title} demo video`}
               />
               <figcaption className="p-3 text-sm text-[rgb(var(--color-text-secondary))]">
-                Use the player controls to play, pause or replay the clip.
+                {project.demoCaption ?? 'Use the player controls to play, pause or replay the clip.'}
               </figcaption>
             </figure>
+          </Section>
+        )}
+
+        {project.whatItDoes && (
+          <Section id="what-it-does" title="What it does">
+            <BulletList items={project.whatItDoes} />
           </Section>
         )}
 
@@ -186,7 +197,7 @@ export default function ProjectPage({ params }: { params: Params }) {
           <p className="text-[rgb(var(--color-text-secondary))]">{project.problem}</p>
         </Section>
 
-        <Section id="approach" title="Approach">
+        <Section id="approach" title="How it works">
           <BulletList items={project.approach} />
         </Section>
 
@@ -202,7 +213,7 @@ export default function ProjectPage({ params }: { params: Params }) {
           <BulletList items={project.results} />
         </Section>
 
-        <Section id="limitations" title="Limitations and what I'd do next">
+        <Section id="limitations" title="Limits and next steps">
           <BulletList items={project.limitations} />
         </Section>
 

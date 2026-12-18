@@ -26,7 +26,7 @@ export function ResearchCard({ entry }: { entry: ResearchEntry }) {
           <span className="rounded-full bg-research/15 px-2.5 py-1 font-medium text-research">
             {entry.field}
           </span>
-          <span className="text-[rgb(var(--color-text-secondary))]">{entry.year}</span>
+          <span className="text-[rgb(var(--color-text-secondary))]">{entry.period ?? entry.year}</span>
         </div>
         <h3 className="mt-3 text-lg font-bold leading-snug">
           <Link href={`/research/${entry.slug}`} className="hover:text-accent">
@@ -47,7 +47,7 @@ export function ResearchCard({ entry }: { entry: ResearchEntry }) {
         )}
         <div className="mt-auto flex flex-wrap gap-3 pt-5 text-sm font-medium">
           <Link href={`/research/${entry.slug}`} className="link-primary">
-            Read dossier <Arrow />
+            Read more <Arrow />
           </Link>
           <a href={entry.posterPdf} target="_blank" rel="noopener noreferrer" className="link-primary">
             Poster PDF

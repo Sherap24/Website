@@ -1,14 +1,8 @@
-import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 import { PlayerCard } from './PlayerCard';
-import { LiveTicker } from './LiveTicker';
 import { Arrow } from '@/components/Arrow';
 
-const LINES = [
-  { text: 'Curious.', cls: '' },
-  { text: 'Competitive.', cls: '' },
-  { text: 'Generalist.', cls: 'title-outline' },
-];
+const { personal } = siteData;
 
 export function HeroTitleCard() {
   return (
@@ -16,57 +10,48 @@ export function HeroTitleCard() {
       <div className="speedlines -z-10" aria-hidden />
       <div className="pitch-lines -z-10 hidden md:block" aria-hidden />
 
-      <div className="container-custom grid min-h-[calc(100svh-4rem-2.75rem)] items-center gap-12 py-12 md:grid-cols-[minmax(0,1fr)_minmax(19rem,22rem)] lg:gap-16 md:py-16">
+      <div className="container-custom grid items-center gap-12 py-8 md:min-h-[min(82svh,46rem)] md:grid-cols-[minmax(0,1fr)_minmax(14rem,17rem)] md:py-14 lg:gap-16">
         <div className="min-w-0">
-          <p className="mb-6 inline-flex items-center gap-3 text-base text-[rgb(var(--color-text-secondary))]">
-            <span className="rounded bg-chakra px-2 py-0.5 font-display text-lg leading-tight text-ink">EP. 01</span>
-            Now airing:{' '}
-            <Link href="/projects/notadegen" className="font-medium text-paper underline decoration-chakra decoration-2 underline-offset-4 hover:text-chakra">
-              NotADegen
-            </Link>
+          <p className="mb-3 font-medium text-[rgb(var(--color-text-secondary))] md:mb-5 md:text-lg">
+            {personal.headline}
           </p>
 
-          <h1 id="hero-heading" className="heading-display text-[clamp(3rem,7.6vw,7rem)] uppercase leading-[1.02]">
-            {LINES.map((l, i) => (
-              <span
-                key={l.text}
-                className={`wipe-in block whitespace-nowrap ${l.cls}`}
-                style={{ animationDelay: `${120 + i * 160}ms` }}
-              >
-                {l.text}
-              </span>
-            ))}
+          <h1 id="hero-heading" className="heading-display uppercase">
+            <span className="wipe-in block text-[clamp(3.25rem,8.4vw,7rem)] leading-[1.02]" style={{ animationDelay: '120ms' }}>
+              Asahi Lama{' '}
+            </span>
+            <span
+              className="wipe-in title-outline block text-[clamp(3.25rem,8.4vw,7rem)] leading-[1.02]"
+              style={{ animationDelay: '280ms' }}
+            >
+              Sherpa{' '}
+            </span>
+            <span
+              className="wipe-in mt-3 block text-[clamp(1.65rem,3.9vw,3.2rem)] leading-[1.1] text-chakra"
+              style={{ animationDelay: '440ms' }}
+            >
+              {personal.role}
+            </span>
           </h1>
 
-          <p className="mt-6 max-w-[34rem] text-lg leading-8 text-[rgb(var(--color-text-secondary))] md:text-xl md:leading-9">
-            I&apos;m <span className="text-paper">{siteData.personal.name}</span>, CS + Math at Mississippi State. I build
-            things that see, predict and keep score, then argue about the results.
-          </p>
+          <p className="mt-4 max-w-[36rem] text-lg leading-7 md:mt-6 md:text-xl md:leading-8">{personal.tagline}</p>
+          <p className="mt-3 text-sm text-[rgb(var(--color-text-secondary))] md:text-base">{personal.fact}</p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#start" className="btn-primary text-ink">
-              Start here <Arrow dir="down" />
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 md:mt-8">
+            <a href="#arcs" className="btn-primary">
+              View projects <Arrow dir="down" />
             </a>
-            <a
-              href={siteData.personal.academicCvPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary"
-            >
-              Academic CV (PDF)
+            <a href={personal.resumePath} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+              Résumé
             </a>
-            <a href="#arcs" className="link-primary inline-flex items-center gap-1 font-medium">
-              Watch the arcs <Arrow dir="down" />
+            <a href={`mailto:${personal.email}`} className="link-primary py-2">
+              Email me
             </a>
           </div>
         </div>
 
-        <div className="w-full min-w-0 md:justify-self-center lg:-translate-x-[6%]">
-          <PlayerCard />
-        </div>
+        <PlayerCard />
       </div>
-
-      <LiveTicker />
     </section>
   );
 }

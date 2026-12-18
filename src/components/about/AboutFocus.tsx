@@ -9,16 +9,13 @@ export function AboutFocus() {
       <section className="border-t border-[rgb(var(--color-border))] py-12 md:py-16">
         <div className="container-custom">
           <div className="mb-8 max-w-2xl">
-            <p className="mb-2 font-display text-lg text-chakra">
-              Right now
-            </p>
             <h2 className="heading-display text-2xl md:text-3xl">Current focus</h2>
             <p className="mt-3 text-[rgb(var(--color-text-secondary))]">
-              What I&apos;m researching, building, and learning right now.
+              What I&apos;m building and researching right now.
             </p>
           </div>
 
-          <ul className="grid gap-4 md:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-2">
             {currentFocus.map((focus) => (
               <li
                 key={focus}
@@ -40,9 +37,6 @@ export function AboutFocus() {
       <section className="py-12 md:pb-16">
         <div className="container-custom">
           <div className="mb-8 max-w-2xl">
-            <p className="mb-2 font-display text-lg text-chakra">
-              Technical depth
-            </p>
             <h2 className="heading-display text-2xl md:text-3xl">Areas I work in</h2>
           </div>
 

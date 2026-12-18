@@ -6,47 +6,53 @@ import { Arrow } from '@/components/Arrow';
 
 export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
   const all = getAllProjects();
-  const arcs = all.filter((p) => p.featured).slice(0, 3);
-  const sideQuests = all.filter((p) => !arcs.includes(p));
+  const main = all.filter((p) => p.featured).slice(0, 3);
+  const otherWork = all.filter((p) => !main.includes(p));
 
   return (
     <section id="arcs" aria-labelledby="arcs-heading" className={showHeader ? 'section-gap' : 'pb-[var(--space-section)]'}>
       <div className="container-custom">
         <header className={showHeader ? 'max-w-3xl' : 'sr-only'}>
           <h2 id="arcs-heading" className="heading-display text-[clamp(3rem,7vw,5.5rem)] uppercase">
-            The arcs
+            Projects
           </h2>
           <p className="mt-4 max-w-[60ch] text-lg leading-8 text-[rgb(var(--color-text-secondary))]">
-            Three things I can&apos;t stop building. Every number here is real, and where I don&apos;t have one yet, I
-            say so.
+            A basketball shot tracker, a football forecaster and a webcam that fires a Rasengan.
           </p>
         </header>
 
         <ol className="mt-16 space-y-24 md:mt-20 md:space-y-32">
-          {arcs.map((p, i) => {
+          {main.map((p, i) => {
             const facts = p.metrics.filter((m) => !m.placeholder).slice(0, 4);
             const flip = i % 2 === 1;
             return (
               <li key={p.slug} className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-                <div className={`relative lg:col-span-7 ${flip ? 'lg:order-2' : ''}`}>
-                  <Link
-                    href={`/projects/${p.slug}`}
-                    tabIndex={-1}
-                    aria-hidden
-                    className="group panel relative block aspect-[16/10] overflow-hidden rounded-xl bg-ink"
-                  >
-                    <ArcMedia
-                      video={p.video}
-                      image={p.image}
-                      alt={`${p.title} demo`}
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                    />
-                    <span className="absolute left-0 top-0 z-10 rounded-br-lg bg-chakra px-3 py-1 font-display text-lg leading-tight text-ink">
-                      {p.arc ?? p.category}
-                    </span>
-                  </Link>
-                  {p.stamp && (
-                    <LawyerStamp text={p.stamp} className="absolute -bottom-5 right-4 max-w-[15rem] md:right-8" />
+                <div className={`lg:col-span-7 ${flip ? 'lg:order-2' : ''}`}>
+                  <div className="relative">
+                    <Link
+                      href={`/projects/${p.slug}`}
+                      tabIndex={-1}
+                      aria-hidden
+                      className="group panel relative block aspect-[16/10] overflow-hidden rounded-xl bg-ink"
+                    >
+                      <ArcMedia
+                        video={p.video}
+                        image={p.image}
+                        alt={`${p.title} demo`}
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                      />
+                      <span className="absolute left-0 top-0 z-10 rounded-br-lg bg-chakra px-3 py-1 font-display text-lg leading-tight text-ink">
+                        {p.category}
+                      </span>
+                    </Link>
+                    {p.stamp && (
+                      <LawyerStamp text={p.stamp} className="absolute -bottom-5 right-4 max-w-[15rem] md:right-8" />
+                    )}
+                  </div>
+                  {p.mediaCaption && (
+                    <p className={`max-w-[65ch] text-sm leading-6 text-[rgb(var(--color-text-secondary))] ${p.stamp ? 'mt-10' : 'mt-3'}`}>
+                      {p.mediaCaption}
+                    </p>
                   )}
                 </div>
 
@@ -72,8 +78,13 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
 
                   <div className="mt-7 flex flex-wrap items-center gap-5">
                     <Link href={`/projects/${p.slug}`} className="btn-primary">
-                      Full episode <Arrow />
+                      Read case study <Arrow />
                     </Link>
+                    {p.video && (
+                      <Link href={`/projects/${p.slug}#demo`} className="link-primary inline-flex items-center gap-1">
+                        Watch demo <Arrow />
+                      </Link>
+                    )}
                     {p.repo && (
                       <a href={p.repo} target="_blank" rel="noopener noreferrer" className="link-primary inline-flex items-center gap-1">
                         Code <Arrow dir="out" />
@@ -86,37 +97,35 @@ export function ArcsSection({ showHeader = true }: { showHeader?: boolean }) {
           })}
         </ol>
 
-        {sideQuests.length > 0 && (
-          <div className="mt-28 md:mt-36">
-            <h3 className="heading-display text-[clamp(2.2rem,4vw,3rem)] uppercase">Side quests</h3>
-            <ul className="mt-6 border-t-2 border-paper/80">
-              {sideQuests.map((p) => (
-                <li key={p.slug} className="border-b border-[rgb(var(--color-border))]">
-                  <Link
-                    href={`/projects/${p.slug}`}
-                    className="group grid items-baseline gap-1 py-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:gap-6"
-                  >
-                    <span className="font-display text-2xl transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-2 group-hover:text-chakra">{p.title}</span>
-                    <span className="text-[rgb(var(--color-text-secondary))]">{p.tagline}</span>
-                    <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))] transition-colors group-hover:text-chakra">{p.year}</span>
-                  </Link>
-                </li>
-              ))}
-              <li className="border-b border-[rgb(var(--color-border))]">
+        <div className="mt-28 md:mt-36">
+          <h3 className="heading-display text-[clamp(2.2rem,4vw,3rem)] uppercase">Other work</h3>
+          <ul className="mt-6 border-t-2 border-paper/80">
+            {otherWork.map((p) => (
+              <li key={p.slug} className="border-b border-[rgb(var(--color-border))]">
                 <Link
-                  href="/research"
+                  href={`/projects/${p.slug}`}
                   className="group grid items-baseline gap-1 py-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:gap-6"
                 >
-                  <span className="font-display text-2xl transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-2 group-hover:text-chakra">Lab arc</span>
-                  <span className="text-[rgb(var(--color-text-secondary))]">
-                    Three research posters: particle physics, sleep EEG, construction video
-                  </span>
-                  <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))] transition-colors group-hover:text-chakra">2025–26</span>
+                  <span className="font-display text-2xl transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-2 group-hover:text-chakra">{p.title}</span>
+                  <span className="text-[rgb(var(--color-text-secondary))]">{p.tagline}</span>
+                  <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))] transition-colors group-hover:text-chakra">{p.year}</span>
                 </Link>
               </li>
-            </ul>
-          </div>
-        )}
+            ))}
+            <li className="border-b border-[rgb(var(--color-border))]">
+              <Link
+                href="/research"
+                className="group grid items-baseline gap-1 py-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:gap-6"
+              >
+                <span className="font-display text-2xl transition-[color,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-2 group-hover:text-chakra">Research</span>
+                <span className="text-[rgb(var(--color-text-secondary))]">
+                  Three research posters: particle physics, sleep EEG, construction video
+                </span>
+                <span className="stat-num text-sm text-[rgb(var(--color-text-secondary))] transition-colors group-hover:text-chakra">2024–26</span>
+              </Link>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
   );

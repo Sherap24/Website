@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 import { ContactForm } from '@/components/contact/ContactForm';
+import { CopyEmailButton } from '@/components/contact/CopyEmailButton';
 
 const { contact, personal } = siteData;
 
 export const metadata: Metadata = {
   title: 'Contact',
   description: contact.subtitle,
+  alternates: { canonical: '/contact' },
 };
 
 function ContactLink({
@@ -59,7 +60,7 @@ export default function ContactPage() {
         <div className="grid gap-8 md:grid-cols-2">
           <div className="space-y-6">
             <div className="card p-6">
-              <h2 className="mb-4 text-lg font-bold">Direct contact</h2>
+              <h2 className="mb-4 text-lg font-bold">Email and profiles</h2>
               <div className="space-y-4">
                 <ContactLink
                   href={`mailto:${personal.email}`}
@@ -75,11 +76,12 @@ export default function ContactPage() {
                     />
                   </svg>
                 </ContactLink>
+                <CopyEmailButton />
 
                 <ContactLink
                   href={personal.linkedin}
                   label="LinkedIn"
-                  detail="Connect with me"
+                  detail="asahi-lama-sherpa"
                   external
                 >
                   <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
@@ -90,7 +92,7 @@ export default function ContactPage() {
                 <ContactLink
                   href={personal.github}
                   label="GitHub"
-                  detail="Check out my code"
+                  detail="Sherap24"
                   external
                 >
                   <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
@@ -99,30 +101,12 @@ export default function ContactPage() {
                 </ContactLink>
               </div>
             </div>
-
-            <div className="card p-6">
-              <h2 className="mb-3 text-lg font-bold">Open to chat</h2>
-              <p className="text-sm leading-6 text-[rgb(var(--color-text-secondary))]">
-                {personal.connectMessage}
-              </p>
-              <p className="mt-3 text-sm text-[rgb(var(--color-text-secondary))]">
-                {contact.responseNote}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <a href={personal.academicCvPath} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex">
-                  Academic CV (PDF)
-                </a>
-                <a href={personal.resumePath} target="_blank" rel="noopener noreferrer" className="btn-secondary inline-flex">
-                  Résumé (PDF)
-                </a>
-              </div>
-            </div>
           </div>
 
           <div className="card p-6">
             <h2 className="mb-1 text-lg font-bold">Send a message</h2>
             <p className="mb-6 text-sm text-[rgb(var(--color-text-secondary))]">
-              Fill out the form and it goes straight to my inbox.
+              This goes straight to my inbox. {contact.responseNote}
             </p>
             <ContactForm />
           </div>

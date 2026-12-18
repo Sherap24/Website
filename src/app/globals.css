@@ -288,12 +288,6 @@
     box-shadow: 8px 8px 0 rgb(var(--color-chakra));
   }
 
-  /* Broadcast ticker */
-  .ticker-track {
-    display: flex;
-    width: max-content;
-  }
-
   /* Player card flip */
   .flip {
     perspective: 1400px;
@@ -317,25 +311,11 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes ticker {
-      to {
-        transform: translateX(-50%);
-      }
-    }
-    .ticker-track {
-      animation: ticker 48s linear infinite;
-    }
-    .ticker:hover .ticker-track {
-      animation-play-state: paused;
-    }
-
     @keyframes wipe-in {
       from {
-        clip-path: inset(0 100% 0 0);
-        transform: translateX(-0.4em) skewX(-8deg);
+        transform: translateX(-0.18em) skewX(-4deg);
       }
       to {
-        clip-path: inset(0 0 0 0);
         transform: none;
       }
     }

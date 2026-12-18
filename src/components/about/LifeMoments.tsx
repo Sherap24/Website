@@ -94,18 +94,14 @@ export function LifeMoments() {
     <section className="py-12 md:py-16" aria-labelledby="life-moments-heading">
       <div className="container-custom">
         <div className="mb-8 max-w-2xl md:mb-10">
-          <p className="mb-2 font-display text-lg text-chakra">
-            Beyond the notebook
-          </p>
           <h2
             id="life-moments-heading"
             className="heading-display text-2xl md:text-3xl"
           >
-            A fuller picture
+            Away from the keyboard
           </h2>
           <p className="mt-3 text-[rgb(var(--color-text-secondary))]">
-            The work is real, but so is the rest of it. Competition, community, and
-            showing up for people matter as much as the metrics.
+            Debate, soccer and the people I spend my time with.
           </p>
         </div>
 
