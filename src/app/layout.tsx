@@ -12,9 +12,9 @@ const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-displ
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 const SITE_URL = 'https://www.asahilamasherpa.com';
-const TITLE = 'Asahi Lama Sherpa: curious, competitive, generalist';
+const TITLE = `${siteData.personal.name} | ${siteData.personal.role}`;
 const DESCRIPTION =
-  'CS + Math at Mississippi State. I build things that see, predict and keep score: computer vision, football forecasting, research posters and one very serious anime jutsu detector.';
+  'ML & full-stack engineer studying CS + Math at Mississippi State. Projects in computer vision and football forecasting, three research posters and one very serious anime jutsu detector.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: [
     'Asahi Lama Sherpa',
+    'machine learning engineer',
+    'full-stack engineer',
     'machine learning',
     'computer vision',
     'undergraduate research',
@@ -63,7 +65,7 @@ const personJsonLd = {
   name: siteData.personal.name,
   url: SITE_URL,
   email: `mailto:${siteData.personal.email}`,
-  jobTitle: 'Undergraduate researcher and engineer',
+  jobTitle: siteData.personal.role,
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
   knowsAbout: ['Machine learning', 'Computer vision', 'Biosignal analysis', 'Probabilistic modeling', 'Scientific data analysis'],

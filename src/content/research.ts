@@ -45,7 +45,7 @@ export const researchEntries: ResearchEntry[] = [
     repo: 'https://github.com/Sherap24/rula-worker-activity',
     glance: {
       contribution:
-        'Lead author. I designed and built the pose → kinematic features → classifier pipeline, ran the subject-disjoint evaluation, feature ablations and smartphone transfer test, and packaged everything as the tested worker_activity command-line tool with annotated video reports.',
+        'Lead author. I designed and built the pose → kinematic features → classifier pipeline, ran the subject-disjoint evaluation, feature ablations and smartphone transfer test, and packaged everything as the tested worker_activity command-line tool with annotated video reports. The code was built with an AI coding agent, and those commits are labelled in the history.',
       evaluated:
         "Five activity classes mapped from CWPV's 8 motions, one camera view, subject-disjoint splits (99 validation and 133 held-out test videos; the test split was scored once after freezing). Separately, 10 self-recorded smartphone clips as an evaluation-only transfer stress test.",
       result:
@@ -87,6 +87,7 @@ export const researchEntries: ResearchEntry[] = [
     field: 'Experimental physics · Machine learning on 3D point clouds',
     venue: 'Mississippi State University Undergraduate Research Symposium',
     year: '2025',
+    period: '2024–2025',
     affiliation: 'Mississippi State University, Department of Physics',
     mentors: [{ name: 'Jaspreet Randhawa', role: 'Faculty mentor', affiliation: 'Mississippi State University' }],
     role:
@@ -104,7 +105,7 @@ export const researchEntries: ResearchEntry[] = [
       { stage: 'Visualization', description: 'Tools for 3D event reconstruction and an interactive system to examine recorded events.' },
       { stage: 'Clustering', description: 'Clustering algorithms to identify individual particle tracks.' },
       { stage: 'Preprocessing', description: 'Point-cloud normalization, fixed-size sampling (1024 points), feature extraction and augmentation.' },
-      { stage: 'Classification', description: 'PointNet workflow with ensembling. The poster frames the task as three classes (seagull, triplet, background); the code repository targets seagull versus everything else. No held-out accuracy is reported.' },
+      { stage: 'Classification', description: 'PointNet workflow with ensembling. The poster frames the task as three classes (seagull, triplet, background); the code targets seagull versus everything else. No held-out accuracy is reported.' },
     ],
     keyResults: [
       { label: 'Events measured', value: '5,000', note: 'AT-TPC, Notre Dame' },
@@ -113,12 +114,11 @@ export const researchEntries: ResearchEntry[] = [
       { label: 'Triplet events', value: '4', note: '0.8% of the sample' },
     ],
     headline: { label: 'Events measured', value: '5,000', note: '500 hand-labeled' },
-    repo: 'https://github.com/Sherap24/3D-Particle-Plot',
     glance: {
       contribution:
         'I built the 3D event visualization, track-clustering and interactive inspection tools, and set up the PointNet classification workflow (normalization, 1,024-point sampling, augmentation, ensembling).',
       evaluated:
-        'A hand-labeled sample of 500 of the 5,000 events measured at the Notre Dame Nuclear Science Laboratory. The poster frames classification as three classes (seagull, triplet, background); the repository frames it as seagull versus everything else.',
+        'A hand-labeled sample of 500 of the 5,000 events measured at the Notre Dame Nuclear Science Laboratory. The poster frames classification as three classes (seagull, triplet, background); the code frames it as seagull versus everything else.',
       result:
         'The labeled sample is 86.6% background with only 11 seagull and 4 triplet events, so no classifier accuracy is claimed. Unexpected triplet events were flagged as a possible explanation for the reported angular anomaly.',
     },
@@ -128,7 +128,7 @@ export const researchEntries: ResearchEntry[] = [
       'The project establishes reusable methodology for analyzing 3D point-cloud data from rare-event experiments.',
     ],
     limitations: [
-      'The poster reports the labeled-sample distribution, not final classifier accuracy; the repository notes that current models still produce many false positives.',
+      'The poster reports the labeled-sample distribution, not final classifier accuracy; the current models still produce many false positives.',
       'Only 11 seagull and 4 triplet events appear in the 500-event sample, so statistical power is low.',
       'Even clean-looking seagull events contain background noise.',
       'The poster does not claim to confirm or refute the X-17 hypothesis.',
@@ -142,7 +142,6 @@ export const researchEntries: ResearchEntry[] = [
     posterPdf: '/research/x17-boson-poster.pdf',
     posterImage: '/research/x17-boson-poster.png',
     links: [
-      { label: 'Code: 3D-Particle-Plot', href: 'https://github.com/Sherap24/3D-Particle-Plot', external: true },
       { label: 'Krasznahorkay et al., PRL 116 (2016)', href: 'https://doi.org/10.1103/PhysRevLett.116.042501', external: true },
       { label: 'Gustavino, Universe 10(7), 285 (2024)', href: 'https://doi.org/10.3390/universe10070285', external: true },
     ],
@@ -156,6 +155,7 @@ export const researchEntries: ResearchEntry[] = [
     field: 'Biosignal processing · Sleep EEG',
     venue: 'Mississippi State University Undergraduate Research Symposium',
     year: '2025',
+    period: '2024–2025',
     affiliation: 'Mississippi State University (Industrial and Systems Engineering) with the University of Mississippi Medical Center',
     mentors: [
       { name: 'Haifeng Wang', role: 'Faculty mentor', affiliation: 'Mississippi State University' },

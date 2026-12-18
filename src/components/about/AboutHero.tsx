@@ -33,7 +33,7 @@ export function AboutHero() {
                 {about.eyebrow}
               </div>
 
-              <h1 className="heading-display text-balance text-3xl leading-tight sm:text-4xl md:text-[2.75rem]">
+              <h1 className="heading-display text-balance text-3xl !leading-tight sm:text-4xl md:text-[2.75rem]">
                 {about.title}
               </h1>
               <p className="mt-3 max-w-xl text-base leading-7 text-[rgb(var(--color-text-secondary))] md:text-lg">
@@ -61,14 +61,11 @@ export function AboutHero() {
             </ul>
 
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/contact" className="btn-primary">
-                Get in touch
+              <Link href="/projects" className="btn-primary">
+                View projects
               </Link>
               <Link href="/research" className="btn-secondary">
-                Explore Research
-              </Link>
-              <Link href="/projects" className="btn-secondary">
-                View Projects
+                View research
               </Link>
               <a
                 href={personal.linkedin}

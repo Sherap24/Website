@@ -4,7 +4,7 @@ export type Metric = {
   label: string;
   value: string;
   note?: string;
-  /** true => value is a stand-in to be replaced once final numbers exist (tracked in PLACEHOLDERS.md) */
+  /** true => value is a stand-in to be replaced once final numbers exist; never rendered on project pages */
   placeholder?: boolean;
 };
 
@@ -30,6 +30,8 @@ export type ResearchEntry = {
   field: string; // e.g. "Experimental physics + ML"
   venue: string; // e.g. "MSU Undergraduate Research Symposium"
   year: string;
+  /** When the research was done, if it ran longer than the poster year. Shown on cards. */
+  period?: string;
   affiliation: string;
   mentors: { name: string; role?: string; affiliation?: string }[];
   collaborators?: string[];
@@ -70,6 +72,8 @@ export type ProjectEntry = {
   year: string;
   tags: string[];
   metrics: Metric[];
+  /** What a person using it can do, step by step. Shown first in the case study. */
+  whatItDoes?: string[];
   problem: string;
   approach: string[];
   architecture: PipelineStage[];
@@ -89,8 +93,10 @@ export type ProjectEntry = {
   gallery?: Figure[];
   /** Short muted loop shown on cards (mp4). Falls back to `image`. */
   video?: string;
-  /** Anime-style arc label shown on cards, e.g. "Current arc". */
-  arc?: string;
+  /** Short caption under the main image or clip, on cards and on the case study. */
+  mediaCaption?: string;
+  /** Caption under the full demo player. */
+  demoCaption?: string;
   /** Tongue-in-cheek stamp rendered over the card (NotADegen's lawyer). */
   stamp?: string;
   /** Plain-language disclaimer shown on the case study. */
@@ -98,4 +104,6 @@ export type ProjectEntry = {
   relatedResearch?: string[]; // research slugs
   featured: boolean;
   order: number;
+  /** Keeps the entry in the content file but off the site; its URL redirects to /projects. */
+  hidden?: boolean;
 };

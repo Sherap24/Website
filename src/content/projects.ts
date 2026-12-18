@@ -1,160 +1,194 @@
 import type { ProjectEntry } from './types';
 
 const gh = (repo: string) => `https://github.com/Sherap24/${repo}`;
+const blob = (repo: string, path: string) => `${gh(repo)}/blob/main/${path}`;
 
 /**
- * Projects. Metrics with `placeholder: true` are stand-ins to replace once final numbers exist
- * (tracked in /PLACEHOLDERS.md). Everything else comes from each project's README / docs.
+ * Projects, shown in `order`. Every number must trace to a file in the project's own repository.
+ * Set `hidden: true` to take a project off the site (lists, prev/next, sitemap) without losing its
+ * content; its URL then redirects to /projects.
  */
 export const projects: ProjectEntry[] = [
   {
-    slug: 'notadegen',
-    title: 'NotADegen',
-    tagline: 'Football forecasts, written down before kickoff',
+    slug: 'basketball-all-net-ai',
+    title: 'Basketball All Net AI',
+    tagline: 'Film your shooting session. Get every shot back to review.',
     summary:
-      'A local forecasting lab for the Premier League and Champions League. Poisson, Dixon-Coles and Elo models are scored against a naive baseline on past seasons and on forecasts locked into a tamper-evident ledger before every kickoff. It says out loud where the models lose.',
+      'Upload a phone video, confirm where the rim is, and get a list of your shots with a made, missed or uncertain call on each one. You can correct any call. It is a full product in beta: an Expo app for web and phone, a FastAPI backend, an analysis worker and a computer-vision pipeline. It is not publicly hosted yet.',
     status: 'in-progress',
-    statusLabel: 'Active · v1.0 shipped, v1.1 in progress',
-    category: 'Probabilistic modeling · Sports analytics',
+    statusLabel: 'Beta · not publicly hosted',
+    category: 'Computer vision · Full-stack',
     year: '2026',
-    tags: ['Python 3.12', 'DuckDB', 'Dixon-Coles', 'Elo', 'Streamlit', 'pytest', 'GitHub Actions'],
+    tags: ['Expo / React Native', 'TypeScript', 'FastAPI', 'Python', 'RF-DETR', 'ONNX Runtime', 'MediaPipe Pose', 'OpenCV', 'Docker', 'GitHub Actions'],
+    // Source: All-Net-AI/training/results/2026-12-18_trained_rfdetr.txt
     metrics: [
-      { label: 'Log-loss gain vs naive (CL test)', value: '0.07–0.08', note: '376-match historical test set, home/draw/away; bootstrap 95% intervals exclude zero' },
-      { label: 'Fixtures tracked', value: '524', note: '380 Premier League + 144 Champions League' },
-      { label: 'Automated tests', value: '319', note: 'v1.1 development branch' },
-      { label: 'Bets placed', value: '0', note: 'Paper-only. By design.' },
+      { label: 'Near-rim balls found', value: '55 of 59', note: 'Trained detector, 18 Dec 2026. Pretrained model: 41 of 59. Orange-colour baseline: 1 of 59.' },
+      { label: 'Wrong make/miss calls', value: '0', note: '19 real shots in three clips. Unclear shots are marked uncertain.' },
+      { label: 'Misses called "missed"', value: '9 of 11' },
+      { label: 'Makes called "made"', value: '0 of 8', note: 'The main open problem. Seven came out uncertain and one was not detected.' },
     ],
-    descriptor: 'Probabilistic football forecasting with held-out evaluation',
+    descriptor: 'Shot tracking from a phone video, app to model',
     glance: {
       contribution:
-        'Sole developer: data pipeline, Poisson / Dixon–Coles / Elo models, evaluation protocol, hash-chained forecast ledger and Streamlit dashboard.',
+        'Solo project, built with AI coding agents. AI-authored commits are labelled in the history. It covers the app, API, worker, vision pipeline, detector training and deployment setup.',
       evaluated:
-        'Retrospective backtests with chronological development, validation and test splits; model configs were frozen before each test split was scored once. Champions League test: 376 matches (2024/25–2025/26). Premier League test: the 380-fixture 2025/26 season. Paired log-loss differences against a naive baseline, with week-block bootstrap 95% intervals.',
+        'On 18 December 2026: ball detection near the rim on 288 sampled frames, then make/miss calls on all 19 real shots in three practice clips. Same gym, one shooter, shots checked by an AI reviewer, rim confirmed by hand.',
       result:
-        'On the Champions League test set, Poisson and Dixon–Coles improved home/draw/away log loss over naive by 0.079 and Elo by 0.072, all with intervals excluding zero. No model reliably beats naive on total goals, and a Champions League v2 validation gain did not survive the test set.',
+        'The trained detector found 55 of 59 near-rim balls. No make was called a miss or the reverse, and 9 of 11 misses were called correctly. But none of the 8 makes was called "made", so the app cannot count makes yet.',
     },
     evidence: [
-      { label: 'Champions League evaluation report', href: 'https://github.com/Sherap24/NotADegen/blob/main/docs/champions_league.md', external: true },
-      { label: 'Premier League evaluation report', href: 'https://github.com/Sherap24/NotADegen/blob/main/docs/evaluation.md', external: true },
-      { label: 'Frozen test-run log (CL)', href: 'https://github.com/Sherap24/NotADegen/blob/main/config/test_runs_cl.jsonl', external: true },
-      { label: 'v1.1 development branch', href: 'https://github.com/Sherap24/NotADegen/tree/codex/v1.1-data-intelligence', external: true },
+      { label: 'Trained model results (18 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-18_trained_rfdetr.txt'), external: true },
+      { label: 'Pretrained and colour baselines (17 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-17_pretrained_rfdetr_vs_hsv.txt'), external: true },
+      { label: 'API contract', href: blob('All-Net-AI', 'server/API.md'), external: true },
+      { label: 'Deployment guide', href: blob('All-Net-AI', 'deploy/README.md'), external: true },
+    ],
+    whatItDoes: [
+      'Record or pick a video in the app, on the web or on a phone.',
+      'Check the proposed rim position and adjust it, or skip it. Without a confirmed rim, every shot stays uncertain.',
+      'Get each shot with a made, missed or uncertain call, a plain-language reason, a short review clip and 2D form measurements such as elbow and knee angle.',
+      'Fix a wrong call, remove something that was not a shot, or report a shot the app missed. Totals update straight away.',
+      'Follow attempts and make percentage across sessions.',
     ],
     problem:
-      'Football predictions are everywhere and almost nobody checks them honestly. The goal was a forecaster that commits to its numbers before kickoff, cannot quietly edit them afterwards, and reports where it fails to beat a dumb baseline.',
+      'A shot tracker that gives a confident wrong answer is worse than one that says it is not sure. The goal is to turn an ordinary phone video into a shot log where each call can be checked and corrected.',
     approach: [
-      'Build reproducible 90-minute forecasts from Poisson, Dixon-Coles and Elo models (plus a cross-league Elo for the Champions League).',
-      'Backtest on held-out seasons with log loss against a naive baseline, split into development, validation and test.',
-      'Record every live forecast before kickoff in an append-only, hash-chained ledger collected hourly by a scheduled task.',
-      'Hide any forecast whose inputs are stale or fail an integrity check, and show the reason instead.',
+      'Track the shooter with MediaPipe Pose and group the motion into shot attempts.',
+      'Find the ball with an RF-DETR Small model trained on public basketball images and run with ONNX Runtime. A second pass on a full-resolution crop around the rim helps with small balls.',
+      'Follow the ball from release to the confirmed rim, then call made, missed or uncertain.',
+      'Let people correct the calls. Corrections from users who opt in to training can be exported for later review.',
     ],
     architecture: [
-      { stage: 'Data', description: 'openfootball (CC0) history pinned to fixed commits, plus the free football-data.org API for the current season.' },
-      { stage: 'Store', description: 'DuckDB tables with integrity and freshness checks on every ingest.' },
-      { stage: 'Models', description: 'Frozen Poisson, Dixon-Coles and Elo versions producing home/draw/away, score grids, totals and both-teams-to-score.' },
-      { stage: 'Ledger', description: 'Hash-chained, append-only prospective forecasts with locks and verified backups.' },
-      { stage: 'Dashboard', description: 'Streamlit app: fixtures, probabilities across models, form, head-to-head, standings and abstention reasons.' },
+      { stage: 'App', description: 'Expo and TypeScript client for web, iOS and Android: sign-up, upload with progress, rim editor, shot review and trends.' },
+      { stage: 'API', description: 'FastAPI with accounts, per-user access checks, upload validation, quotas and rate limits. SQLite by default, Postgres supported.' },
+      { stage: 'Worker', description: 'Takes jobs from a queue in the database, one at a time, with progress, a time limit and recovery after a restart. Runs inside the API process or on its own.' },
+      { stage: 'Vision pipeline', description: 'Pose tracking, shot grouping, ball and rim detection, ball path and the make/miss decision.' },
+      { stage: 'Review loop', description: 'Per-shot clips and reasons go back to the app. Corrections are stored beside the original call, not over it.' },
+      { stage: 'Deployment', description: 'One Docker image holds the API, worker and web app, with Docker Compose and Caddy for HTTPS. Prepared, not deployed publicly.' },
     ],
+    // TODO(owner): add two or three decisions you made personally, and why.
     decisions: [
-      'Paper-only by design: it never places wagers, executes orders or recommends bets.',
-      'Model versions are frozen before evaluation so results cannot be tuned after the fact.',
-      'Abstain instead of guess: stale or failing inputs hide the forecast and say why.',
-      'Secret scanning keeps the API key out of git.',
+      'An unclear shot is reported as uncertain instead of guessed.',
+      'Makes and misses are only called after a person confirms the rim.',
+      'Raw video is deleted after analysis unless the user opts in to training.',
+      'User corrections are kept apart from evaluation labels until a reviewer approves them, so feedback cannot quietly become ground truth.',
+      'Backend tests, the app type check and the web build run in CI on every push.',
     ],
     results: [
-      'Champions League (historical test, 376 matches): home/draw/away log loss 1.009 for naive versus 0.930 for Poisson and Dixon-Coles and 0.937 for Elo; every team model\'s bootstrap 95% interval excludes zero.',
-      'Premier League: Poisson, Dixon-Coles and Elo beat the naive baseline on home/draw/away and exact score across development, validation and the 2025/26 test season. The test season is harder: the gap to naive shrinks from about 0.11 to 0.056 but stays significant.',
-      'No model reliably beats naive on total goals or both-teams-to-score, and the dashboard says so.',
-      'Champions League v2 showed a validation gain (−0.0227 log loss) that did not hold on the test set. It is reported, not hidden.',
+      'Ball detection near the rim: 55 of 59 for the trained detector, against 41 of 59 for the same model before basketball training and 1 of 59 for the original orange-colour method.',
+      'Make/miss on 19 real shots: no wrong calls, 9 of 11 misses called correctly and 0 of 8 makes called "made". Eight shots were left uncertain.',
+      'Shot detection: 17 of 19 real shots found, 2 missed, and 11 false attempts from dribbling, walking and pump fakes. All 11 were marked uncertain, so none counted as a make or a miss.',
+      'Why makes fail: the ball is tracked well, but the scoring zone inside the rim is too narrow, so a ball dropping through the net can land just outside it. Simply widening the zone fixed some makes but lost correct misses, so the rule needs tuning on more labelled shots.',
     ],
     limitations: [
-      'Forecasts cover 90 minutes only; no lineups, injuries or extra time.',
-      'Champions League qualification estimates are an approximation and labelled as such.',
-      'Prospective ledger results need a full season before they mean much.',
+      'The test is small: three clips from one gym with one shooter. It says little about other courts, balls or camera angles.',
+      'An AI reviewer checked the shots and labelled the near-rim balls from enlarged frames. No person has checked those labels yet.',
+      'The rim was confirmed by hand in every test. Automatic rim choice can fail when two hoops are in view.',
+      'The trained model file is not in the public repository, so a fresh build falls back to colour-based ball detection.',
+      'Form measurements are 2D estimates from one camera, not biomechanics.',
+      'Next: tune the make rule, cut false attempts, and test on a separate labelled set with more courts and shooters.',
     ],
-    role: 'Sole developer: data pipeline, models, evaluation protocol, ledger and dashboard.',
+    role: 'Solo project, built with AI coding agents. AI-authored commits are labelled in the history.',
+    repo: gh('All-Net-AI'),
+    video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
+    image: '/projects/basketball-all-net-ai/cover.jpg',
+    mediaCaption: 'Earlier version, before the trained detector. Do not rely on its on-screen make count.',
+    demoCaption:
+      'This clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen.',
+    gallery: [
+      { src: '/projects/basketball-all-net-ai/release_frame_shot_001.jpg', caption: 'Earlier version: a release frame with the rim area, scoring zone and path from hand to rim.' },
+      { src: '/projects/basketball-all-net-ai/movement_path.png', caption: 'Earlier version: where the shooter moved during the session.' },
+    ],
+    relatedResearch: ['construction-worker-activity'],
+    featured: true,
+    order: 0,
+  },
+  {
+    slug: 'notadegen',
+    title: 'NotADegen',
+    tagline: 'Football forecasts you can check against the result',
+    summary:
+      'A forecasting lab for the Premier League and Champions League. It shows the chance of a home win, draw or away win from several models, records live forecasts before kickoff, and scores them after the match. It runs on my own computer, and it says where the models fail.',
+    status: 'in-progress',
+    statusLabel: 'Version 1.0 · runs locally',
+    category: 'Forecasting · Sports analytics',
+    year: '2026',
+    tags: ['Python 3.12', 'DuckDB', 'Poisson', 'Dixon-Coles', 'Elo', 'Streamlit', 'pytest', 'GitHub Actions'],
+    // Source: NotADegen/docs/research/forecast_review_2026-12.md
+    metrics: [
+      { label: 'Historical test: log-loss gain over baseline', value: '0.07 to 0.08', note: '376 Champions League matches, 2024/25 and 2025/26. Lower log loss means better probabilities.' },
+      { label: 'Live fixtures resolved by 16 Dec 2026', value: '10 of 15', note: 'Far too few to judge the models.' },
+      { label: 'Reliable edge on total goals', value: 'None', note: 'No model reliably beats the league average.' },
+      { label: 'Bets placed', value: '0', note: 'Paper only, by design.' },
+    ],
+    descriptor: 'Match forecasting, scored in public',
+    glance: {
+      contribution:
+        'Solo project, built with AI coding agents. Commits authored by Claude are labelled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast ledger and dashboard.',
+      evaluated:
+        'Historical: 376 Champions League matches from 2024/25 and 2025/26, with the models frozen before the test. Live, counted separately: 15 Premier League fixtures forecast before kickoff, 10 of them resolved as of 16 December 2026.',
+      result:
+        'On the historical test, every team model beat a league-average baseline on win, draw or loss. The live record is too small for any conclusion, and scheduled collection had gaps.',
+    },
+    evidence: [
+      { label: 'Forecast review, December 2026', href: blob('NotADegen', 'docs/research/forecast_review_2026-12.md'), external: true },
+      { label: 'Champions League evaluation', href: blob('NotADegen', 'docs/champions_league.md'), external: true },
+      { label: 'Premier League evaluation', href: blob('NotADegen', 'docs/evaluation.md'), external: true },
+      { label: 'Log of Champions League test runs', href: blob('NotADegen', 'config/test_runs_cl.jsonl'), external: true },
+    ],
+    whatItDoes: [
+      'Pick a league and a fixture to see win, draw and loss chances, expected goals and likely scores from each model.',
+      'Compare the models side by side, with form, head-to-head records and standings.',
+      'See a clear reason when a forecast is hidden because its data is old or fails a check.',
+      'Look back at past forecasts next to the real results.',
+    ],
+    problem:
+      'Football predictions are everywhere, and few are checked afterwards. The goal is a forecaster that records its numbers before kickoff, makes later edits detectable, and reports where it fails to beat a simple baseline.',
+    approach: [
+      'Build 90-minute forecasts from Poisson, Dixon-Coles and Elo models, with a separate Elo model for the Champions League.',
+      'Freeze each model, then test it on later seasons against a league-average baseline.',
+      'Record live forecasts before kickoff in an append-only file where each entry is chained to the one before it.',
+      'Report historical tests and live forecasts separately.',
+    ],
+    architecture: [
+      { stage: 'Data', description: 'Match history from openfootball, pinned to fixed versions, plus current fixtures from the football-data.org API.' },
+      { stage: 'Store', description: 'DuckDB tables, with checks on data quality and freshness.' },
+      { stage: 'Models', description: 'Frozen versions of Poisson, Dixon-Coles and Elo that produce win, draw and loss chances, scores and goal totals.' },
+      { stage: 'Ledger', description: 'An hourly Windows task records forecasts while the computer is on. Entries are hash-chained, so changes can be detected, and verified copies are backed up.' },
+      { stage: 'Dashboard', description: 'A local Streamlit app. A read-only public mode is prepared but not deployed.' },
+    ],
+    // TODO(owner): add two or three decisions you made personally, and why.
+    decisions: [
+      'Paper only: it never places bets or recommends them.',
+      'Model versions are frozen before testing, and each test run is logged.',
+      'A forecast with old or failing inputs is hidden, with the reason shown.',
+      'Missed collection windows are never filled in afterwards.',
+      'The planned public mode uses only openly licensed data and needs no API key.',
+    ],
+    results: [
+      'Historical, Champions League (376 matches, 2024/25 and 2025/26): log loss was 0.930 for Poisson and Dixon-Coles and 0.937 for Elo, against 1.009 for the baseline. Lower is better. The 95% intervals for the gains exclude zero.',
+      'Historical, Premier League (380 matches, 2025/26): Dixon-Coles scored 1.028 against 1.084 for the baseline. The gain was about half of what it was in 2023 to 2025.',
+      'Live (recorded from 9 December 2026): 15 Premier League fixtures forecast, 10 resolved as of 16 December. All 10 were played on 12 to 14 December, which is too few to conclude anything.',
+      'No model reliably beats the league average on total goals or on whether both teams score.',
+      'A second Champions League model looked better in validation, but the gain did not hold on the test set.',
+    ],
+    limitations: [
+      'The live record has gaps. Forecasts were recorded in only 7 separate hours between 9 and 16 December, and none were made three hours before kickoff, most likely because the computer was off or asleep.',
+      'Draws are under-forecast in the Premier League. No model ever made a draw the most likely result.',
+      'The main models do not use lineups or injuries, and they cover 90 minutes only.',
+      'There is no comparison with betting-market odds, so no edge over the market is claimed.',
+      'Next: close the collection gaps and wait for about 100 resolved fixtures per competition before judging the live record.',
+    ],
+    role: 'Solo project, built with AI coding agents. Commits authored by Claude are labelled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
     image: '/projects/notadegen/dashboard.png',
-    arc: 'Current arc',
+    mediaCaption:
+      'One forecast that missed, shown with its result. Poisson and Dixon-Coles gave Newcastle about 60%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast.',
     stamp: 'My lawyer told me: not official betting advice',
     disclaimer:
       'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
     relatedResearch: [],
     featured: true,
-    order: 0,
-  },
-  {
-    slug: 'basketball-all-net-ai',
-    title: 'Basketball All Net AI',
-    tagline: 'Shot-session analysis with pose, ball and hoop tracking',
-    summary:
-      'A research-minded training assistant that turns a phone video of a shooting session into grouped shot attempts, 2D form metrics and a made / missed / uncertain estimate for each shot, with reviewable evidence for every call.',
-    status: 'shipped',
-    statusLabel: 'Working research prototype',
-    category: 'Computer vision · Sports analytics',
-    year: '2026',
-    tags: ['MediaPipe Pose', 'OpenCV', 'Streamlit', 'YOLO (optional)', 'Python', 'pytest'],
-    metrics: [
-      { label: 'Automated tests', value: '48 passing' },
-      { label: 'Demo clip', value: '7 attempts', note: '6 estimated makes, 1 uncertain (37 s clip, manual hoop)' },
-      { label: 'Form metrics per shot', value: '5', note: 'Elbow, knee, release height, follow-through, drift' },
-      { label: 'Accuracy claimed', value: 'None yet', note: 'Hand-labelled evaluation set is the next milestone' },
-    ],
-    problem:
-      'Shot trackers tend to report confident makes and misses with no way to check them. Published ball-and-hoop work mostly reports detector mAP or very small test sets, and the form literature is inconsistent. The aim was a tool whose every outcome comes with inspectable evidence and which prefers to say "uncertain" over being wrong.',
-    approach: [
-      'Track the shooter with MediaPipe Pose and group pose events into shot attempts.',
-      'Measure 2D form proxies per shot: elbow and knee angle, release height, follow-through and drift.',
-      'Track the ball (orange HSV fallback or an optional YOLO model) and the hoop (automatic rim estimate or a manual box).',
-      'Link the release to the ball track and estimate made / missed / uncertain relative to the hoop.',
-      'Persist CSVs, a metrics JSON, a text report, debug images and an annotated video for every session.',
-    ],
-    architecture: [
-      { stage: 'Input', description: 'Uploaded video or webcam frame, with a setup preview to confirm or draw the hoop.' },
-      { stage: 'Pose', description: 'MediaPipe Pose tracking, shooter ROI, shot-candidate grouping and per-shot form metrics.' },
-      { stage: 'Ball and hoop', description: 'Ball detection and hoop selection with calibration profiles and rim-zone geometry.' },
-      { stage: 'Outcome', description: 'Ball track, release linkage and a conservative make / miss / uncertain detector.' },
-      { stage: 'Evidence', description: 'Session folder of CSVs, JSON metrics, debug frames, movement path plot and annotated video.' },
-    ],
-    decisions: [
-      'Prefer `uncertain` to an unsupported make or miss; with no confirmed hoop, every shot is reported uncertain by design.',
-      'Missing values are never treated as zero, and pose metrics are labelled 2D proxies rather than 3D biomechanics.',
-      'Any accuracy claim must name the dataset, split method, sample size, metric definition and uncertainty policy.',
-      'MediaPipe is pinned below 0.10.15 because newer releases removed the legacy Pose API the project uses.',
-    ],
-    results: [
-      'On one 37-second practice clip with a manually placed hoop the app grouped 7 shot attempts: 6 estimated makes and 1 uncertain.',
-      'These are the app\'s own estimates, not yet checked against hand labels.',
-      'A held-out, session-split evaluation set reporting false-make rate, recall and uncertain rate is the next milestone.',
-    ],
-    limitations: [
-      'One shooter in frame, a fixed camera and reasonable lighting are assumed.',
-      'Pose is 2D; the orange-colour ball fallback can fail on other balls or backgrounds.',
-      'Automatic rim detection is a colour-and-shape heuristic and can be wrong, so it must be confirmed.',
-      'No accuracy figure is claimed yet.',
-    ],
-    role: 'Sole developer: pipeline design, vision modules, evaluation protocol and Streamlit app.',
-    descriptor: 'Pose, ball and hoop tracking for shooting sessions',
-    glance: {
-      contribution:
-        'Sole developer: shot grouping, pose-based form metrics, ball and hoop tracking, the conservative make / miss / uncertain logic, per-shot evidence exports and the Streamlit app.',
-      evaluated:
-        'So far, one 37-second practice clip with a manually placed hoop. There is no hand-labeled evaluation set yet, so no accuracy is claimed.',
-      result:
-        'The app grouped 7 shot attempts: 6 estimated makes and 1 uncertain. These are its own estimates, not yet checked against labels; a session-split, hand-labeled evaluation is the next milestone.',
-    },
-    repo: gh('All-Net-AI'),
-    video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
-    arc: 'Court arc',
-    image: '/projects/basketball-all-net-ai/cover.jpg',
-    gallery: [
-      { src: '/projects/basketball-all-net-ai/demo_annotated.gif', caption: 'Annotated session: pose, ball track and scoring zone.', alt: 'Annotated basketball shooting session' },
-      { src: '/projects/basketball-all-net-ai/release_frame_shot_001.jpg', caption: 'Release frame with hoop, scoring zone and release corridor.' },
-      { src: '/projects/basketball-all-net-ai/shot_005_debug.jpg', caption: 'Per-shot debug image used to audit an outcome.' },
-      { src: '/projects/basketball-all-net-ai/movement_path.png', caption: 'Body movement path over the session.' },
-    ],
-    relatedResearch: ['construction-worker-activity'],
-    featured: true,
-    order: 2,
+    order: 1,
   },
   {
     slug: 'jutsunami',
@@ -169,8 +203,8 @@ export const projects: ProjectEntry[] = [
     tags: ['MediaPipe Holistic', 'OpenCV', 'Finite-state machines', 'Python', 'pytest', 'GitHub Actions'],
     metrics: [
       { label: 'Jutsus', value: '6', note: 'Chainable; the Rasengan can be thrown with a flick' },
-      { label: 'End-to-end speed', value: '~6 FPS', note: "Demo recording on the author's laptop CPU, live clones on" },
-      { label: 'Automated tests', value: '130', note: 'Synthetic landmark fixtures' },
+      { label: 'End-to-end speed', value: 'About 6 FPS', note: "Demo recording on the author's laptop CPU, live clones on" },
+      { label: 'Runs', value: 'Locally', note: 'No cloud service. Camera frames stay on your computer.' },
       { label: 'Evaluation capture', value: 'Landmarks only', note: 'Capture and evaluation tools store coordinates, never frames. A separate opt-in --record flag saves the app window as a local mp4.' },
     ],
     problem:
@@ -186,7 +220,7 @@ export const projects: ProjectEntry[] = [
       { stage: 'Camera and tracking', description: 'OpenCV capture and lazily initialized MediaPipe Holistic, converted at a strict domain boundary.' },
       { stage: 'Features', description: 'Scale-normalized geometry: finger patterns, arm extension, hand and face proximity.' },
       { stage: 'Recognition', description: 'Rule-based ranked evidence for six moves, with unknown as a first-class answer.' },
-      { stage: 'Temporal gate', description: 'Score ≥ 0.72, winner margin ≥ 0.08, six stable frames, Kamehameha-style charge-then-release stage order, two-second cooldown.' },
+      { stage: 'Temporal gate', description: 'Score ≥ 0.72, winner margin ≥ 0.08, six stable frames, Kamehameha-style charge-then-release stage order. The same move waits 2 seconds before firing again; a different one waits 0.6.' },
       { stage: 'Presentation', description: 'Landmark overlay, HUD, original procedural effects and JSONL event log.' },
     ],
     decisions: [
@@ -196,7 +230,7 @@ export const projects: ProjectEntry[] = [
       'No franchise footage, art or music is used; effects are original and the project is labelled an independent educational fan project (MIT licensed).',
     ],
     results: [
-      '130 automated tests cover every move, unknown and ambiguity rejection, stage ordering, cooldown, reset and serialization.',
+      'Automated tests cover every move, unknown and ambiguity rejection, stage ordering, cooldown, reset and serialization.',
       'MediaPipe Holistic initializes and runs on CPU; the test suite uses synthetic landmarks and reports no real-person accuracy.',
       'The included capture and evaluation tools measure per-class precision, recall, false activations and latency on independent sessions; no live real-person results are published yet.',
     ],
@@ -212,14 +246,13 @@ export const projects: ProjectEntry[] = [
       contribution:
         'Sole developer: landmark geometry features, temporal gating, original procedural effects, capture and evaluation tooling, and the test suite.',
       evaluated:
-        '130 automated tests on synthetic landmark fixtures. Live accuracy on real people has not been measured yet.',
+        'Automated tests on synthetic landmarks, run in CI on Python 3.11 and 3.12. Live accuracy on real people has not been measured yet.',
       result:
         "Recognizes six moves with explicit unknown rejection and runs at about 6 FPS end to end on the author's laptop CPU with live clones on.",
     },
     repo: gh('Jutsunami'),
     image: '/projects/jutsunami/preview.jpg',
     video: '/projects/jutsunami/demo.mp4',
-    arc: 'Ninja arc',
     gallery: [
       { src: '/projects/jutsunami/clones-rasengan.gif', caption: 'Shadow clones cut from the live feed, mid-Rasengan.', alt: 'Shadow clones performing a Rasengan' },
       { src: '/projects/jutsunami/kamehameha.gif', caption: 'Charge-then-release Kamehameha, gated in time.', alt: 'Kamehameha effect' },
@@ -227,10 +260,11 @@ export const projects: ProjectEntry[] = [
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 1,
+    order: 2,
   },
   {
     slug: 'whos-that',
+    hidden: true, // no public code, demo or evidence to link yet
     title: "Who's That?",
     tagline: 'Privacy-conscious face and multimodal object matching',
     summary:
@@ -284,6 +318,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     slug: 'winning-xi',
+    hidden: true, // no public code, demo or evidence to link yet
     title: 'Winning XI',
     tagline: 'World Cup outcome predictor',
     summary:
@@ -322,6 +357,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     slug: 'quickquant',
+    hidden: true, // no public code, demo or evidence to link yet
     title: 'QuickQuant',
     tagline: 'Financial news analyzer with semantic retrieval',
     summary:
@@ -359,10 +395,12 @@ export const projects: ProjectEntry[] = [
   },
 ];
 
+/** Projects shown on the site, in display order. Hidden ones are left out. */
 export function getAllProjects(): ProjectEntry[] {
-  return [...projects].sort((a, b) => a.order - b.order);
+  return projects.filter((p) => !p.hidden).sort((a, b) => a.order - b.order);
 }
 
+/** Looks up any project, hidden ones included: check `hidden` before rendering it. */
 export function getProject(slug: string): ProjectEntry | undefined {
   return projects.find((p) => p.slug === slug);
 }

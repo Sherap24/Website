@@ -12,7 +12,7 @@ export default function NotFound() {
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <Link href="/" className="btn-primary">
-            Back to the title card
+            Back to the homepage
           </Link>
           <Link href="/projects" className="btn-secondary">
             See the projects
