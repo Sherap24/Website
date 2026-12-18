@@ -8,6 +8,7 @@ import { AboutCta } from '@/components/about/AboutCta';
 export const metadata: Metadata = {
   title: 'About',
   description: siteData.about.subtitle,
+  alternates: { canonical: '/about' },
 };
 
 export default function AboutPage() {

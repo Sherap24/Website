@@ -132,6 +132,13 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
+              <a
+                href={`mailto:${siteData.personal.email}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="mt-2 break-all border-t border-[rgb(var(--color-border))] px-4 pb-3 pt-5 font-medium text-accent"
+              >
+                Email me: {siteData.personal.email}
+              </a>
             </div>
           </div>
         )}

@@ -1,14 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getAllProjects } from '@/content/projects';
 import { siteData } from '@/content/siteData';
 import { PrintButton } from './PrintButton';
 import { DocumentViewer, type CvDocument } from './DocumentViewer';
 import { Arrow } from '@/components/Arrow';
 
+/** Hidden projects have no case study page, so their names are not linked. */
+const visibleSlugs = new Set(getAllProjects().map((p) => p.slug));
+
 export const metadata: Metadata = {
-  title: 'CV',
+  title: 'Résumé & CV',
   description:
-    'Academic CV and industry résumé: education, research experience, posters, projects, skills and leadership.',
+    'Résumé and academic CV: education, research experience, posters, projects, skills and leadership.',
   alternates: { canonical: '/cv' },
 };
 
@@ -37,22 +41,22 @@ function ExtLink({ href, children }: { href: string; children: React.ReactNode }
 
 const DOCUMENTS: CvDocument[] = [
   {
-    id: 'cv',
-    label: 'Academic CV',
-    short: 'CV',
-    href: personal.academicCvPath,
-    filename: 'Asahi-Lama-Sherpa-CV.pdf',
-    pages: '2 pages',
-    blurb: 'Research experience, advisors, coursework and posters. The version for graduate applications.',
-  },
-  {
     id: 'resume',
-    label: 'Industry résumé',
+    label: 'Résumé',
     short: 'Résumé',
     href: personal.resumePath,
     filename: 'Asahi-Lama-Sherpa-Resume.pdf',
     pages: '1 page',
-    blurb: 'Three research roles, then NotADegen, Basketball All Net AI and Jutsunami. The version for industry roles.',
+    blurb: 'Education, skills, three research roles, then NotADegen, Basketball All Net AI and Jutsunami.',
+  },
+  {
+    id: 'cv',
+    label: 'Academic CV',
+    short: 'Academic CV',
+    href: personal.academicCvPath,
+    filename: 'Asahi-Lama-Sherpa-CV.pdf',
+    pages: '2 pages',
+    blurb: 'The longer research version, with advisors, coursework and poster citations.',
   },
 ];
 
@@ -61,11 +65,10 @@ export default function CvPage() {
     <div className="container-custom py-10 md:py-14">
       <section aria-labelledby="cv-downloads" className="cv-actions mx-auto mb-10 max-w-4xl print:hidden">
         <h1 id="cv-downloads" className="heading-display text-[clamp(2.4rem,5vw,3.6rem)] uppercase">
-          CV &amp; résumé
+          Résumé &amp; CV
         </h1>
         <p className={`mt-2 max-w-[62ch] ${muted}`}>
-          Two documents for two audiences. Shared dates, roles and results are identical in both; the page below
-          mirrors the academic CV.
+          A one-page résumé and a longer academic CV. The same details are written out further down this page.
         </p>
         <DocumentViewer documents={DOCUMENTS} />
         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -136,7 +139,7 @@ export default function CvPage() {
                   {x.people}
                   {' · '}
                   <Link href={x.dossier} className="link-primary print:text-black">
-                    Dossier &amp; poster
+                    Project page &amp; poster
                   </Link>
                   {x.repo && (
                     <>
@@ -174,9 +177,13 @@ export default function CvPage() {
           <ul className="space-y-3 text-sm leading-6">
             {cv.projects.map((p) => (
               <li key={p.slug} className="break-inside-avoid">
-                <Link href={`/projects/${p.slug}`} className="font-semibold hover:text-accent">
-                  {p.name}.
-                </Link>{' '}
+                {visibleSlugs.has(p.slug) ? (
+                  <Link href={`/projects/${p.slug}`} className="font-semibold hover:text-accent">
+                    {p.name}.
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{p.name}.</span>
+                )}{' '}
                 <span className={muted}>{p.text}</span>
                 {p.repo && (
                   <>

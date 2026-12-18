@@ -26,61 +26,31 @@ export const siteData = {
   personal: {
     name: "Asahi Lama Sherpa",
     headline: "Curious. Competitive. Generalist.",
+    role: "ML & full-stack engineer",
     tagline:
-      "CS + Math at Mississippi State. I build things that see, predict and keep score: computer vision, forecasting models and research tools.",
-    intro:
-      "Undergraduate researcher and engineer. I pose precise questions, evaluate methods honestly, and turn them into systems other people can inspect, test, and reuse.",
-    hero: {
-      eyebrow: "COMPUTER SCIENCE · MATHEMATICS · RESEARCH",
-      ctas: [
-        { label: "Explore Research", href: "/research" },
-        { label: "View Projects", href: "/projects" },
-      ],
-      identity: {
-        engineer: {
-          title: "The Engineer",
-          blurb:
-            "I turn methods into reliable, inspectable systems with explicit trade-offs and tests.",
-          chips: ["Basketball All Net AI", "Jutsunami", "Who's That?", "Winning XI"],
-          href: "/projects",
-          ctaLabel: "View Projects →",
-        },
-        teammate: {
-          title: "The Researcher",
-          blurb:
-            "I ask precise questions, analyze evidence, and communicate uncertainty, across physics, biosignals, and construction science.",
-          chips: [
-            "X-17 boson event analysis",
-            "ADHD sleep EEG",
-            "Construction activity recognition",
-            "3 research posters",
-          ],
-          href: "/research",
-          ctaLabel: "View Research →",
-        },
-      },
-    },
+      "I build computer vision and forecasting systems end to end: the models, the tests that check them and the apps around them.",
+    fact: "CS + Math, Mississippi State, class of 2027",
 
     email: "doc.asahi24@gmail.com",
     github: "https://github.com/Sherap24",
     linkedin: "https://www.linkedin.com/in/asahi-lama-sherpa/",
     instagram: "https://www.instagram.com/sherap_24/",
 
-    /** One-page industry résumé (projects-first). Keep this URL stable: it has been shared before. */
+    /** One-page résumé. Keep this URL stable: it has been shared before. */
     resumePath: "/resume.pdf",
-    /** Two-page academic CV (research, advisors, coursework, posters). */
+    /** Two-page academic CV, the longer research version (research, advisors, coursework, posters). */
     academicCvPath: "/academic-cv.pdf",
     headshot: "/headshot.png",
     location: "Starkville, MS",
     connectMessage:
-      "Interested in the research, systems, or ideas behind the work? I would be glad to connect, and dad jokes are welcome.",
+      "Want to talk about a project, the research or football? I'd be glad to hear from you. Dad jokes are welcome.",
   },
 
   nav: [
     { label: "Projects", href: "/projects" },
     { label: "Research", href: "/research" },
     { label: "About", href: "/about" },
-    { label: "CV", href: "/cv" },
+    { label: "Résumé", href: "/cv" },
     { label: "Contact", href: "/contact" },
   ],
 
@@ -117,17 +87,8 @@ export const siteData = {
     },
   ],
 
-  resumeHighlights: [
-    "Three research posters across physics, biosignals, and construction science, each with a mentor and a reproducible pipeline",
-    "Built 3D event visualization and analysis tooling for particle-physics point clouds",
-    "First-author sleep EEG analysis of 107 polysomnography recordings (ADHD vs. non-ADHD band power and theta/beta ratios)",
-    "Shipped computer-vision systems that report uncertainty instead of overclaiming: Basketball All Net AI, Jutsunami, Who's That?",
-    "2× National IPDA Debate Champion: translates technical work for non-technical audiences",
-    "Led a four-person datathon team to a runner-up finish on a $1M+ resource-allocation problem",
-  ],
-
   about: {
-    eyebrow: "Origin story",
+    eyebrow: "About me",
     title: "Generalist by design. Competitive by default.",
     subtitle:
       "I pick up whatever the problem needs: particle-physics data, sleep EEG, football odds, a webcam that fires a Rasengan. Then I try to win.",
@@ -135,7 +96,9 @@ export const siteData = {
 
 That curiosity has taken me through three research posters (rare particle events in 3D point clouds, sleep EEG for ADHD with clinicians at UMMC, and construction-worker activity from video) and into projects that see, predict and keep score: NotADegen, Jutsunami and Basketball All Net AI.
 
-The competitive part shows up everywhere else: two national debate championships, a datathon runner-up finish, back-to-back second places in a World Cup prediction contest (still bitter), night-league soccer and pickup hoops. Next up is a master's, going deeper on machine learning that has to hold up outside the notebook.
+I like building the whole product, not only the model. Basketball All Net AI, now in beta, has a FastAPI server, a background worker that analyzes the video, an Expo (React Native) client for web and mobile, and a Docker deployment.
+
+The competitive part shows up everywhere else: two national debate championships, a datathon runner-up finish, back-to-back second places in a World Cup prediction contest (still bitter), night-league soccer and pickup hoops.
 
 Off the clock: too much anime (see Jutsunami), too many football opinions (see NotADegen) and a standing offer to debate either.`,
 
@@ -150,7 +113,7 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
       {
         title: "On the stage",
         caption:
-          "2× National IPDA Debate Champion. Arguing for clarity under pressure is the same skill I bring to research presentations and stakeholder pitches.",
+          "2× National IPDA Debate Champion. I like making a clear case under pressure.",
         imagePath: "/about/debate-team.png",
         imagePosition: "center center",
         accent: "teammate" as const,
@@ -177,8 +140,8 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
     ],
 
     currentFocus: [
-      "NotADegen: growing the prospective forecast ledger and shipping v1.1 data intelligence for the Premier League and Champions League",
-      "Basketball All Net AI: building a hand-labelled, session-split evaluation set so make/miss claims come with real precision and recall",
+      "NotADegen: closing the gaps in its record of live forecasts for the Premier League and Champions League",
+      "Basketball All Net AI: ball detection works now, so I'm fixing how the app scores makes and misses",
       "Jutsunami: collecting participant-separated sessions to measure live recognition accuracy and latency",
       "Domain adaptation for pose-based activity recognition, following the construction-video poster",
     ],
@@ -213,8 +176,6 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
       },
     ],
 
-    background:
-      "I combine research depth (three posters, subject-disjoint evaluation, honest limitations) with engineering discipline (tests, reproducibility) and communication skills (national debate champion).",
   },
 
   home: {
@@ -225,15 +186,6 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
       title: "Designed, evaluated, documented",
       subtitle: "Architecture, decisions, and honest limits for each project. Full case studies on Projects.",
     },
-  },
-
-  proofStrip: {
-    points: [
-      "3 research posters (2025–2026)",
-      "2× National IPDA Debate Champion",
-      "100+ Residents Supported",
-      "Datathon Runner-up",
-    ],
   },
 
   research: {
@@ -250,7 +202,7 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
   },
 
   /**
-   * HTML CV. Mirrors the two-page academic CV (/academic-cv.pdf). Change both together:
+   * HTML CV. Follows the two-page academic CV (/academic-cv.pdf), with a little more project detail:
    * shared dates, affiliations and claims must agree with the PDF and the one-page résumé.
    */
   cv: {
@@ -300,7 +252,7 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
         role: "Machine Learning Research Assistant, Physics and Astronomy, Mississippi State University",
         people: "Advisor: Dr. Jaspreet Randhawa · Supported by SRI seed funding",
         dossier: "/research/x17-boson",
-        repo: "https://github.com/Sherap24/3D-Particle-Plot",
+        repo: "",
         bullets: [
           "Built 3D visualization, track-clustering and interactive inspection tools for 5,000 events recorded with an Active Target Time Projection Chamber at the University of Notre Dame Nuclear Science Laboratory.",
           "Analyzed a hand-labeled sample of 500 events (about 86.6% background; 11 electron–positron pair and 4 triplet events) and flagged unexpected triplet events as a possible explanation for the reported angular anomaly.",
@@ -349,7 +301,7 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
         name: "Basketball All Net AI",
         slug: "basketball-all-net-ai",
         repo: "https://github.com/Sherap24/All-Net-AI",
-        text: "Built a computer-vision prototype that groups shot attempts, tracks the shooter, ball and rim, reports five 2D form metrics, and labels each outcome made, missed or uncertain with per-shot evidence for review.",
+        text: "Built a computer-vision prototype that groups shot attempts, tracks the shooter, ball and rim, reports five 2D form metrics, and labels each outcome made, missed or uncertain with per-shot evidence for review. The repo includes a FastAPI server, a background analysis worker, an Expo (React Native) web and mobile client and a Docker deployment; the app is in beta.",
       },
       {
         name: "Winning XI",
@@ -393,13 +345,12 @@ Off the clock: too much anime (see Jutsunami), too many football opinions (see N
   contact: {
     formId: "mdaveeyv",
     eyebrow: "CONTACT",
-    title: "Interested in the work? Let's talk.",
+    title: "Say hello",
     subtitle:
-      "Interested in the research, systems, or ideas behind the work? I would be glad to connect.",
+      "Ask me about a project, share an idea or tell me your worst Premier League take. A couple of lines is plenty.",
     successMessage:
       "Thanks for reaching out. I typically respond within 24 hours.",
-    responseNote:
-      "I typically respond within 24 hours. For urgent matters, LinkedIn is fastest.",
+    responseNote: "I typically respond within 24 hours.",
   },
 
   footer: {
