@@ -180,7 +180,7 @@ export const projects: ProjectEntry[] = [
     ],
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
-    image: '/projects/notadegen/dashboard.png',
+    image: '/projects/notadegen/forecast-table.png',
     mediaCaption:
       'One forecast that missed, shown with its result. Poisson and Dixon-Coles gave Newcastle about 60%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast.',
     disclaimer:
@@ -373,7 +373,7 @@ export const projects: ProjectEntry[] = [
     problem: 'High-volume news streams bury relevant signals; keyword search misses semantically related stories.',
     approach: [
       'Ingest and clean articles, extract entities with spaCy.',
-      'Embed articles and index them for approximate nearest-neighbour search with FAISS.',
+      'Embed articles and index them for approximate nearest-neighbor search with FAISS.',
       'Return semantically similar stories for a query in under a second.',
     ],
     architecture: [

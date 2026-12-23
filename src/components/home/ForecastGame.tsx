@@ -95,7 +95,7 @@ export function ForecastGame() {
                   Forecast
                 </th>
                 <th scope="col" className="pb-2 pr-2 text-right font-semibold">
-                  Gave Coventry
+                  <span className="max-sm:hidden">Gave </span>Coventry
                 </th>
                 <th scope="col" className="pb-2 pr-2 text-right font-semibold">
                   Log loss
@@ -107,7 +107,7 @@ export function ForecastGame() {
                 <tr key={r.name} className={r.you ? 'bg-pink text-pine' : 'border-t border-pink/40'}>
                   <th
                     scope="row"
-                    className="whitespace-nowrap py-2 pl-2 pr-1 text-[clamp(1.15rem,2.4vw,2rem)] font-bold leading-tight"
+                    className="whitespace-nowrap py-2 pl-2 pr-1 text-[clamp(1.05rem,2.4vw,2rem)] font-bold leading-tight"
                     style={{ fontStretch: `${shareToWidth(r.home * 1.5)}%` }}
                   >
                     {r.name}

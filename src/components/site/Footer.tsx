@@ -27,7 +27,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             <a href={personal.instagram}>Instagram</a>
             <a href={personal.resumePath}>Résumé (PDF)</a>
           </p>
-          <p>{footer.buildNote}</p>
+          <p className="keyboard-only">{footer.buildNote}</p>
         </div>
       </div>
     </footer>

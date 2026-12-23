@@ -260,6 +260,13 @@
   }
 }
 
+/* The easter egg needs a keyboard, so don't advertise it on phones */
+@media (hover: none) {
+  .keyboard-only {
+    display: none;
+  }
+}
+
 /* ── Site header ─────────────────────────────────────────── */
 @media (max-width: 767px) {
   .site-nav ul {
@@ -303,7 +310,7 @@
   position: relative;
   container-type: inline-size;
   display: grid;
-  grid-template-rows: auto auto minmax(8.5rem, 1fr);
+  grid-template-rows: auto auto minmax(calc(min(44svh, 23.5rem) + 2rem), 1fr);
   min-height: max(100svh, 44rem);
   margin-inline: auto;
   padding-top: 6.25rem;
@@ -345,13 +352,16 @@
 }
 @media (min-width: 768px) {
   .cover-inner {
+    /* The name fills the width unless the window is too short for it */
+    --name-full: calc((100cqw - 4rem) * 0.3136);
+    --name-size: min(var(--name-full), 64svh);
     grid-template-rows: auto minmax(min-content, 1fr) max(7.5rem, 18svh);
     min-height: clamp(36rem, min(100svh, 78vw), 72rem);
     padding-top: 4.25rem;
   }
   .cover-name {
     padding-inline: 2rem;
-    font-size: min((100cqw - 4rem) * 0.3136, 56svh);
+    font-size: var(--name-size);
   }
   .cover-text {
     width: 44%;
@@ -361,9 +371,18 @@
     margin-top: 0;
   }
   .cover-figure {
-    right: 13cqw;
+    /* Stays over the same letters when the name is capped */
+    right: calc(13cqw + (var(--name-full) - var(--name-size)) / 0.3136);
     bottom: 3.5%;
     height: 81%;
+  }
+}
+@media (min-width: 768px) and (max-height: 700px) {
+  .cover-inner {
+    --name-size: min(var(--name-full), 48svh);
+  }
+  .cover-figure {
+    right: calc(13cqw + (var(--name-full) - var(--name-size)) / 0.6272);
   }
 }
 @media (min-width: 768px) and (max-width: 1023px) {

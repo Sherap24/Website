@@ -99,7 +99,7 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       'Machine-learning and visualization tools for finding rare electron-positron "seagull" events in 3D AT-TPC data, and an unexpected triplet-event signal.',
     finding:
-      'Not yet shown. A hand-labeled sample of 500 of the 5,000 events held 11 pair events and 4 unexpected triplets. That is too few to claim classifier accuracy, but the triplets might explain part of the reported anomaly.',
+      'That is still open. A hand-labeled sample of 500 of the 5,000 events held 11 pair events and 4 unexpected triplets. That is too few to claim classifier accuracy, but the triplets might explain part of the reported anomaly.',
     question:
       'Can machine learning separate electron-positron pair events, triplet events and background in 3D point-cloud data from an experiment probing the claimed ~17 MeV X-17 boson?',
     background: [
@@ -174,7 +174,7 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       'Do sleep EEG power patterns differ between children with and without ADHD? A preliminary analysis of 107 polysomnography recordings.',
     finding:
-      'In 107 sleep recordings, the ADHD group showed higher delta and theta power, mainly in frontal regions. It is a preliminary group difference with a lot of variation between people, and no diagnostic test.',
+      'In 107 sleep recordings, the ADHD group showed higher delta and theta power, mainly in frontal regions. It is a preliminary group difference with a lot of variation between people, not a diagnostic test.',
     question:
       'Can polysomnography (PSG) sleep patterns enhance ADHD detection through machine learning, starting with which EEG frequency bands differ between ADHD and non-ADHD participants?',
     background: [

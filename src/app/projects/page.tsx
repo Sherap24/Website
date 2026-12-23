@@ -36,11 +36,7 @@ export default function ProjectsPage() {
               </p>
             </div>
             <div className="lg:col-span-7">
-              <ProjectMedia
-                project={p.slug === 'notadegen' ? { ...p, image: '/projects/notadegen/forecast.png' } : p}
-                dimensions={p.slug === 'notadegen' ? [1590, 750] : undefined}
-                sizes="(max-width: 1024px) 100vw, 58vw"
-              />
+              <ProjectMedia project={p} sizes="(max-width: 1024px) 100vw, 58vw" />
             </div>
           </div>
         </section>

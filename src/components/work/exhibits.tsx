@@ -15,15 +15,7 @@ const GROUNDS: Record<string, Ground> = {
 export const projectGround = (slug: string): Ground => GROUNDS[slug] ?? 'pink';
 
 /** The main picture or clip for a project, with its caption. */
-export function ProjectMedia({
-  project,
-  sizes,
-  dimensions = [2880, 1800],
-}: {
-  project: ProjectEntry;
-  sizes: string;
-  dimensions?: [width: number, height: number];
-}) {
+export function ProjectMedia({ project, sizes }: { project: ProjectEntry; sizes: string }) {
   return (
     <figure>
       {project.video ? (
@@ -38,8 +30,8 @@ export function ProjectMedia({
         <Image
           src={project.image}
           alt={project.mediaCaption ?? `${project.title} screenshot`}
-          width={dimensions[0]}
-          height={dimensions[1]}
+          width={1590}
+          height={766}
           sizes={sizes}
           className="block w-full"
         />

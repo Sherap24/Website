@@ -117,8 +117,8 @@ export default function CvPage() {
           <Section id="cv-research" title="Research experience">
             {cv.research.map((x) => (
               <Entry key={x.title} title={<Link href={x.dossier}>{x.title}</Link>} date={x.date}>
-                <p>{x.role}</p>
-                <p>
+                <p className="break-after-avoid">{x.role}</p>
+                <p className="break-after-avoid">
                   {x.people}
                   {x.repo && (
                     <>
@@ -166,7 +166,7 @@ export default function CvPage() {
           <Section id="cv-industry" title="Industry research experience">
             {cv.industry.map((x) => (
               <Entry key={x.org} title={`${x.role}, ${x.org}`} date={x.date}>
-                <p>{x.location}</p>
+                <p className="break-after-avoid">{x.location}</p>
                 <Bullets items={x.bullets} />
               </Entry>
             ))}

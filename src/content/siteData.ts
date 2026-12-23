@@ -32,7 +32,7 @@ export const siteData = {
     description:
       "Computer science and math double major at Mississippi State, debate champion, night-league soccer player and Resident Advisor.",
     bio: [
-      "I'm Asahi Lama Sherpa, a Computer Science and Mathematics double major in the Shackouls Honors College at Mississippi State. I'm a generalist on purpose, and it's even better when there's a scoreboard.",
+      "I'm Asahi Lama Sherpa, a Computer Science and Mathematics double major in the Shackouls Honors College at Mississippi State. That makes me a generalist on purpose. It's even better when there's a scoreboard.",
       "So far that has meant three research posters: rare particle events in 3D point clouds, sleep EEG for ADHD with collaborators at UMMC, and construction-worker activity from video. It has also meant projects that see, predict and keep score. I like building the whole product, so Basketball All Net AI has a server, a background worker and an app around its model.",
       "Off the clock it's too much anime (see Jutsunami), too many football opinions (see NotADegen), pickup hoops, and a standing offer to debate any of it.",
     ],

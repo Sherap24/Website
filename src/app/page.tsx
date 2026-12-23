@@ -163,7 +163,10 @@ export default function HomePage() {
                     <h3 className="text-[clamp(1.35rem,2vw,1.75rem)] leading-tight md:col-span-4">
                       <Link href={`/research/${r.slug}`}>{r.shortTitle}</Link>
                     </h3>
-                    <p className="measure md:col-span-6">{r.finding}</p>
+                    <p className="measure md:col-span-6">
+                      {r.slug === 'x17-boson' ? 'Can machine learning pick out rare particle events? ' : ''}
+                      {r.finding}
+                    </p>
                     <Image
                       src={r.posterImage}
                       alt={`Poster: ${r.title}`}

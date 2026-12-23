@@ -35,19 +35,26 @@ export function Clip({
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => setPlaying(true)}
-      aria-label={`Play video: ${label}`}
-      className={`relative block w-full cursor-pointer overflow-hidden bg-pine ${className}`}
-    >
-      <Image src={poster} alt="" fill sizes={sizes} className="object-cover" />
-      <span className="ui absolute bottom-0 left-0 flex min-h-[3.5rem] items-center gap-3 bg-pine px-6 !font-bold text-white">
-        <svg viewBox="0 0 14 16" className="h-4 w-3.5" fill="currentColor" aria-hidden>
-          <path d="M0 0l14 8-14 8z" />
-        </svg>
-        Play
-      </span>
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setPlaying(true)}
+        aria-label={`Play video: ${label}`}
+        className={`relative block w-full cursor-pointer overflow-hidden bg-pine ${className}`}
+      >
+        <Image src={poster} alt="" fill sizes={sizes} className="object-cover" />
+        <span className="ui absolute bottom-0 left-0 flex min-h-[3.5rem] items-center gap-3 bg-pine px-6 !font-bold text-white">
+          <svg viewBox="0 0 14 16" className="h-4 w-3.5" fill="currentColor" aria-hidden>
+            <path d="M0 0l14 8-14 8z" />
+          </svg>
+          Play
+        </span>
+      </button>
+      <noscript>
+        <a href={src} className="ui">
+          Watch the clip: {label}
+        </a>
+      </noscript>
+    </>
   );
 }
