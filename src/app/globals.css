@@ -4,15 +4,20 @@
 
 /*
  * Flat ink, one cut-out photograph, and one typeface whose width carries meaning.
- * Every section sits on a "ground"; text and rules take their colour from it.
+ * Every section sits on a "ground"; text and rules take their colour from it. The dark grounds
+ * are complementary pairs from the colour wheel: green and pink, blue and orange, purple and yellow.
  */
 
 @layer base {
   :root {
     --pine: #0b3b2e;
     --pink: #f4b6cd;
-    --maple: #e2a65a;
-    --ice: #bfe0ee;
+    --navy: #16265c;
+    --orange: #ffa35c;
+    --plum: #3b1757;
+    --yellow: #f7e072;
+    --ground: #fff;
+    --ink: var(--pine);
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
@@ -75,9 +80,9 @@
     color: var(--pink);
   }
 
-  .on-pine ::selection {
-    background: var(--pink);
-    color: var(--pine);
+  :is(.on-pine, .on-navy, .on-plum) ::selection {
+    background: var(--ink);
+    color: var(--ground);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -89,6 +94,37 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Outside a layer because class names are built from content, where Tailwind can't see them. */
+/* A ground sets two colours; everything inside it draws with them. */
+.on-white,
+.on-pink,
+.on-pine,
+.on-navy,
+.on-plum {
+  background: var(--ground);
+  color: var(--ink);
+}
+.on-white {
+  --ground: #fff;
+  --ink: var(--pine);
+}
+.on-pink {
+  --ground: var(--pink);
+  --ink: var(--pine);
+}
+.on-pine {
+  --ground: var(--pine);
+  --ink: var(--pink);
+}
+.on-navy {
+  --ground: var(--navy);
+  --ink: var(--orange);
+}
+.on-plum {
+  --ground: var(--plum);
+  --ink: var(--yellow);
 }
 
 @layer components {
@@ -110,27 +146,6 @@
     .band {
       padding-block: 5.25rem;
     }
-  }
-
-  .on-pine {
-    background: var(--pine);
-    color: var(--pink);
-  }
-  .on-pink {
-    background: var(--pink);
-    color: var(--pine);
-  }
-  .on-maple {
-    background: var(--maple);
-    color: var(--pine);
-  }
-  .on-ice {
-    background: var(--ice);
-    color: var(--pine);
-  }
-  .on-white {
-    background: #fff;
-    color: var(--pine);
   }
 
   /* Archivo, wide and heavy. Reserved for names and results. */
@@ -186,20 +201,15 @@
     justify-content: center;
     min-height: 3.25rem;
     padding: 0.7rem 1.5rem;
-    border: 2px solid var(--pine);
-    background: var(--pine);
-    color: #fff;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--ground);
     font-family: var(--font-archivo), Arial, sans-serif;
     font-weight: 700;
     font-size: 1.0625rem;
     line-height: 1.2;
     text-decoration: none;
     cursor: pointer;
-  }
-  .on-pine .btn {
-    border-color: var(--pink);
-    background: var(--pink);
-    color: var(--pine);
   }
   .btn:active {
     transform: scale(0.97);
@@ -211,11 +221,7 @@
   @media (hover: hover) {
     .btn:hover:not(:disabled) {
       background: transparent;
-      color: var(--pine);
-    }
-    .on-pine .btn:hover:not(:disabled) {
-      background: transparent;
-      color: var(--pink);
+      color: var(--ink);
     }
   }
 
@@ -404,6 +410,133 @@
   .cover-name {
     animation: open-wide 700ms var(--ease-out) both;
   }
+}
+
+/* ── Doors to the other pages ────────────────────────────── */
+/* A door swaps its two colours when you reach for it */
+@media (hover: hover) {
+  .door:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
+}
+.door:focus-within {
+  background: var(--ink);
+  color: var(--ground);
+}
+.door a:focus-visible {
+  outline-offset: -8px;
+}
+
+/* ── Résumé gallery ──────────────────────────────────────── */
+.wall {
+  --hang: clamp(15rem, 46svh, 30rem);
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wall::-webkit-scrollbar {
+  display: none;
+}
+.wall:focus-visible {
+  outline-offset: -6px;
+}
+.room {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  padding: clamp(2.5rem, 6svh, 4.5rem) clamp(1.5rem, 5vw, 5rem);
+}
+.room-sign {
+  width: min(74vw, 24rem);
+}
+.exhibit {
+  flex: none;
+  width: min-content;
+}
+/* Every piece hangs on one centre line, whatever its size */
+.exhibit > :first-child {
+  margin-block: 0 1.5rem;
+}
+.frame {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: var(--hang);
+  border: 0.75rem solid var(--ink);
+  background: #fff;
+}
+.frame-small {
+  height: calc(var(--hang) * 0.8);
+  margin-block: calc(var(--hang) * 0.1) calc(var(--hang) * 0.1 + 1.5rem) !important;
+}
+.plaque {
+  display: grid;
+  place-content: center start;
+  width: min(74vw, 25rem);
+  height: calc(var(--hang) * 0.6);
+  margin-block: calc(var(--hang) * 0.2) calc(var(--hang) * 0.2 + 1.5rem) !important;
+  padding: 1.5rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+}
+.wall-label {
+  max-width: 34rem;
+  min-width: min(74vw, 17rem);
+}
+@media (max-width: 767px) {
+  /* Wide pieces shrink to fit a phone */
+  .frame {
+    width: auto;
+    max-width: 80vw;
+    height: auto;
+    max-height: var(--hang);
+  }
+  .wall {
+    --hang: 17rem;
+  }
+}
+.walk {
+  position: relative;
+  height: 4.5rem;
+  border-bottom: 3px solid currentColor;
+}
+.walker {
+  position: absolute;
+  bottom: -2px;
+  width: auto;
+  max-width: none;
+  height: 4.4rem;
+}
+.room-link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.room-link:hover {
+  text-decoration-color: currentColor;
+}
+.room-link[aria-current] {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 3px;
+}
+
+.document-dialog {
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: none;
+  height: calc(100dvh - 2rem);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+}
+.document-dialog::backdrop {
+  background: rgb(11 59 46 / 0.85);
 }
 
 /* ── Forecast game ───────────────────────────────────────── */

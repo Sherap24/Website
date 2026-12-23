@@ -1,0 +1,131 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { rooms, type Exhibit } from '@/content/gallery';
+
+const behavior = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+function Work({ exhibit }: { exhibit: Exhibit }) {
+  if (exhibit.kind === 'plaque') return <p className="plaque wide">{exhibit.words}</p>;
+  const [width, height] = exhibit.size;
+  return (
+    <Image
+      src={exhibit.src}
+      alt={exhibit.alt}
+      width={width}
+      height={height}
+      sizes="(max-width: 768px) 80vw, 50vw"
+      draggable={false}
+      className={`frame frame-${exhibit.hang}`}
+      style={{ aspectRatio: `${width} / ${height}` }}
+    />
+  );
+}
+
+/** A wall you walk along sideways: by scrolling, swiping, arrow keys, or the buttons underneath. */
+export function Gallery() {
+  const wall = useRef<HTMLDivElement>(null);
+  const [walked, setWalked] = useState(0);
+  const [room, setRoom] = useState(0);
+
+  const look = useCallback(() => {
+    const el = wall.current;
+    if (!el) return;
+    const end = el.scrollWidth - el.clientWidth;
+    setWalked(end > 0 ? Math.min(el.scrollLeft / end, 1) : 0);
+    const eye = el.scrollLeft + el.clientWidth / 2;
+    const starts = [...el.querySelectorAll<HTMLElement>('[data-room]')].map((r) => r.offsetLeft);
+    setRoom(el.scrollLeft >= end - 2 ? starts.length - 1 : Math.max(0, starts.filter((x) => x <= eye).length - 1));
+  }, []);
+
+  useEffect(() => {
+    look();
+    window.addEventListener('resize', look);
+    return () => window.removeEventListener('resize', look);
+  }, [look]);
+
+  const enter = (index: number) => {
+    const target = wall.current?.querySelectorAll<HTMLElement>('[data-room]')[index];
+    if (target) wall.current?.scrollTo({ left: target.offsetLeft, behavior: behavior() });
+  };
+
+  const step = (direction: 1 | -1) => {
+    const el = wall.current;
+    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.7, behavior: behavior() });
+  };
+
+  return (
+    <section aria-label="Gallery" className="gallery">
+      <div
+        ref={wall}
+        onScroll={look}
+        tabIndex={0}
+        role="region"
+        aria-label="Gallery wall, scrolls sideways"
+        className="wall"
+      >
+        {rooms.map((r) => (
+          <section key={r.id} data-room aria-labelledby={`room-${r.id}`} className={`room on-${r.ground}`}>
+            <header className="room-sign">
+              <h2 id={`room-${r.id}`} className="wide text-[clamp(2.4rem,5vw,4.6rem)]">
+                {r.name}
+              </h2>
+              <p className="lead mt-5">{r.intro}</p>
+            </header>
+            {r.exhibits.map((x) => (
+              <figure key={x.title} className="exhibit">
+                <Work exhibit={x} />
+                <figcaption className="wall-label">
+                  <h3 className="ui !font-bold">{x.href ? <Link href={x.href}>{x.title}</Link> : x.title}</h3>
+                  {x.date && <p className="ui !font-medium">{x.date}</p>}
+                  <p className="mt-1.5">{x.text}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </section>
+        ))}
+      </div>
+
+      <div className="wrap py-4 md:py-5">
+        <div className="walk" aria-hidden>
+          <Image
+            src="/asahi-striker.webp"
+            alt=""
+            width={789}
+            height={1067}
+            unoptimized
+            className="walker"
+            style={{ left: `${walked * 100}%`, transform: `translateX(-${walked * 100}%)` }}
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 pt-4">
+          <ul className="links ui">
+            {rooms.map((r, i) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => enter(i)}
+                  aria-current={i === room ? 'true' : undefined}
+                  className="room-link"
+                >
+                  {r.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="flex gap-3">
+            <button type="button" className="btn" onClick={() => step(-1)} disabled={walked <= 0.001}>
+              Back
+            </button>
+            <button type="button" className="btn" onClick={() => step(1)} disabled={walked >= 0.999}>
+              Walk on
+            </button>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

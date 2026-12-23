@@ -3,8 +3,8 @@ import { Shell } from '@/components/site/Shell';
 
 export default function NotFound() {
   return (
-    <Shell ground="ice">
-      <div className="on-ice">
+    <Shell ground="plum">
+      <div className="on-plum">
         <div className="wrap grid min-h-[70svh] content-center py-16">
           <h1 className="wide size-title">This page was a log.</h1>
           <p className="lead mt-6 max-w-[40ch]">

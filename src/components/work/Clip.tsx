@@ -29,7 +29,7 @@ export function Clip({
         muted
         playsInline
         ref={(video) => video?.focus({ preventScroll: true })}
-        className={`block w-full bg-pine ${className}`}
+        className={`block w-full bg-black ${className}`}
       />
     );
   }
@@ -40,10 +40,10 @@ export function Clip({
         type="button"
         onClick={() => setPlaying(true)}
         aria-label={`Play video: ${label}`}
-        className={`relative block w-full cursor-pointer overflow-hidden bg-pine ${className}`}
+        className={`relative block w-full cursor-pointer overflow-hidden bg-ground ${className}`}
       >
         <Image src={poster} alt="" fill sizes={sizes} className="object-cover" />
-        <span className="ui absolute bottom-0 left-0 flex min-h-[3.5rem] items-center gap-3 bg-pine px-6 !font-bold text-white">
+        <span className="ui absolute bottom-0 left-0 flex min-h-[3.5rem] items-center gap-3 bg-ink px-6 !font-bold text-ground">
           <svg viewBox="0 0 14 16" className="h-4 w-3.5" fill="currentColor" aria-hidden>
             <path d="M0 0l14 8-14 8z" />
           </svg>

@@ -6,8 +6,13 @@ module.exports = {
       colors: {
         pine: '#0B3B2E',
         pink: '#F4B6CD',
-        maple: '#E2A65A',
+        navy: '#16265C',
+        orange: '#FFA35C',
+        plum: '#3B1757',
+        yellow: '#F7E072',
         ice: '#BFE0EE',
+        ground: 'var(--ground)',
+        ink: 'var(--ink)',
         red: '#C9201B',
       },
       fontFamily: {

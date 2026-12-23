@@ -55,7 +55,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                 </p>
               </div>
             </div>
-            <div id="demo" className={`mt-12 md:mt-16 ${slug === 'jutsunami' ? 'max-w-[62rem]' : ''}`}>
+            <div id="demo" className="mt-12 md:mt-16">
               <ProjectMedia project={project} sizes="(max-width: 1440px) 100vw, 1376px" />
             </div>
           </div>

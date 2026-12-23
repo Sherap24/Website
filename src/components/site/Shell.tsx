@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 import { Footer } from './Footer';
 
-export type Ground = 'white' | 'pink' | 'pine' | 'maple' | 'ice';
+export type Ground = 'white' | 'pink' | 'pine' | 'navy' | 'plum';
 
 /** Header, main and footer. `ground` is the colour the header shares with the top of the page. */
 export function Shell({

@@ -1,4 +1,5 @@
 import type { ResearchEntry } from './types';
+import { stats } from './stats';
 
 /**
  * Research entries. Source of truth: the three conference posters in /public/research
@@ -21,9 +22,9 @@ export const researchEntries: ResearchEntry[] = [
       'Lead author. Designed and implemented the MediaPipe-to-kinematics-to-classifier pipeline, ran the subject-disjoint evaluation and feature ablations, and built the reproducible worker_activity Python package.',
     status: 'Poster presented (undergraduate research showcase)',
     oneLiner:
-      'Recognizing construction-worker activity from body pose: 0.940 accuracy on unseen participants, 0.20 on 10 smartphone clips.',
+      `Recognizing construction-worker activity from body pose: ${stats.construction.accuracy} accuracy on people the model had never seen.`,
     finding:
-      'For activity, on public test videos: 0.940 accuracy on people the model had never seen. On 10 of my own smartphone clips it fell to 0.20, which is the main limitation.',
+      `On public test videos, it named the right activity with ${stats.construction.accuracy} accuracy for people it had never seen. That does not carry over to ordinary phone clips yet, which is what I want to fix next.`,
     question:
       'Can low-cost video plus pose estimation produce reliable first-level activity and posture summaries on construction sites, and how well do models trained on public data transfer to ordinary smartphone footage?',
     background: [
@@ -34,27 +35,27 @@ export const researchEntries: ResearchEntry[] = [
       { stage: 'Video', description: 'Public CWPV source dataset (about 2,773 videos, 21 subjects, 8 motions, several camera views). This study mapped the motions to five activity classes and used the camera_1 view. 10 locally recorded smartphone clips were used only as a domain-transfer stress test.' },
       { stage: 'Pose estimation', description: 'MediaPipe Pose extracts per-frame skeletons from each clip.' },
       { stage: 'Kinematic features', description: 'Joint angles, velocities, accelerations and window statistics computed from the pose stream.' },
-      { stage: 'Classifier', description: 'Random Forest and Logistic Regression on subject-disjoint train, validation (99 videos) and test (133 videos) splits; the test split was evaluated once, after the model was frozen.' },
+      { stage: 'Classifier', description: `Random Forest and Logistic Regression on subject-disjoint train, validation (99 videos) and test (${stats.construction.testVideos} videos) splits; the test split was evaluated once, after the model was frozen.` },
       { stage: 'Reports', description: 'Screening-level ergonomic duration-frequency indicators and zone entry-exit events on the same pose stream.' },
     ],
     keyResults: [
-      { label: 'Held-out test accuracy (RF)', value: '0.940', note: 'Macro-F1 0.914, 133 videos from unseen participants' },
-      { label: 'Smartphone transfer accuracy', value: '0.20', note: 'Macro-F1 0.11, 10 evaluation-only clips' },
+      { label: 'Held-out test accuracy (RF)', value: stats.construction.accuracy, note: `Macro-F1 ${stats.construction.macroF1}, ${stats.construction.testVideos} videos from unseen participants` },
+      { label: 'Smartphone transfer accuracy', value: stats.construction.phone.accuracy, note: `Macro-F1 ${stats.construction.phone.macroF1}, 10 evaluation-only clips` },
       { label: 'Validation accuracy (RF)', value: '0.980', note: 'Macro-F1 0.976, 99 videos' },
       { label: 'Automated tests', value: '80 passed', note: 'worker_activity package' },
     ],
-    headline: { label: 'Held-out test accuracy (subject-disjoint)', value: '0.940', note: 'Macro-F1 0.914' },
+    headline: { label: 'Held-out test accuracy (subject-disjoint)', value: stats.construction.accuracy, note: `Macro-F1 ${stats.construction.macroF1}` },
     repo: 'https://github.com/Sherap24/rula-worker-activity',
     glance: {
       contribution:
         'Lead author. I designed and built the pose → kinematic features → classifier pipeline, ran the subject-disjoint evaluation, feature ablations and smartphone transfer test, and packaged everything as the tested worker_activity command-line tool with annotated video reports. The code was built with an AI coding agent, and those commits are labeled in the history.',
       evaluated:
-        "Five activity classes mapped from CWPV's 8 motions, one camera view, subject-disjoint splits (99 validation and 133 held-out test videos; the test split was scored once after freezing). Separately, 10 self-recorded smartphone clips as an evaluation-only transfer stress test.",
+        `Five activity classes mapped from CWPV's 8 motions, one camera view, subject-disjoint splits (99 validation and ${stats.construction.testVideos} held-out test videos; the test split was scored once after freezing). Separately, 10 self-recorded smartphone clips as an evaluation-only transfer stress test.`,
       result:
-        'Random Forest reached 0.940 accuracy and 0.914 macro-F1 on held-out participants. On the smartphone clips it fell to 0.20 accuracy (macro-F1 0.11), which is the central limitation and the reason for the next step: domain adaptation.',
+        `Random Forest reached ${stats.construction.accuracy} accuracy and ${stats.construction.macroF1} macro-F1 on held-out participants. On the smartphone clips it fell to ${stats.construction.phone.accuracy} accuracy (macro-F1 ${stats.construction.phone.macroF1}), which is the central limitation and the reason for the next step: domain adaptation.`,
     },
     findings: [
-      'Random Forest generalized well to held-out CWPV subjects (test accuracy 0.940, macro-F1 0.914 on 133 videos).',
+      `Random Forest generalized well to held-out CWPV subjects (test accuracy ${stats.construction.accuracy}, macro-F1 ${stats.construction.macroF1} on ${stats.construction.testVideos} videos).`,
       'Overhead work and carrying were the strongest classes on held-out test; kneeling and squatting were harder to separate.',
       'Week-7 feature ablations compared the full feature set against angles-only, kinematics-only, angles+kinematics, sequence-only and window-only variants.',
       'Models transferred poorly to smartphone footage, which is the central cautionary result of the project.',
@@ -99,7 +100,7 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       'Machine-learning and visualization tools for finding rare electron-positron "seagull" events in 3D AT-TPC data, and an unexpected triplet-event signal.',
     finding:
-      'That is still open. A hand-labeled sample of 500 of the 5,000 events held 11 pair events and 4 unexpected triplets. That is too few to claim classifier accuracy, but the triplets might explain part of the reported anomaly.',
+      `That is still open. A hand-labeled sample of ${stats.x17.labeled} of the ${stats.x17.events} events held ${stats.x17.pairs} pair events and ${stats.x17.triplets} unexpected triplets. That is too few to claim classifier accuracy, but the triplets might explain part of the reported anomaly.`,
     question:
       'Can machine learning separate electron-positron pair events, triplet events and background in 3D point-cloud data from an experiment probing the claimed ~17 MeV X-17 boson?',
     background: [
@@ -123,7 +124,7 @@ export const researchEntries: ResearchEntry[] = [
       contribution:
         'I built the 3D event visualization, track-clustering and interactive inspection tools, and set up the PointNet classification workflow (normalization, 1,024-point sampling, augmentation, ensembling).',
       evaluated:
-        'A hand-labeled sample of 500 of the 5,000 events measured at the Notre Dame Nuclear Science Laboratory. The poster frames classification as three classes (seagull, triplet, background); the code frames it as seagull versus everything else.',
+        `A hand-labeled sample of ${stats.x17.labeled} of the ${stats.x17.events} events measured at the Notre Dame Nuclear Science Laboratory. The poster frames classification as three classes (seagull, triplet, background); the code frames it as seagull versus everything else.`,
       result:
         'The labeled sample is 86.6% background with only 11 seagull and 4 triplet events, so no classifier accuracy is claimed. Unexpected triplet events were flagged as a possible explanation for the reported angular anomaly.',
     },
@@ -174,7 +175,7 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       'Do sleep EEG power patterns differ between children with and without ADHD? A preliminary analysis of 107 polysomnography recordings.',
     finding:
-      'In 107 sleep recordings, the ADHD group showed higher delta and theta power, mainly in frontal regions. It is a preliminary group difference with a lot of variation between people, not a diagnostic test.',
+      `In ${stats.sleep.recordings} sleep recordings, the ADHD group showed higher delta and theta power, mainly in frontal regions. It is a preliminary group difference with a lot of variation between people, not a diagnostic test.`,
     question:
       'Can polysomnography (PSG) sleep patterns enhance ADHD detection through machine learning, starting with which EEG frequency bands differ between ADHD and non-ADHD participants?',
     background: [

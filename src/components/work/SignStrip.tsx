@@ -17,7 +17,7 @@ export function SignStrip() {
               {n}
             </span>
             <Image
-              src={`/projects/jutsunami/sign-${n}.jpg`}
+              src={`/projects/jutsunami/seal-${n}.jpg`}
               alt={n === 6 ? 'Sixth frame: the Rasengan activates' : `Frame ${n} of holding the Rasengan sign`}
               width={310}
               height={362}

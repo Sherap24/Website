@@ -24,16 +24,18 @@ npm run build    # production build
 | `/projects`, `/projects/[slug]` | Project list and case studies |
 | `/research`, `/research/[slug]` | Research posters, methods and limits |
 | `/about` | About me |
-| `/cv` | CV (`/resume` redirects here) |
+| `/cv` | Résumé gallery, with PDFs to preview or download (`/resume` redirects here) |
 | `/contact` | Contact form |
 
 ## Where the content lives
 
 | File | Content |
 |---|---|
+| `src/content/stats.ts` | Every result shown on the site. Change a number here and it updates everywhere |
+| `src/content/gallery.ts` | Rooms and exhibits on the résumé page |
 | `src/content/projects.ts` | Project case studies, order and visibility |
 | `src/content/research.ts` | Research entries |
-| `src/content/siteData.ts` | Profile, navigation, about, CV and contact text |
+| `src/content/siteData.ts` | Profile, navigation, about and contact text |
 | `src/content/forecast.ts` | The Coventry v Newcastle forecast visitors play on the homepage |
 | `src/content/types.ts` | Types for projects and research |
 | `public/` | Images, demo clips, posters and CV PDFs |

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { stats } from '@/content/stats';
 import type { ProjectEntry } from '@/content/types';
 import type { Ground } from '@/components/site/Shell';
 import { Clip } from './Clip';
@@ -7,8 +8,8 @@ import { SignStrip } from './SignStrip';
 
 const GROUNDS: Record<string, Ground> = {
   notadegen: 'pine',
-  'basketball-all-net-ai': 'maple',
-  jutsunami: 'ice',
+  'basketball-all-net-ai': 'navy',
+  jutsunami: 'plum',
 };
 
 /** Each project owns one colour wherever it appears. */
@@ -24,7 +25,7 @@ export function ProjectMedia({ project, sizes }: { project: ProjectEntry; sizes:
           poster={project.image}
           label={`${project.title} demo`}
           sizes={sizes}
-          className={project.slug === 'jutsunami' ? 'aspect-[4/3]' : 'aspect-[848/478]'}
+          className="aspect-video"
         />
       ) : (
         <Image
@@ -45,16 +46,17 @@ export function ProjectMedia({ project, sizes }: { project: ProjectEntry; sizes:
 
 /** Log loss on the historical Champions League test. Same figures as the project's results. */
 function LossTable() {
+  const { logLoss, testMatches, testSeasons } = stats.notadegen;
   const rows = [
-    ['Poisson', '0.930'],
-    ['Dixon-Coles', '0.930'],
-    ['Elo', '0.937'],
-    ['League-average baseline', '1.009'],
+    ['Poisson', logLoss.poisson],
+    ['Dixon-Coles', logLoss.dixonColes],
+    ['Elo', logLoss.elo],
+    ['League-average baseline', logLoss.baseline],
   ];
   return (
     <table className="w-full border-collapse text-left tabular-nums">
       <caption className="caption pb-3 text-left">
-        Log loss over 376 Champions League matches, 2024/25 and 2025/26. Lower is better.
+        Log loss over {testMatches} Champions League matches, {testSeasons}. Lower is better.
       </caption>
       <tbody className="font-sans">
         {rows.map(([name, loss], i) => (

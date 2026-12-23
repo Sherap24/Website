@@ -1,30 +1,37 @@
-/**
- * The 18 December test, one ball per real shot. Counts come from the project's results in
- * src/content/projects.ts: 8 makes (7 uncertain, 1 not detected) and 11 misses (9 called
- * missed, 1 uncertain, 1 not detected).
- */
+import { stats } from '@/content/stats';
+
+/** The December test, one ball per real shot, drawn from the counts in src/content/stats.ts. */
 type Call = 'right' | 'unsure' | 'unseen';
 
-const ROWS: { label: string; result: string; calls: Call[] }[] = [
-  { label: '11 misses', result: '9 called correctly', calls: [...Array<Call>(9).fill('right'), 'unsure', 'unseen'] },
-  { label: '8 makes', result: '0 called correctly', calls: [...Array<Call>(7).fill('unsure'), 'unseen'] },
+const { misses, makes, testedOn } = stats.basketball;
+
+function calls({ total, correct, unseen }: { total: number; correct: number; unseen: number }): Call[] {
+  return [
+    ...Array<Call>(correct).fill('right'),
+    ...Array<Call>(total - correct - unseen).fill('unsure'),
+    ...Array<Call>(unseen).fill('unseen'),
+  ];
+}
+
+const ROWS = [
+  { label: `${misses.total} misses`, result: `${misses.correct} called correctly`, calls: calls(misses) },
+  { label: `${makes.total} makes`, result: `${makes.correct} called correctly`, calls: calls(makes) },
 ];
 
 function Ball({ call }: { call: Call }) {
-  const seams = call === 'right' ? '#E2A65A' : '#0B3B2E';
   return (
     <svg viewBox="0 0 40 40" className="block w-full" aria-hidden>
       <circle
         cx="20"
         cy="20"
         r="18"
-        fill={call === 'right' ? '#0B3B2E' : 'none'}
-        stroke="#0B3B2E"
+        fill={call === 'right' ? '#FFA35C' : 'none'}
+        stroke="#16265C"
         strokeWidth="2.5"
         strokeDasharray={call === 'unseen' ? '3 5' : undefined}
       />
       {call !== 'unseen' && (
-        <g stroke={seams} strokeWidth="2" fill="none">
+        <g stroke="#16265C" strokeWidth="2" fill="none">
           <path d="M20 2v36M2 20h36M7 7.5c7.5 7 7.5 18 0 25M33 7.5c-7.5 7-7.5 18 0 25" />
         </g>
       )}
@@ -50,8 +57,8 @@ export function ShotLog() {
         ))}
       </dl>
       <figcaption className="caption mt-5 max-w-[70ch]">
-        All 19 real shots in the December test. Solid: called correctly. Outlined: marked uncertain. Dashed: not
-        detected. No make was called a miss, or the reverse.
+        All {misses.total + makes.total} real shots in the {testedOn} test. Solid: called correctly. Outlined: marked
+        uncertain. Dashed: not detected. No make was called a miss, or the reverse.
       </figcaption>
     </figure>
   );

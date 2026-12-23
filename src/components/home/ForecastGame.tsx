@@ -1,5 +1,6 @@
 'use client';
 
+import { stats } from '@/content/stats';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import Link from 'next/link';
 import { forecastModels, homeWinLoss, shareToWidth, verdict } from '@/content/forecast';
@@ -128,7 +129,7 @@ export function ForecastGame() {
               ignores who is playing.
             </p>
             <p className="mt-4">
-              One match proves nothing, and I picked this one because my main models missed it. Over 376 Champions
+              One match proves nothing, and I picked this one because my main models missed it. Over {stats.notadegen.testMatches} Champions
               League matches, every team model beat the average.
             </p>
             <button

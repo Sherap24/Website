@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Shell } from '@/components/site/Shell';
 import { CaseSection, SourceLinks, Stages, TextList } from '@/components/work/CaseParts';
-import { TransferGap } from '@/components/work/TransferGap';
 import { pageMetadata } from '@/content/pageMetadata';
 import { getProject } from '@/content/projects';
 import { getResearch, researchEntries } from '@/content/research';
+import { stats } from '@/content/stats';
+
+const { accuracyPercent, testVideos } = stats.construction;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -66,7 +68,10 @@ export default async function ResearchDossier({ params }: Props) {
 
         {slug === 'construction-worker-activity' && (
           <div className="mt-14 md:mt-20">
-            <TransferGap />
+            <p className="wide text-[clamp(6rem,24vw,21rem)] !leading-[0.8]">{accuracyPercent}</p>
+            <p className="lead mt-5 max-w-[34ch]">
+              accuracy on {testVideos} test videos of people the model had never seen
+            </p>
           </div>
         )}
 
