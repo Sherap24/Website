@@ -4,11 +4,11 @@ Source for my portfolio site: projects, research posters and CV.
 
 **Live site:** https://www.asahilamasherpa.com
 
-Built with Next.js 14 (App Router), TypeScript and Tailwind CSS. Hosted on Vercel.
+Built with Next.js 16 (App Router), TypeScript and Tailwind CSS. Hosted on Vercel.
 
 ## Run it
 
-You need Node.js 18.17 or newer.
+You need Node.js 20.9 or newer.
 
 ```bash
 npm install
@@ -34,6 +34,7 @@ npm run build    # production build
 | `src/content/projects.ts` | Project case studies, order and visibility |
 | `src/content/research.ts` | Research entries |
 | `src/content/siteData.ts` | Profile, navigation, about, CV and contact text |
+| `src/content/forecast.ts` | The Coventry v Newcastle forecast visitors play on the homepage |
 | `src/content/types.ts` | Types for projects and research |
 | `public/` | Images, demo clips, posters and CV PDFs |
 

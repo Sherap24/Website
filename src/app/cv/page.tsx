@@ -1,6 +1,6 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Shell } from '@/components/site/Shell';
+import { pageMetadata } from '@/content/pageMetadata';
 import { getAllProjects } from '@/content/projects';
 import { siteData } from '@/content/siteData';
 import { DocumentViewer, type CvDocument } from './DocumentViewer';
@@ -9,11 +9,11 @@ import { PrintButton } from './PrintButton';
 /** Hidden projects have no case study page, so their names are not linked. */
 const visibleSlugs = new Set(getAllProjects().map((p) => p.slug));
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Résumé & CV',
   description: 'Résumé and academic CV: education, research experience, posters, projects, skills and leadership.',
-  alternates: { canonical: '/cv' },
-};
+  path: '/cv',
+});
 
 const { cv, personal } = siteData;
 
@@ -40,7 +40,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
       aria-labelledby={id}
       className="grid gap-x-6 gap-y-3 border-t-2 border-pine py-7 md:grid-cols-12 print:block print:py-3"
     >
-      <h2 id={id} className="text-xl leading-tight md:col-span-3">
+      <h2 id={id} className="text-xl leading-tight md:col-span-3 print:mb-1 print:text-base">
         {title}
       </h2>
       <div className="space-y-6 md:col-span-9 print:space-y-3">{children}</div>
@@ -50,8 +50,8 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function Entry({ title, date, children }: { title: React.ReactNode; date?: string; children?: React.ReactNode }) {
   return (
-    <div className="break-inside-avoid">
-      <div className="ui flex flex-wrap justify-between gap-x-6">
+    <div>
+      <div className="ui flex break-after-avoid flex-wrap justify-between gap-x-6">
         <h3>{title}</h3>
         {date && <span className="font-medium">{date}</span>}
       </div>
@@ -73,8 +73,9 @@ function Bullets({ items }: { items: string[] }) {
 export default function CvPage() {
   return (
     <Shell current="/cv">
-      <div className="wrap pb-20 pt-10 text-[1.0625rem] md:pb-28 md:pt-16">
-        <h1 className="wide size-title">Résumé</h1>
+      <div className="wrap pb-20 pt-10 text-[1.0625rem] md:pb-28 print:p-0 print:text-[10pt] md:pt-16">
+        <h1 className="wide size-title print:hidden">Résumé</h1>
+        <p className="hidden text-3xl font-bold print:block">{personal.name}</p>
         <ul className="no-print mt-8 space-y-1">
           {DOCUMENTS.map((d) => (
             <li key={d.id}>
@@ -86,8 +87,8 @@ export default function CvPage() {
           ))}
         </ul>
 
-        <article className="mt-12">
-          <header className="grid gap-x-6 gap-y-3 pb-10 md:grid-cols-12">
+        <article className="mt-12 print:mt-1">
+          <header className="grid gap-x-6 gap-y-3 pb-10 md:grid-cols-12 print:block print:pb-3">
             <p className="lead md:col-span-9 md:col-start-4">{cv.summary}</p>
             <p className="links md:col-span-9 md:col-start-4">
               <span className="inline-flex items-center">{personal.location}</span>
@@ -118,7 +119,7 @@ export default function CvPage() {
               <Entry key={x.title} title={<Link href={x.dossier}>{x.title}</Link>} date={x.date}>
                 <p>{x.role}</p>
                 <p>
-                  {x.people.replace(' · ', '. ')}
+                  {x.people}
                   {x.repo && (
                     <>
                       . <a href={x.repo}>Code</a>

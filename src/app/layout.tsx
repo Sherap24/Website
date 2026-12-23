@@ -6,7 +6,12 @@ import { siteData } from '@/content/siteData';
 
 /** The width axis is used throughout: wider type means a bigger share or a stronger result. */
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
-const stix = STIX_Two_Text({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-stix', display: 'swap' });
+const stix = STIX_Two_Text({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  variable: '--font-stix',
+  display: 'swap',
+});
 
 const SITE_URL = 'https://www.asahilamasherpa.com';
 const TITLE = `${siteData.personal.name} | ${siteData.personal.role}`;
@@ -65,15 +70,17 @@ const personJsonLd = {
   jobTitle: siteData.personal.role,
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
-  knowsAbout: ['Machine learning', 'Computer vision', 'Biosignal analysis', 'Probabilistic modeling', 'Scientific data analysis'],
+  knowsAbout: [
+    'Machine learning',
+    'Computer vision',
+    'Biosignal analysis',
+    'Probabilistic modeling',
+    'Scientific data analysis',
+  ],
   sameAs: [siteData.personal.github, siteData.personal.linkedin],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={`${archivo.variable} ${stix.variable}`}>

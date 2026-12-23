@@ -31,24 +31,25 @@ export default function HomePage() {
 
   return (
     <>
+      <header className="cover-header">
+        <SiteNav current="/" />
+      </header>
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <section className="cover" aria-labelledby="name">
           <div className="cover-inner">
-            <SiteNav current="/" />
             <h1 id="name" className="cover-name">
               Asahi<span className="sr-only"> Lama Sherpa</span>
             </h1>
             <div className="cover-text">
               <p className="ui !text-[clamp(1.125rem,1.7vw,1.5rem)] !font-bold !leading-[1.2]">{personal.fact}</p>
               <p className="lead mt-3">{personal.tagline}</p>
-            </div>
-            <div className="cover-ground">
-              <p className="cover-links links ui">
+              <p className="links ui mt-3">
                 <a href="#work">See the work</a>
                 <a href={personal.resumePath}>Résumé</a>
                 <a href={`mailto:${personal.email}`}>Email</a>
               </p>
             </div>
+            <div className="cover-ground" aria-hidden />
             <Image
               src="/asahi-strike.webp"
               alt="Asahi in a red training top, about to strike a football"
@@ -61,16 +62,16 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="work" className="on-pine band" aria-labelledby="notadegen">
+        <section id="work" className="on-pine band overflow-x-clip !pt-14" aria-labelledby="notadegen">
           <div className="wrap">
-            <div className="mb-14 grid gap-x-6 gap-y-5 border-b border-pink/40 pb-12 md:mb-16 md:grid-cols-12">
+            <div className="mb-12 grid gap-x-6 gap-y-5 md:mb-14 md:grid-cols-12">
               <h2 id="notadegen" className="wide size-section md:col-span-7">
                 NotADegen
               </h2>
               <div className="md:col-span-5 md:col-start-8">
                 <p className="lead">
-                  My football forecaster writes its numbers down before kickoff and gets scored after the match.
-                  Here is one it got badly wrong.
+                  My football forecaster gives every result a chance, then gets scored. This October match is one it got
+                  badly wrong. It is a look back that uses only earlier results, not a live forecast.
                 </p>
                 <WorkLinks slug="notadegen" />
               </div>
@@ -88,8 +89,8 @@ export default function HomePage() {
                 </h2>
                 <p className="statement mt-8">It finds the ball. It can&apos;t count a make yet.</p>
                 <p className="mt-5 max-w-[46ch]">
-                  Film a shooting session on your phone and get every shot back to review. The trained detector found
-                  55 of 59 balls near the rim, up from 41 before training. It still called none of 8 makes
+                  Film a shooting session on your phone and get every shot back to review. The trained detector found 55
+                  of 59 balls near the rim, up from 41 before basketball training. It still called none of 8 makes
                   &ldquo;made&rdquo;.
                 </p>
                 <WorkLinks slug="basketball-all-net-ai" />
@@ -101,10 +102,10 @@ export default function HomePage() {
                   label="Basketball All Net AI demo, earlier version"
                   className="aspect-[848/478]"
                 />
-                <figcaption className="caption mt-3 max-w-[60ch] lg:pr-8">{basketball.mediaCaption}</figcaption>
+                <figcaption className="caption mt-3 max-w-[75ch] lg:pr-8">{basketball.mediaCaption}</figcaption>
               </figure>
             </div>
-            <div className="mt-14 md:mt-20">
+            <div className="mt-10 md:mt-12">
               <ShotLog />
             </div>
           </div>
@@ -112,11 +113,11 @@ export default function HomePage() {
 
         <section className="on-ice band" aria-labelledby="jutsunami">
           <div className="wrap">
-            <h2 id="jutsunami" className="wide text-[clamp(2.9rem,14.1vw,13.2rem)] !leading-[0.8] !tracking-[-0.055em]">
+            <h2 id="jutsunami" className="wide text-[clamp(2.9rem,11vw,10rem)] !leading-[0.8] !tracking-[-0.055em]">
               Jutsunami
             </h2>
-            <div className="mt-10 grid gap-x-6 gap-y-8 md:mt-14 lg:grid-cols-12">
-              <div className="lg:col-span-7">
+            <div className="mt-9 grid gap-x-6 gap-y-8 md:mt-12 lg:grid-cols-12">
+              <div className="lg:col-span-6">
                 <Clip
                   src={jutsunami.video!}
                   poster={jutsunami.image}
@@ -124,7 +125,7 @@ export default function HomePage() {
                   className="aspect-[4/3]"
                 />
               </div>
-              <div className="lg:col-span-5 lg:pl-8">
+              <div className="lg:col-span-5 lg:col-start-8">
                 <p className="statement">Make a hand sign at your webcam. The jutsu fires.</p>
                 <p className="mt-5 max-w-[46ch]">
                   It knows six moves and does nothing when it is unsure. It runs at about 6 frames per second on my
@@ -133,7 +134,7 @@ export default function HomePage() {
                 <WorkLinks slug="jutsunami" />
               </div>
             </div>
-            <div className="mt-10 md:mt-14">
+            <div className="mt-10 md:mt-12">
               <SignStrip />
             </div>
           </div>
@@ -155,21 +156,23 @@ export default function HomePage() {
               <Link href={`/research/${construction.slug}`}>Read about the construction study</Link>
             </p>
 
-            <ul className="mt-16 grid gap-x-6 gap-y-12 md:mt-24 md:grid-cols-12">
-              {others.map((r, i) => (
-                <li key={r.slug} className={i === 0 ? 'md:col-span-7' : 'md:col-span-5'}>
-                  <Image
-                    src={r.posterImage}
-                    alt={`Poster: ${r.title}`}
-                    width={1800}
-                    height={1350}
-                    sizes="(max-width: 768px) 100vw, 55vw"
-                    className="block w-full"
-                  />
-                  <h3 className="mt-5 text-[clamp(1.35rem,2vw,1.75rem)] leading-tight">
-                    <Link href={`/research/${r.slug}`}>{r.shortTitle}</Link>
-                  </h3>
-                  <p className="measure mt-2">{r.finding}</p>
+            <ul className="mt-12 md:mt-16">
+              {others.map((r) => (
+                <li key={r.slug} className="border-t-2 border-pine py-7">
+                  <div className="grid items-start gap-x-6 gap-y-3 md:grid-cols-12">
+                    <h3 className="text-[clamp(1.35rem,2vw,1.75rem)] leading-tight md:col-span-4">
+                      <Link href={`/research/${r.slug}`}>{r.shortTitle}</Link>
+                    </h3>
+                    <p className="measure md:col-span-6">{r.finding}</p>
+                    <Image
+                      src={r.posterImage}
+                      alt={`Poster: ${r.title}`}
+                      width={r.posterSize[0]}
+                      height={r.posterSize[1]}
+                      sizes="220px"
+                      className="block h-auto w-40 md:col-span-2 md:w-full"
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

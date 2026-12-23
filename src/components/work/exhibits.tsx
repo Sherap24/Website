@@ -15,7 +15,15 @@ const GROUNDS: Record<string, Ground> = {
 export const projectGround = (slug: string): Ground => GROUNDS[slug] ?? 'pink';
 
 /** The main picture or clip for a project, with its caption. */
-export function ProjectMedia({ project, sizes }: { project: ProjectEntry; sizes: string }) {
+export function ProjectMedia({
+  project,
+  sizes,
+  dimensions = [2880, 1800],
+}: {
+  project: ProjectEntry;
+  sizes: string;
+  dimensions?: [width: number, height: number];
+}) {
   return (
     <figure>
       {project.video ? (
@@ -23,20 +31,21 @@ export function ProjectMedia({ project, sizes }: { project: ProjectEntry; sizes:
           src={project.video}
           poster={project.image}
           label={`${project.title} demo`}
+          sizes={sizes}
           className={project.slug === 'jutsunami' ? 'aspect-[4/3]' : 'aspect-[848/478]'}
         />
       ) : (
         <Image
           src={project.image}
           alt={project.mediaCaption ?? `${project.title} screenshot`}
-          width={2880}
-          height={1800}
+          width={dimensions[0]}
+          height={dimensions[1]}
           sizes={sizes}
           className="block w-full"
         />
       )}
       {(project.demoCaption ?? project.mediaCaption) && (
-        <figcaption className="caption mt-3 max-w-[70ch]">{project.demoCaption ?? project.mediaCaption}</figcaption>
+        <figcaption className="caption mt-3 max-w-[75ch]">{project.demoCaption ?? project.mediaCaption}</figcaption>
       )}
     </figure>
   );

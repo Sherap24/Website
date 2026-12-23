@@ -1,16 +1,16 @@
-import type { Metadata } from 'next';
 import { Shell } from '@/components/site/Shell';
 import { ContactForm } from '@/components/contact/ContactForm';
 import { CopyEmailButton } from '@/components/contact/CopyEmailButton';
+import { pageMetadata } from '@/content/pageMetadata';
 import { siteData } from '@/content/siteData';
 
 const { contact, personal } = siteData;
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Contact',
   description: contact.subtitle,
-  alternates: { canonical: '/contact' },
-};
+  path: '/contact',
+});
 
 export default function ContactPage() {
   return (

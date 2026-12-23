@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Shell } from '@/components/site/Shell';
 import { CaseSection, SourceLinks, Stages, TextList } from '@/components/work/CaseParts';
 import { TransferGap } from '@/components/work/TransferGap';
+import { pageMetadata } from '@/content/pageMetadata';
 import { getProject } from '@/content/projects';
 import { getResearch, researchEntries } from '@/content/research';
 
@@ -18,12 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const e = getResearch(slug);
   if (!e) return { title: 'Research' };
-  return {
+  return pageMetadata({
     title: e.shortTitle,
     description: e.oneLiner,
-    alternates: { canonical: `/research/${e.slug}` },
-    openGraph: { title: e.title, description: e.oneLiner, images: [e.posterImage] },
-  };
+    path: `/research/${e.slug}`,
+    image: e.posterImage,
+  });
 }
 
 export default async function ResearchDossier({ params }: Props) {
@@ -74,8 +75,8 @@ export default async function ResearchDossier({ params }: Props) {
             <Image
               src={entry.posterImage}
               alt={`Research poster: ${entry.title}`}
-              width={1800}
-              height={1350}
+              width={entry.posterSize[0]}
+              height={entry.posterSize[1]}
               sizes="(max-width: 1440px) 100vw, 1376px"
               className="block h-auto w-full border border-pine/30"
             />

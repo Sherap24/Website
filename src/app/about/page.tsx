@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Shell } from '@/components/site/Shell';
+import { pageMetadata } from '@/content/pageMetadata';
 import { siteData } from '@/content/siteData';
 
 const { about, personal } = siteData;
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'About',
   description: about.description,
-  alternates: { canonical: '/about' },
-};
+  path: '/about',
+});
 
 function Photo({
   photo,
@@ -49,7 +49,7 @@ export default function AboutPage() {
             alt="Asahi Lama Sherpa in a dark suit and tie"
             width={1152}
             height={1630}
-            priority
+            preload
             sizes="(max-width: 768px) 70vw, 32vw"
             className="block h-auto w-[70%] md:col-span-4 md:w-full"
           />
@@ -93,7 +93,7 @@ export default function AboutPage() {
           </table>
         </section>
 
-        <div className="mt-20 grid items-end gap-x-6 gap-y-10 md:mt-28 md:grid-cols-12">
+        <div className="mt-20 grid items-start gap-x-6 gap-y-10 md:mt-28 md:grid-cols-12">
           <div className="md:col-span-8">
             <Photo photo={about.photos.debate} width={1024} height={880} sizes="(max-width: 768px) 100vw, 66vw" />
           </div>

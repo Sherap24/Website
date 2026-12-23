@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Shell } from '@/components/site/Shell';
+import { pageMetadata } from '@/content/pageMetadata';
 import { researchEntries } from '@/content/research';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Research',
   description:
     'Undergraduate research in particle-physics event classification, sleep EEG analysis, and vision-based activity recognition.',
-  alternates: { canonical: '/research' },
-};
+  path: '/research',
+});
 
 export default function ResearchPage() {
   return (
@@ -38,8 +38,8 @@ export default function ResearchPage() {
               <Image
                 src={r.posterImage}
                 alt={`Poster: ${r.title}`}
-                width={1800}
-                height={1350}
+                width={r.posterSize[0]}
+                height={r.posterSize[1]}
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="block h-auto w-full border border-pine/30"
               />

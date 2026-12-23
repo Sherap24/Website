@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
 import { siteData } from '@/content/siteData';
 import { CopyEmailButton } from './CopyEmailButton';
@@ -33,10 +33,17 @@ export function ContactForm() {
   const [state, submit] = useForm(contact.formId);
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const outcomeRef = useRef<HTMLDivElement>(null);
+  const failed = !state.submitting && Boolean(state.errors);
+
+  // The submit button is gone or no longer the point, so move focus to what happened.
+  useEffect(() => {
+    if (state.succeeded || failed) outcomeRef.current?.focus();
+  }, [state.succeeded, failed]);
 
   if (state.succeeded) {
     return (
-      <div className="on-pine p-6 md:p-8" role="status">
+      <div className="on-pine p-6 md:p-8" role="status" ref={outcomeRef} tabIndex={-1}>
         <p className="statement">Message sent</p>
         <p className="mt-3">{contact.successMessage}</p>
       </div>
@@ -80,10 +87,17 @@ export function ContactForm() {
   );
 
   const invalid = REQUIRED.some((field) => errors[field]);
-  const sendFailed = !invalid && !state.submitting && Boolean(state.errors);
+  const sendFailed = !invalid && failed;
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="space-y-5" noValidate>
+    <form
+      ref={formRef}
+      onSubmit={onSubmit}
+      method="POST"
+      action={`https://formspree.io/f/${contact.formId}`}
+      className="space-y-5"
+      noValidate
+    >
       {/* Honeypot: hidden from users, catches bots */}
       <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
 
@@ -130,7 +144,7 @@ export function ContactForm() {
         {fieldError('message')}
       </div>
 
-      <div role="alert">
+      <div role="alert" ref={outcomeRef} tabIndex={-1}>
         {(invalid || sendFailed) && (
           <div className="border-2 border-red bg-white p-4">
             <p className="ui text-red">

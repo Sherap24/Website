@@ -22,7 +22,7 @@ export const projects: ProjectEntry[] = [
     tags: ['Expo / React Native', 'TypeScript', 'FastAPI', 'Python', 'RF-DETR', 'ONNX Runtime', 'MediaPipe Pose', 'OpenCV', 'Docker', 'GitHub Actions'],
     // Source: All-Net-AI/training/results/2026-12-18_trained_rfdetr.txt
     metrics: [
-      { label: 'Near-rim balls found', value: '55 of 59', note: 'Trained detector, 18 Dec 2026. Pretrained model: 41 of 59. Orange-colour baseline: 1 of 59.' },
+      { label: 'Near-rim balls found', value: '55 of 59', note: 'Trained detector, 18 Dec 2026. Pretrained model: 41 of 59. Orange-color baseline: 1 of 59.' },
       { label: 'Wrong make/miss calls', value: '0', note: '19 real shots in three clips. Unclear shots are marked uncertain.' },
       { label: 'Misses called "missed"', value: '9 of 11' },
       { label: 'Makes called "made"', value: '0 of 8', note: 'The main open problem. Seven came out uncertain and one was not detected.' },
@@ -30,7 +30,7 @@ export const projects: ProjectEntry[] = [
     descriptor: 'Shot tracking from a phone video, app to model',
     glance: {
       contribution:
-        'Solo project, built with AI coding agents. AI-authored commits are labelled in the history. It covers the app, API, worker, vision pipeline, detector training and deployment setup.',
+        'Solo project, built with AI coding agents. AI-authored commits are labeled in the history. It covers the app, API, worker, vision pipeline, detector training and deployment setup.',
       evaluated:
         'On 18 December 2026: ball detection near the rim on 288 sampled frames, then make/miss calls on all 19 real shots in three practice clips. Same gym, one shooter, shots checked by an AI reviewer, rim confirmed by hand.',
       result:
@@ -38,7 +38,7 @@ export const projects: ProjectEntry[] = [
     },
     evidence: [
       { label: 'Trained model results (18 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-18_trained_rfdetr.txt'), external: true },
-      { label: 'Pretrained and colour baselines (17 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-17_pretrained_rfdetr_vs_hsv.txt'), external: true },
+      { label: 'Pretrained and color baselines (17 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-17_pretrained_rfdetr_vs_hsv.txt'), external: true },
       { label: 'API contract', href: blob('All-Net-AI', 'server/API.md'), external: true },
       { label: 'Deployment guide', href: blob('All-Net-AI', 'deploy/README.md'), external: true },
     ],
@@ -74,20 +74,20 @@ export const projects: ProjectEntry[] = [
       'Backend tests, the app type check and the web build run in CI on every push.',
     ],
     results: [
-      'Ball detection near the rim: 55 of 59 for the trained detector, against 41 of 59 for the same model before basketball training and 1 of 59 for the original orange-colour method.',
+      'Ball detection near the rim: 55 of 59 for the trained detector, against 41 of 59 for the same model before basketball training and 1 of 59 for the original orange-color method.',
       'Make/miss on 19 real shots: no wrong calls, 9 of 11 misses called correctly and 0 of 8 makes called "made". Eight shots were left uncertain.',
       'Shot detection: 17 of 19 real shots found, 2 missed, and 11 false attempts from dribbling, walking and pump fakes. All 11 were marked uncertain, so none counted as a make or a miss.',
-      'Why makes fail: the ball is tracked well, but the scoring zone inside the rim is too narrow, so a ball dropping through the net can land just outside it. Simply widening the zone fixed some makes but lost correct misses, so the rule needs tuning on more labelled shots.',
+      'Why makes fail: the ball is tracked well, but the scoring zone inside the rim is too narrow, so a ball dropping through the net can land just outside it. Simply widening the zone fixed some makes but lost correct misses, so the rule needs tuning on more labeled shots.',
     ],
     limitations: [
       'The test is small: three clips from one gym with one shooter. It says little about other courts, balls or camera angles.',
-      'An AI reviewer checked the shots and labelled the near-rim balls from enlarged frames. No person has checked those labels yet.',
+      'An AI reviewer checked the shots and labeled the near-rim balls from enlarged frames. No person has checked those labels yet.',
       'The rim was confirmed by hand in every test. Automatic rim choice can fail when two hoops are in view.',
-      'The trained model file is not in the public repository, so a fresh build falls back to colour-based ball detection.',
+      'The trained model file is not in the public repository, so a fresh build falls back to color-based ball detection.',
       'Form measurements are 2D estimates from one camera, not biomechanics.',
-      'Next: tune the make rule, cut false attempts, and test on a separate labelled set with more courts and shooters.',
+      'Next: tune the make rule, cut false attempts, and test on a separate labeled set with more courts and shooters.',
     ],
-    role: 'Solo project, built with AI coding agents. AI-authored commits are labelled in the history.',
+    role: 'Solo project, built with AI coding agents. AI-authored commits are labeled in the history.',
     repo: gh('All-Net-AI'),
     video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
     image: '/projects/basketball-all-net-ai/cover.jpg',
@@ -95,8 +95,8 @@ export const projects: ProjectEntry[] = [
     demoCaption:
       'This clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen.',
     gallery: [
-      { src: '/projects/basketball-all-net-ai/release_frame_shot_001.jpg', caption: 'Earlier version: a release frame with the rim area, scoring zone and path from hand to rim.' },
-      { src: '/projects/basketball-all-net-ai/movement_path.png', caption: 'Earlier version: where the shooter moved during the session.' },
+      { src: '/projects/basketball-all-net-ai/release_frame_shot_001.jpg', caption: 'Earlier version: a release frame with the rim area, scoring zone and path from hand to rim.', size: [848, 478] },
+      { src: '/projects/basketball-all-net-ai/movement_path.png', caption: 'Earlier version: where the shooter moved during the session.', size: [960, 720] },
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
@@ -123,7 +123,7 @@ export const projects: ProjectEntry[] = [
     descriptor: 'Football forecasts, scored after the match',
     glance: {
       contribution:
-        'Solo project, built with AI coding agents. Commits authored by Claude are labelled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast ledger and dashboard.',
+        'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast ledger and dashboard.',
       evaluated:
         'Historical: 376 Champions League matches from 2024/25 and 2025/26, with the models frozen before the test. Live, counted separately: 15 Premier League fixtures forecast before kickoff, 10 of them resolved as of 16 December 2026.',
       result:
@@ -178,7 +178,7 @@ export const projects: ProjectEntry[] = [
       'There is no comparison with betting-market odds, so no edge over the market is claimed.',
       'Next: close the collection gaps and wait for about 100 resolved fixtures per competition before judging the live record.',
     ],
-    role: 'Solo project, built with AI coding agents. Commits authored by Claude are labelled in the history; version 1.0 was merged as one combined commit.',
+    role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
     image: '/projects/notadegen/dashboard.png',
     mediaCaption:
@@ -226,7 +226,7 @@ export const projects: ProjectEntry[] = [
       'Scores are heuristic evidence, not calibrated probabilities, and are documented as such.',
       'Unknown is a first-class output: a frame with no score above threshold, or an ambiguous top two, never triggers.',
       'The Observation boundary keeps tracker objects out of recognition code, so a learned classifier could later implement the same Evidence interface once session-separated evaluation justifies it.',
-      'No franchise footage, art or music is used; effects are original and the project is labelled an independent educational fan project (MIT licensed).',
+      'No franchise footage, art or music is used; effects are original and the project is labeled an independent educational fan project (MIT licensed).',
     ],
     results: [
       'Automated tests cover every move, unknown and ambiguity rejection, stage ordering, cooldown, reset and serialization.',
@@ -247,10 +247,10 @@ export const projects: ProjectEntry[] = [
       evaluated:
         'Automated tests on synthetic landmarks, run in CI on Python 3.11 and 3.12. Live accuracy on real people has not been measured yet.',
       result:
-        "Recognizes six moves with explicit unknown rejection and runs at about 6 FPS end to end on the author's laptop CPU with live clones on.",
+        "Recognizes six moves, does nothing when it is unsure, and runs at about 6 FPS end to end on my laptop CPU with live clones on.",
     },
     repo: gh('Jutsunami'),
-    image: '/projects/jutsunami/poster.jpg',
+    image: '/projects/jutsunami/rasengan-still.jpg',
     video: '/projects/jutsunami/demo.mp4',
     gallery: [
       { src: '/projects/jutsunami/clones-rasengan.jpg', caption: 'Shadow clones cut from the live feed, mid-Rasengan.', alt: 'Shadow clones performing a Rasengan', video: '/projects/jutsunami/clones-rasengan.mp4' },
@@ -384,7 +384,7 @@ export const projects: ProjectEntry[] = [
     ],
     decisions: ['Use vector search rather than keyword matching so related stories surface without shared terms.'],
     results: ['Handles 1,000+ articles per day with retrieval under one second.'],
-    limitations: ['Retrieval quality was judged qualitatively; a labelled relevance benchmark is future work.'],
+    limitations: ['Retrieval quality was judged qualitatively; a labeled relevance benchmark is future work.'],
     role: 'Sole developer.',
     repo: '', // gh('quickquant') returns 404: repo is private or missing
     image: '/projects/quickquant.png',

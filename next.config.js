@@ -1,8 +1,8 @@
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV !== 'production';
 
-// Static pages carry no per-request nonce, so Next's inline bootstrap scripts,
-// next-themes and JSON-LD need 'unsafe-inline'. Everything else is same-origin
+// Static pages carry no per-request nonce, so Next's inline bootstrap
+// scripts and JSON-LD need 'unsafe-inline'. Everything else is same-origin
 // except the contact form, which posts to Formspree.
 const csp = [
   "default-src 'self'",

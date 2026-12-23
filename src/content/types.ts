@@ -10,7 +10,7 @@ export type Metric = {
 
 export type Link = { label: string; href: string; external?: boolean };
 /** `video` plays on click, with `src` as its poster. */
-export type Figure = { src: string; caption: string; alt?: string; video?: string };
+export type Figure = { src: string; caption: string; alt?: string; video?: string; size?: [width: number, height: number] };
 export type PipelineStage = { stage: string; description: string };
 
 /**
@@ -51,6 +51,7 @@ export type ResearchEntry = {
   tags: string[];
   posterPdf: string; // /research/<file>.pdf
   posterImage: string; // /research/<file>.png (preview raster)
+  posterSize: [width: number, height: number];
   /** Public code repository for the research software, if any. */
   repo?: string;
   /** Headline metric for cards; defaults to keyResults[0]. Prefer held-out test over validation. */
@@ -94,7 +95,7 @@ export type ProjectEntry = {
   evidence?: Link[];
   image: string; // /projects/<slug>.png or .jpg|gif
   gallery?: Figure[];
-  /** Short muted loop shown on cards (mp4). Falls back to `image`. */
+  /** Demo clip (mp4). Plays on click, with `image` as its still. */
   video?: string;
   /** Short caption under the main image or clip, on cards and on the case study. */
   mediaCaption?: string;

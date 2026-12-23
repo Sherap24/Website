@@ -23,7 +23,7 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       'Recognizing construction-worker activity from body pose: 0.940 accuracy on unseen participants, 0.20 on 10 smartphone clips.',
     finding:
-      'On public test videos, yes: 0.940 accuracy on people the model had never seen. On 10 of my own smartphone clips it fell to 0.20, which is the main limitation.',
+      'For activity, on public test videos: 0.940 accuracy on people the model had never seen. On 10 of my own smartphone clips it fell to 0.20, which is the main limitation.',
     question:
       'Can low-cost video plus pose estimation produce reliable first-level activity and posture summaries on construction sites, and how well do models trained on public data transfer to ordinary smartphone footage?',
     background: [
@@ -38,16 +38,16 @@ export const researchEntries: ResearchEntry[] = [
       { stage: 'Reports', description: 'Screening-level ergonomic duration-frequency indicators and zone entry-exit events on the same pose stream.' },
     ],
     keyResults: [
-      { label: 'Held-out test accuracy (RF)', value: '0.940', note: 'Macro-F1 0.914 · 133 videos from unseen participants' },
-      { label: 'Smartphone transfer accuracy', value: '0.20', note: 'Macro-F1 0.11 · 10 evaluation-only clips' },
-      { label: 'Validation accuracy (RF)', value: '0.980', note: 'Macro-F1 0.976 · 99 videos' },
+      { label: 'Held-out test accuracy (RF)', value: '0.940', note: 'Macro-F1 0.914, 133 videos from unseen participants' },
+      { label: 'Smartphone transfer accuracy', value: '0.20', note: 'Macro-F1 0.11, 10 evaluation-only clips' },
+      { label: 'Validation accuracy (RF)', value: '0.980', note: 'Macro-F1 0.976, 99 videos' },
       { label: 'Automated tests', value: '80 passed', note: 'worker_activity package' },
     ],
     headline: { label: 'Held-out test accuracy (subject-disjoint)', value: '0.940', note: 'Macro-F1 0.914' },
     repo: 'https://github.com/Sherap24/rula-worker-activity',
     glance: {
       contribution:
-        'Lead author. I designed and built the pose → kinematic features → classifier pipeline, ran the subject-disjoint evaluation, feature ablations and smartphone transfer test, and packaged everything as the tested worker_activity command-line tool with annotated video reports. The code was built with an AI coding agent, and those commits are labelled in the history.',
+        'Lead author. I designed and built the pose → kinematic features → classifier pipeline, ran the subject-disjoint evaluation, feature ablations and smartphone transfer test, and packaged everything as the tested worker_activity command-line tool with annotated video reports. The code was built with an AI coding agent, and those commits are labeled in the history.',
       evaluated:
         "Five activity classes mapped from CWPV's 8 motions, one camera view, subject-disjoint splits (99 validation and 133 held-out test videos; the test split was scored once after freezing). Separately, 10 self-recorded smartphone clips as an evaluation-only transfer stress test.",
       result:
@@ -73,6 +73,7 @@ export const researchEntries: ResearchEntry[] = [
     tags: ['MediaPipe', 'Random Forest', 'Pose estimation', 'Domain shift', 'Ergonomics', 'Python'],
     posterPdf: '/research/construction-activity-poster.pdf',
     posterImage: '/research/construction-activity-poster.png',
+    posterSize: [1210, 935],
     links: [
       { label: 'Code: worker_activity package', href: 'https://github.com/Sherap24/rula-worker-activity', external: true },
       { label: 'Held-out test summary (Week 8)', href: 'https://github.com/Sherap24/rula-worker-activity/blob/HEAD/TASKS_WEEK8.md', external: true },
@@ -98,7 +99,7 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       'Machine-learning and visualization tools for finding rare electron-positron "seagull" events in 3D AT-TPC data, and an unexpected triplet-event signal.',
     finding:
-      'Not yet shown. I hand-labeled 500 of the 5,000 events and found 11 pair events and 4 unexpected triplets. That is too few to claim classifier accuracy, but the triplets might explain part of the reported anomaly.',
+      'Not yet shown. A hand-labeled sample of 500 of the 5,000 events held 11 pair events and 4 unexpected triplets. That is too few to claim classifier accuracy, but the triplets might explain part of the reported anomaly.',
     question:
       'Can machine learning separate electron-positron pair events, triplet events and background in 3D point-cloud data from an experiment probing the claimed ~17 MeV X-17 boson?',
     background: [
@@ -145,6 +146,7 @@ export const researchEntries: ResearchEntry[] = [
     tags: ['PointNet', '3D point clouds', 'AT-TPC', 'Clustering', 'Rare-event detection', 'Python'],
     posterPdf: '/research/x17-boson-poster.pdf',
     posterImage: '/research/x17-boson-poster.png',
+    posterSize: [1800, 1350],
     links: [
       { label: 'Krasznahorkay et al., PRL 116 (2016)', href: 'https://doi.org/10.1103/PhysRevLett.116.042501', external: true },
       { label: 'Gustavino, Universe 10(7), 285 (2024)', href: 'https://doi.org/10.3390/universe10070285', external: true },
@@ -218,6 +220,7 @@ export const researchEntries: ResearchEntry[] = [
     tags: ['EEG', 'Polysomnography', 'MNE-Python', 'Welch PSD', 'Biomarkers', 'Python'],
     posterPdf: '/research/adhd-sleep-poster.pdf',
     posterImage: '/research/adhd-sleep-poster.png',
+    posterSize: [1800, 1350],
     links: [
       { label: 'Ferri et al., Clin. Neurophysiol. 118(2) (2007)', href: 'https://doi.org/10.1016/j.clinph.2006.10.021', external: true },
     ],

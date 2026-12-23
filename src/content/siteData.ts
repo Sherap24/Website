@@ -33,7 +33,7 @@ export const siteData = {
       "Computer science and math double major at Mississippi State, debate champion, night-league soccer player and Resident Advisor.",
     bio: [
       "I'm Asahi Lama Sherpa, a Computer Science and Mathematics double major in the Shackouls Honors College at Mississippi State. I'm a generalist on purpose, and it's even better when there's a scoreboard.",
-      "So far that has meant three research posters: rare particle events in 3D point clouds, sleep EEG for ADHD with clinicians at UMMC, and construction-worker activity from video. It has also meant projects that see, predict and keep score. I like building the whole product, so Basketball All Net AI has a server, a background worker and an app around its model.",
+      "So far that has meant three research posters: rare particle events in 3D point clouds, sleep EEG for ADHD with collaborators at UMMC, and construction-worker activity from video. It has also meant projects that see, predict and keep score. I like building the whole product, so Basketball All Net AI has a server, a background worker and an app around its model.",
       "Off the clock it's too much anime (see Jutsunami), too many football opinions (see NotADegen), pickup hoops, and a standing offer to debate any of it.",
     ],
     photos: {
@@ -48,7 +48,6 @@ export const siteData = {
         caption: "Lunch on campus.",
       },
     },
-    /** Shared wording with the CV's honors section below. */
     results: [
       { what: "National IPDA debate", result: "Champions", detail: "Team titles in 2024 and 2025, and divisional Best Speaker in 2025" },
       { what: "Datathon", result: "Runner-up", detail: "Led a four-person team on a resource-allocation problem" },
@@ -97,7 +96,7 @@ export const siteData = {
         title: "Vision-Based Construction Activity Recognition",
         date: "Jun – Aug 2026",
         role: "Undergraduate Researcher, Building Construction Science, Mississippi State University",
-        people: "Advisor: Dr. Rizwan U. Farooqui · Graduate collaborator: Abid Hassan",
+        people: "Advisor: Dr. Rizwan U. Farooqui; graduate collaborator: Abid Hassan",
         dossier: "/research/construction-worker-activity",
         repo: "https://github.com/Sherap24/rula-worker-activity",
         bullets: [
@@ -111,7 +110,7 @@ export const siteData = {
         title: "3D Event Classification for the X-17 Boson Search",
         date: "Nov 2024 – Aug 2025",
         role: "Machine Learning Research Assistant, Physics and Astronomy, Mississippi State University",
-        people: "Advisor: Dr. Jaspreet Randhawa · Supported by SRI seed funding",
+        people: "Advisor: Dr. Jaspreet Randhawa; supported by SRI seed funding",
         dossier: "/research/x17-boson",
         repo: "",
         bullets: [
@@ -124,7 +123,7 @@ export const siteData = {
         title: "Sleep EEG Analysis for ADHD Biomarker Research",
         date: "Sep 2024 – Aug 2025",
         role: "Applied Machine Learning Research Assistant, Industrial and Systems Engineering, Mississippi State University",
-        people: "Advisor: Dr. Haifeng Wang · University of Mississippi Medical Center collaboration",
+        people: "Advisor: Dr. Haifeng Wang; University of Mississippi Medical Center collaboration",
         dossier: "/research/adhd-sleep-biosignals",
         repo: "",
         bullets: [

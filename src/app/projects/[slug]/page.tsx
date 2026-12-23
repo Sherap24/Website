@@ -6,6 +6,7 @@ import { Shell } from '@/components/site/Shell';
 import { CaseSection, SourceLinks, Stages, TextList } from '@/components/work/CaseParts';
 import { Clip } from '@/components/work/Clip';
 import { ProjectExhibit, ProjectMedia, projectGround } from '@/components/work/exhibits';
+import { pageMetadata } from '@/content/pageMetadata';
 import { getAllProjects, getProject } from '@/content/projects';
 import { getResearch } from '@/content/research';
 
@@ -19,12 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const p = getProject(slug);
   if (!p || p.hidden) return { title: 'Project not found' };
-  return {
-    title: p.title,
-    description: p.summary,
-    alternates: { canonical: `/projects/${p.slug}` },
-    openGraph: { title: p.title, description: p.summary, images: [p.image] },
-  };
+  return pageMetadata({ title: p.title, description: p.summary, path: `/projects/${p.slug}`, image: p.image });
 }
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
@@ -51,7 +47,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               <div className="md:col-span-5 md:col-start-8">
                 <p>{project.summary}</p>
                 <p className="ui mt-5">
-                  {project.statusLabel}, {project.year}
+                  {project.statusLabel} ({project.year})
                 </p>
                 <p className="links ui mt-1">
                   {project.repo && <a href={project.repo}>Code on GitHub</a>}
@@ -59,7 +55,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                 </p>
               </div>
             </div>
-            <div id="demo" className="mt-12 md:mt-16">
+            <div id="demo" className={`mt-12 md:mt-16 ${slug === 'jutsunami' ? 'max-w-[62rem]' : ''}`}>
               <ProjectMedia project={project} sizes="(max-width: 1440px) 100vw, 1376px" />
             </div>
           </div>
@@ -92,9 +88,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
           <CaseSection id="approach" title="How it works">
             <TextList items={project.approach} />
-          </CaseSection>
-
-          <CaseSection id="architecture" title="The parts">
+            <h3 className="mb-4 mt-9 text-2xl leading-tight">The parts</h3>
             <Stages stages={project.architecture} />
           </CaseSection>
 
@@ -131,8 +125,8 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                       <Image
                         src={g.src}
                         alt={g.alt ?? g.caption}
-                        width={960}
-                        height={600}
+                        width={g.size?.[0] ?? 960}
+                        height={g.size?.[1] ?? 720}
                         sizes="(max-width: 768px) 100vw, 50vw"
                         className="block h-auto w-full"
                       />
