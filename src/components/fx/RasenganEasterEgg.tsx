@@ -13,7 +13,7 @@ const DURATION = 2200;
 export function RasenganEasterEgg() {
   const [burst, setBurst] = useState<number | null>(null);
   const buffer = useRef('');
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,13 +42,13 @@ export function RasenganEasterEgg() {
       role="status"
       aria-live="polite"
     >
-      <div className="grid place-items-center">
+      <div className="rasengan-disc">
         <div className="rasengan-orb" aria-hidden>
           <span className="rasengan-ring" />
           <span className="rasengan-ring rasengan-ring--2" />
           <span className="rasengan-ring rasengan-ring--3" />
         </div>
-        <p className="mt-6 font-display text-4xl uppercase text-paper">Rasengan!</p>
+        <p className="wide mt-6 text-4xl">Rasengan!</p>
       </div>
     </div>
   );

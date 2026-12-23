@@ -14,10 +14,10 @@ export const projects: ProjectEntry[] = [
     title: 'Basketball All Net AI',
     tagline: 'Film your shooting session. Get every shot back to review.',
     summary:
-      'Upload a phone video, confirm where the rim is, and get a list of your shots with a made, missed or uncertain call on each one. You can correct any call. It is a full product in beta: an Expo app for web and phone, a FastAPI backend, an analysis worker and a computer-vision pipeline. It is not publicly hosted yet.',
+      'Upload a phone video, confirm where the rim is, and get a list of your shots with a made, missed or uncertain call on each one. You can correct any call. It is in beta: an Expo app for web and phone, a FastAPI backend, an analysis worker and a computer-vision pipeline. It is not publicly hosted yet.',
     status: 'in-progress',
-    statusLabel: 'Beta · not publicly hosted',
-    category: 'Computer vision · Full-stack',
+    statusLabel: 'Beta, not publicly hosted',
+    category: 'Computer vision, Full-stack',
     year: '2026',
     tags: ['Expo / React Native', 'TypeScript', 'FastAPI', 'Python', 'RF-DETR', 'ONNX Runtime', 'MediaPipe Pose', 'OpenCV', 'Docker', 'GitHub Actions'],
     // Source: All-Net-AI/training/results/2026-12-18_trained_rfdetr.txt
@@ -100,7 +100,7 @@ export const projects: ProjectEntry[] = [
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 0,
+    order: 1,
   },
   {
     slug: 'notadegen',
@@ -109,8 +109,8 @@ export const projects: ProjectEntry[] = [
     summary:
       'A forecasting lab for the Premier League and Champions League. It shows the chance of a home win, draw or away win from several models, records live forecasts before kickoff, and scores them after the match. It runs on my own computer, and it says where the models fail.',
     status: 'in-progress',
-    statusLabel: 'Version 1.0 · runs locally',
-    category: 'Forecasting · Sports analytics',
+    statusLabel: 'Version 1.0, runs locally',
+    category: 'Forecasting, Sports analytics',
     year: '2026',
     tags: ['Python 3.12', 'DuckDB', 'Poisson', 'Dixon-Coles', 'Elo', 'Streamlit', 'pytest', 'GitHub Actions'],
     // Source: NotADegen/docs/research/forecast_review_2026-12.md
@@ -120,7 +120,7 @@ export const projects: ProjectEntry[] = [
       { label: 'Reliable edge on total goals', value: 'None', note: 'No model reliably beats the league average.' },
       { label: 'Bets placed', value: '0', note: 'Paper only, by design.' },
     ],
-    descriptor: 'Match forecasting, scored in public',
+    descriptor: 'Football forecasts, scored after the match',
     glance: {
       contribution:
         'Solo project, built with AI coding agents. Commits authored by Claude are labelled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast ledger and dashboard.',
@@ -183,12 +183,11 @@ export const projects: ProjectEntry[] = [
     image: '/projects/notadegen/dashboard.png',
     mediaCaption:
       'One forecast that missed, shown with its result. Poisson and Dixon-Coles gave Newcastle about 60%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast.',
-    stamp: 'My lawyer told me: not official betting advice',
     disclaimer:
       'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
     relatedResearch: [],
     featured: true,
-    order: 1,
+    order: 0,
   },
   {
     slug: 'jutsunami',
@@ -198,7 +197,7 @@ export const projects: ProjectEntry[] = [
       'A local, real-time webcam demo that recognizes six anime-inspired moves (Shadow Clone, Rasengan, Chidori, Kamehameha, Unlimited Void, Gear Second) from MediaPipe landmarks, interpretable geometry and a temporal gate. Shadow clones are cut live from the camera feed and copy your moves. Every effect is drawn in code.',
     status: 'shipped',
     statusLabel: 'Open-source demo',
-    category: 'Computer vision · Human-computer interaction',
+    category: 'Computer vision, Human-computer interaction',
     year: '2026',
     tags: ['MediaPipe Holistic', 'OpenCV', 'Finite-state machines', 'Python', 'pytest', 'GitHub Actions'],
     metrics: [
@@ -251,12 +250,12 @@ export const projects: ProjectEntry[] = [
         "Recognizes six moves with explicit unknown rejection and runs at about 6 FPS end to end on the author's laptop CPU with live clones on.",
     },
     repo: gh('Jutsunami'),
-    image: '/projects/jutsunami/preview.jpg',
+    image: '/projects/jutsunami/poster.jpg',
     video: '/projects/jutsunami/demo.mp4',
     gallery: [
-      { src: '/projects/jutsunami/clones-rasengan.gif', caption: 'Shadow clones cut from the live feed, mid-Rasengan.', alt: 'Shadow clones performing a Rasengan' },
-      { src: '/projects/jutsunami/kamehameha.gif', caption: 'Charge-then-release Kamehameha, gated in time.', alt: 'Kamehameha effect' },
-      { src: '/projects/jutsunami/two-jutsu.gif', caption: 'Two jutsus chained back to back.', alt: 'Two chained jutsu effects' },
+      { src: '/projects/jutsunami/clones-rasengan.jpg', caption: 'Shadow clones cut from the live feed, mid-Rasengan.', alt: 'Shadow clones performing a Rasengan', video: '/projects/jutsunami/clones-rasengan.mp4' },
+      { src: '/projects/jutsunami/kamehameha.jpg', caption: 'Charge-then-release Kamehameha, gated in time.', alt: 'Kamehameha effect', video: '/projects/jutsunami/kamehameha.mp4' },
+      { src: '/projects/jutsunami/two-jutsu.jpg', caption: 'Two jutsus chained back to back.', alt: 'Two chained jutsu effects', video: '/projects/jutsunami/two-jutsu.mp4' },
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
@@ -271,7 +270,7 @@ export const projects: ProjectEntry[] = [
       'A webcam computer-vision system with three modes: match a face against a private enrollment folder, find an object from a reference image, or find an object from a text description. Weak or ambiguous matches are shown as Unknown.',
     status: 'shipped',
     statusLabel: 'Course project, refactored',
-    category: 'Computer vision · Multimodal retrieval',
+    category: 'Computer vision, Multimodal retrieval',
     year: '2025',
     tags: ['YOLO', 'VGG-Face', 'DETR', 'OpenCLIP', 'PyTorch', 'TensorFlow', 'pytest'],
     metrics: [
@@ -325,7 +324,7 @@ export const projects: ProjectEntry[] = [
       'A probabilistic match and tournament predictor that combines historical international results, calibrated team-strength ratings and Monte Carlo simulation to produce win probabilities and tournament forecasts.',
     status: 'shipped',
     statusLabel: 'Competition entry',
-    category: 'Probabilistic modeling · Sports analytics',
+    category: 'Probabilistic modeling, Sports analytics',
     year: '2024-2025',
     tags: ['Python', 'Monte Carlo', 'Probabilistic modeling', 'Calibration'],
     metrics: [
@@ -364,7 +363,7 @@ export const projects: ProjectEntry[] = [
       'Processes 1,000+ financial articles per day and retrieves relevant stories in under a second using embeddings and similarity search.',
     status: 'shipped',
     statusLabel: 'Working system',
-    category: 'NLP · Information retrieval',
+    category: 'NLP, Information retrieval',
     year: '2024-2025',
     tags: ['NLP', 'Embeddings', 'FAISS', 'spaCy', 'Python'],
     metrics: [

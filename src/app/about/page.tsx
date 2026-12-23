@@ -1,23 +1,107 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
+import { Shell } from '@/components/site/Shell';
 import { siteData } from '@/content/siteData';
-import { AboutHero } from '@/components/about/AboutHero';
-import { LifeMoments } from '@/components/about/LifeMoments';
-import { AboutFocus } from '@/components/about/AboutFocus';
-import { AboutCta } from '@/components/about/AboutCta';
+
+const { about, personal } = siteData;
 
 export const metadata: Metadata = {
   title: 'About',
-  description: siteData.about.subtitle,
+  description: about.description,
   alternates: { canonical: '/about' },
 };
 
+function Photo({
+  photo,
+  width,
+  height,
+  sizes,
+}: {
+  photo: { src: string; alt: string; caption: string };
+  width: number;
+  height: number;
+  sizes: string;
+}) {
+  return (
+    <figure>
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        width={width}
+        height={height}
+        sizes={sizes}
+        className="block h-auto w-full"
+      />
+      <figcaption className="caption mt-3">{photo.caption}</figcaption>
+    </figure>
+  );
+}
+
 export default function AboutPage() {
   return (
-    <>
-      <AboutHero />
-      <LifeMoments />
-      <AboutFocus />
-      <AboutCta />
-    </>
+    <Shell current="/about">
+      <div className="wrap pb-20 pt-10 md:pb-28 md:pt-16">
+        <h1 className="wide max-w-[17ch] text-[clamp(2.2rem,6.4vw,5.9rem)]">{about.title}</h1>
+
+        <div className="mt-12 grid gap-x-6 gap-y-8 md:mt-20 md:grid-cols-12">
+          <Image
+            src={personal.headshot}
+            alt="Asahi Lama Sherpa in a dark suit and tie"
+            width={1152}
+            height={1630}
+            priority
+            sizes="(max-width: 768px) 70vw, 32vw"
+            className="block h-auto w-[70%] md:col-span-4 md:w-full"
+          />
+          <div className="measure space-y-5 md:col-span-7 md:col-start-6">
+            <p className="lead">{about.bio[0]}</p>
+            {about.bio.slice(1).map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            <section aria-labelledby="now" className="pt-6">
+              <h2 id="now" className="text-2xl">
+                What I&apos;m working on now
+              </h2>
+              <ul className="prose-list mt-3">
+                {about.currentFocus.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <section aria-labelledby="results" className="mt-20 md:mt-28">
+          <h2 id="results" className="wide size-section">
+            Scoreboard
+          </h2>
+          <table className="mt-8 w-full border-collapse text-left">
+            <caption className="sr-only">Competition results</caption>
+            <tbody>
+              {about.results.map((r) => (
+                <tr key={r.what} className="border-t-2 border-pine align-baseline max-md:block max-md:py-4">
+                  <th scope="row" className="py-1 pr-6 font-normal max-md:block md:w-[27%] md:py-5">
+                    {r.what}
+                  </th>
+                  <td className="pr-6 font-sans text-[clamp(1.6rem,2.9vw,2.6rem)] font-extrabold leading-none tracking-[-0.03em] max-md:block md:w-[32%] md:py-5">
+                    {r.result}
+                  </td>
+                  <td className="max-md:mt-2 max-md:block md:py-5">{r.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <div className="mt-20 grid items-end gap-x-6 gap-y-10 md:mt-28 md:grid-cols-12">
+          <div className="md:col-span-8">
+            <Photo photo={about.photos.debate} width={1024} height={880} sizes="(max-width: 768px) 100vw, 66vw" />
+          </div>
+          <div className="w-3/4 md:col-span-4 md:w-full">
+            <Photo photo={about.photos.lunch} width={653} height={795} sizes="(max-width: 768px) 75vw, 33vw" />
+          </div>
+        </div>
+      </div>
+    </Shell>
   );
 }

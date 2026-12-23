@@ -5,7 +5,7 @@ import { siteData } from '@/content/siteData';
 
 const { email } = siteData.personal;
 
-export function CopyEmailButton({ className = 'btn-secondary' }: { className?: string }) {
+export function CopyEmailButton({ className }: { className: string }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function CopyEmailButton({ className = 'btn-secondary' }: { className?: s
       <button type="button" onClick={copy} className={className}>
         Copy email
       </button>
-      <span role="status" className="text-sm text-[rgb(var(--color-text-primary))]">
+      <span role="status">
         {status === 'copied' && 'Email copied'}
         {status === 'failed' && `Couldn't copy. The address is ${email}`}
       </span>

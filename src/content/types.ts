@@ -9,7 +9,8 @@ export type Metric = {
 };
 
 export type Link = { label: string; href: string; external?: boolean };
-export type Figure = { src: string; caption: string; alt?: string };
+/** `video` plays on click, with `src` as its poster. */
+export type Figure = { src: string; caption: string; alt?: string; video?: string };
 export type PipelineStage = { stage: string; description: string };
 
 /**
@@ -38,6 +39,8 @@ export type ResearchEntry = {
   role: string; // Asahi's contribution, specific verbs
   status: string; // e.g. "Poster presented" (never imply peer review)
   oneLiner: string; // <= 160 chars
+  /** The answer so far, with its main limit, in one or two sentences. */
+  finding: string;
   question: string;
   background: string[]; // 1-3 short paragraphs
   methods: PipelineStage[];
@@ -97,8 +100,6 @@ export type ProjectEntry = {
   mediaCaption?: string;
   /** Caption under the full demo player. */
   demoCaption?: string;
-  /** Tongue-in-cheek stamp rendered over the card (NotADegen's lawyer). */
-  stamp?: string;
   /** Plain-language disclaimer shown on the case study. */
   disclaimer?: string;
   relatedResearch?: string[]; // research slugs

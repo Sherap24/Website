@@ -8,11 +8,11 @@ import { CopyEmailButton } from './CopyEmailButton';
 const { contact, personal } = siteData;
 
 const fieldClass =
-  'w-full rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-bg-primary))] px-4 py-3 text-base text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-secondary))]/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/60 aria-[invalid=true]:border-engineer transition-colors';
+  'w-full rounded-none border-2 border-pine bg-white px-4 py-3 text-pine placeholder:text-pine/70 focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-pine aria-[invalid=true]:border-red';
 
-const labelClass = 'mb-1.5 block text-sm font-medium text-[rgb(var(--color-text-primary))]';
+const labelClass = 'ui mb-1.5 block';
 
-const errorClass = 'mt-1.5 block text-sm text-engineer';
+const errorClass = 'ui block bg-white px-4 py-2 text-red';
 
 const REQUIRED = ['name', 'email', 'message'] as const;
 type Field = (typeof REQUIRED)[number];
@@ -36,9 +36,9 @@ export function ContactForm() {
 
   if (state.succeeded) {
     return (
-      <div className="rounded-xl border border-leadership/30 bg-leadership/10 p-6 text-center" role="status">
-        <p className="font-medium text-[rgb(var(--color-text-primary))]">Message sent</p>
-        <p className="mt-2 text-sm leading-6 text-[rgb(var(--color-text-secondary))]">{contact.successMessage}</p>
+      <div className="on-pine p-6 md:p-8" role="status">
+        <p className="statement">Message sent</p>
+        <p className="mt-3">{contact.successMessage}</p>
       </div>
     );
   }
@@ -111,7 +111,7 @@ export function ContactForm() {
 
       <div>
         <label htmlFor="contact-subject" className={labelClass}>
-          Subject <span className="font-normal text-[rgb(var(--color-text-secondary))]">(optional)</span>
+          Subject <span className="font-normal">(optional)</span>
         </label>
         <input
           id="contact-subject"
@@ -132,24 +132,24 @@ export function ContactForm() {
 
       <div role="alert">
         {(invalid || sendFailed) && (
-          <div className="rounded-lg border border-engineer/60 bg-engineer/10 p-4 text-sm leading-6">
-            <p className="font-medium">
+          <div className="border-2 border-red bg-white p-4">
+            <p className="ui text-red">
               {invalid
                 ? 'Not sent yet. Please fix the fields marked above.'
                 : "Your message didn't send. It's still here, so you can try again."}
             </p>
             <p className="mt-1">
               Or email me at{' '}
-              <a href={`mailto:${personal.email}`} className="link-primary break-all">
+              <a href={`mailto:${personal.email}`} className="break-all">
                 {personal.email}
               </a>
             </p>
           </div>
         )}
       </div>
-      {sendFailed && <CopyEmailButton />}
+      {sendFailed && <CopyEmailButton className="text-button ui" />}
 
-      <button type="submit" disabled={state.submitting} className="btn-primary w-full">
+      <button type="submit" disabled={state.submitting} className="btn w-full">
         {state.submitting ? 'Sending…' : 'Send message'}
       </button>
     </form>

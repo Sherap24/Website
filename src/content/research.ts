@@ -21,7 +21,9 @@ export const researchEntries: ResearchEntry[] = [
       'Lead author. Designed and implemented the MediaPipe-to-kinematics-to-classifier pipeline, ran the subject-disjoint evaluation and feature ablations, and built the reproducible worker_activity Python package.',
     status: 'Poster presented (undergraduate research showcase)',
     oneLiner:
-      'An interpretable pose-based pipeline that classifies construction-worker activity, and an honest measurement of how badly it transfers to smartphone video.',
+      'Recognizing construction-worker activity from body pose: 0.940 accuracy on unseen participants, 0.20 on 10 smartphone clips.',
+    finding:
+      'On public test videos, yes: 0.940 accuracy on people the model had never seen. On 10 of my own smartphone clips it fell to 0.20, which is the main limitation.',
     question:
       'Can low-cost video plus pose estimation produce reliable first-level activity and posture summaries on construction sites, and how well do models trained on public data transfer to ordinary smartphone footage?',
     background: [
@@ -94,7 +96,9 @@ export const researchEntries: ResearchEntry[] = [
       'Undergraduate research assistant. Built the 3D event visualization, clustering and interactive inspection tools and set up the PointNet classification workflow for AT-TPC point-cloud events.',
     status: 'Poster presented (research symposium); supported by SRI seed funding',
     oneLiner:
-      'Machine-learning and visualization tools for finding rare electron-positron "seagull" events in 3D AT-TPC data, and a surprising triplet-event signal.',
+      'Machine-learning and visualization tools for finding rare electron-positron "seagull" events in 3D AT-TPC data, and an unexpected triplet-event signal.',
+    finding:
+      'Not yet shown. I hand-labeled 500 of the 5,000 events and found 11 pair events and 4 unexpected triplets. That is too few to claim classifier accuracy, but the triplets might explain part of the reported anomaly.',
     question:
       'Can machine learning separate electron-positron pair events, triplet events and background in 3D point-cloud data from an experiment probing the claimed ~17 MeV X-17 boson?',
     background: [
@@ -167,6 +171,8 @@ export const researchEntries: ResearchEntry[] = [
     status: 'Poster presented (research symposium); preliminary findings',
     oneLiner:
       'Do sleep EEG power patterns differ between children with and without ADHD? A preliminary analysis of 107 polysomnography recordings.',
+    finding:
+      'In 107 sleep recordings, the ADHD group showed higher delta and theta power, mainly in frontal regions. It is a preliminary group difference with a lot of variation between people, and no diagnostic test.',
     question:
       'Can polysomnography (PSG) sleep patterns enhance ADHD detection through machine learning, starting with which EEG frequency bands differ between ADHD and non-ADHD participants?',
     background: [
