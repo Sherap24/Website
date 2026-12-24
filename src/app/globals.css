@@ -266,9 +266,14 @@
   }
 }
 
-/* The easter egg needs a keyboard, so don't advertise it on phones */
+/* The footer's easter egg hint: type the word with a keyboard, hold the hint itself on a touch screen */
 @media (hover: none) {
   .keyboard-only {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .touch-only {
     display: none;
   }
 }
@@ -331,6 +336,21 @@
   line-height: 0.86;
   white-space: nowrap;
 }
+.stretch-name {
+  display: block;
+  width: fit-content;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stretch-name:active {
+  cursor: grabbing;
+}
+.stretch-name > span {
+  display: inline-block;
+  transform-origin: 0 0;
+}
 .cover-text {
   position: relative;
   z-index: 2;
@@ -352,9 +372,21 @@
   z-index: 1;
   right: 4cqw;
   bottom: 1.25rem;
-  width: auto;
   height: min(44svh, 23.5rem);
-  max-width: none;
+  aspect-ratio: 789 / 1067;
+  /* The name behind it can still be grabbed */
+  pointer-events: none;
+}
+/* Over the ball in the photograph */
+.cover-ball {
+  position: absolute !important;
+  left: 72.6%;
+  top: 85.2%;
+  width: 21%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
 }
 @media (min-width: 768px) {
   .cover-inner {
@@ -594,7 +626,62 @@
   outline-offset: 2px;
 }
 
+/* ── Pictures that grow into their own page ──────────────── */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.grow) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* ── Rasengan easter egg ─────────────────────────────────── */
+.charge {
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.charge-note {
+  min-height: 2.75rem;
+}
+.charge-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.1);
+  transition:
+    transform 250ms ease-in,
+    opacity 250ms ease-in;
+}
+/* Above the words, where a thumb doesn't cover it */
+.charge-note .charge-orb {
+  top: -3.5rem;
+}
+.charge:not([data-charge='idle']) .charge-orb {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition:
+    transform 800ms var(--ease-out),
+    opacity 100ms;
+}
+.charge[data-charge='charged'] .charge-orb {
+  transform: translate(-50%, -50%) scale(0.95);
+  transition: transform 180ms var(--ease-out);
+}
 .rasengan-burst {
   animation: rasengan-life 2.2s ease-in-out both;
 }
@@ -609,6 +696,7 @@
   color: #fff;
 }
 .rasengan-orb {
+  display: block;
   position: relative;
   width: 9rem;
   height: 9rem;
@@ -633,7 +721,7 @@
   border-left-color: transparent;
 }
 @keyframes rasengan-life {
-  0% { opacity: 0; transform: scale(0.4); }
+  0% { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.4); }
   15% { opacity: 1; transform: scale(1); }
   80% { opacity: 1; }
   100% { opacity: 0; }

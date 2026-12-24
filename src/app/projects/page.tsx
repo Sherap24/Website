@@ -37,7 +37,7 @@ export default function ProjectsPage() {
               </p>
             </div>
             <div className="lg:col-span-7">
-              <ProjectMedia project={p} sizes="(max-width: 1024px) 100vw, 58vw" />
+              <ProjectMedia project={p} sizes="(max-width: 1024px) 100vw, 58vw" linked />
             </div>
           </div>
         </section>

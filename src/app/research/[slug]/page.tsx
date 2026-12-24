@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Shell } from '@/components/site/Shell';
 import { CaseSection, SourceLinks, Stages, TextList } from '@/components/work/CaseParts';
+import { GrowingPicture } from '@/components/work/GrowingPicture';
 import { pageMetadata } from '@/content/pageMetadata';
 import { getProject } from '@/content/projects';
 import { getResearch, researchEntries } from '@/content/research';
@@ -38,9 +39,10 @@ export default async function ResearchDossier({ params }: Props) {
 
   return (
     <Shell current="/research">
-      <article className="wrap pb-20 pt-8 md:pb-28 md:pt-14">
-        <header>
-          <h1 className="max-w-[24ch] text-[clamp(2rem,4.6vw,4.1rem)] leading-[1.04] tracking-[-0.03em]">
+      {/* On phones the poster comes straight after the title, where it can be seen growing into place */}
+      <article className="wrap pb-20 max-md:flex max-md:flex-col pt-8 md:pb-28 md:pt-14">
+        <header className="max-md:contents">
+          <h1 className="max-md:-order-2 max-w-[24ch] text-[clamp(2rem,4.6vw,4.1rem)] leading-[1.04] tracking-[-0.03em]">
             {entry.title}
           </h1>
           <div className="mt-10 grid gap-x-6 gap-y-8 md:mt-14 md:grid-cols-12">
@@ -75,17 +77,20 @@ export default async function ResearchDossier({ params }: Props) {
           </div>
         )}
 
-        <figure className="mt-14 md:mt-20">
-          <a href={entry.posterPdf} aria-label={`Open the poster PDF: ${entry.shortTitle}`} className="block">
-            <Image
-              src={entry.posterImage}
-              alt={`Research poster: ${entry.title}`}
-              width={entry.posterSize[0]}
-              height={entry.posterSize[1]}
-              sizes="(max-width: 1440px) 100vw, 1376px"
-              className="block h-auto w-full border border-pine/30"
-            />
-          </a>
+        <figure className="mt-8 max-md:-order-1 md:mt-20">
+          <GrowingPicture path={`/research/${slug}`}>
+            <a href={entry.posterPdf} aria-label={`Open the poster PDF: ${entry.shortTitle}`} className="block">
+              <Image
+                src={entry.posterImage}
+                alt={`Research poster: ${entry.title}`}
+                width={entry.posterSize[0]}
+                height={entry.posterSize[1]}
+                sizes="(max-width: 1440px) 100vw, 1376px"
+                loading="eager"
+                className="block h-auto w-full border border-pine/30"
+              />
+            </a>
+          </GrowingPicture>
           <figcaption className="caption mt-3">The poster. Select it to open the full PDF.</figcaption>
         </figure>
 

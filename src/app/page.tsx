@@ -2,7 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { SiteNav } from '@/components/site/Shell';
 import { Footer } from '@/components/site/Footer';
+import { ChargeRasengan } from '@/components/fx/ChargeRasengan';
 import { ForecastGame } from '@/components/home/ForecastGame';
+import { StretchName } from '@/components/home/StretchName';
 import { getProject } from '@/content/projects';
 import { siteData } from '@/content/siteData';
 
@@ -41,7 +43,8 @@ export default function HomePage() {
         <section className="cover" aria-labelledby="name">
           <div className="cover-inner">
             <h1 id="name" className="cover-name">
-              Asahi<span className="sr-only"> Lama Sherpa</span>
+              <span className="sr-only">{personal.name}</span>
+              <StretchName>Asahi</StretchName>
             </h1>
             <div className="cover-text">
               <p className="ui !text-[clamp(1.125rem,1.7vw,1.5rem)] !font-bold !leading-[1.2]">{personal.fact}</p>
@@ -53,15 +56,19 @@ export default function HomePage() {
               </p>
             </div>
             <div className="cover-ground" aria-hidden />
-            <Image
-              src="/asahi-striker.webp"
-              alt="Asahi in a red training top, about to strike a football"
-              width={789}
-              height={1067}
-              preload
-              unoptimized
-              className="cover-figure"
-            />
+            <div className="cover-figure">
+              <Image
+                src="/asahi-striker.webp"
+                alt="Asahi in a red training top, about to strike a football"
+                width={789}
+                height={1067}
+                preload
+                unoptimized
+                draggable={false}
+                className="h-full w-full max-w-none"
+              />
+              <ChargeRasengan label="Football: hold to charge a Rasengan" className="cover-ball" />
+            </div>
           </div>
         </section>
 
