@@ -93,7 +93,7 @@ export const projects: ProjectEntry[] = [
     video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
     image: '/projects/basketball-all-net-ai/rooftop.jpg',
     demoCaption:
-      'The clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen. The picture before you press play is an illustration, with the marks drawn by hand. Photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped and recolored with text added.',
+      'The clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen. The picture before you press play is an illustration: the ball and the marks are drawn, not output from the model. Photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped, recolored and redrawn.',
     gallery: [
       { src: '/projects/basketball-all-net-ai/app-welcome.jpg', caption: 'The way in. The app itself is called Airball.', alt: 'Airball welcome screen: a basketball dropping into a hoop over an orange city skyline', size: [780, 1560] },
       { src: '/projects/basketball-all-net-ai/app-workout.jpg', caption: 'A workout at a glance, shown with the built-in sample. These shots are made up.', alt: 'Sample workout screen: 32 of 50 shots, with a ball arcing toward the hoop on a city court', size: [780, 1560] },

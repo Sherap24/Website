@@ -16,6 +16,7 @@ export function Clip({
   className = '',
   link,
   eager = false,
+  picture,
 }: {
   src: string;
   poster: string;
@@ -24,6 +25,8 @@ export function Clip({
   className?: string;
   link?: { href: string; label: string };
   eager?: boolean;
+  /** Shown in place of the poster image */
+  picture?: React.ReactNode;
 }) {
   const [playing, setPlaying] = useState(false);
 
@@ -42,7 +45,7 @@ export function Clip({
     );
   }
 
-  const still = (
+  const still = picture ?? (
     <Image src={poster} alt="" fill sizes={sizes} loading={eager ? 'eager' : 'lazy'} className="object-cover" />
   );
   const playLabel = (

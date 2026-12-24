@@ -5,6 +5,7 @@ import type { ProjectEntry } from '@/content/types';
 import type { Ground } from '@/components/site/Shell';
 import { Clip } from './Clip';
 import { GrowingPicture } from './GrowingPicture';
+import { ShotPicture } from './ShotPicture';
 import { ShotLog } from './ShotLog';
 import { SignStrip } from './SignStrip';
 
@@ -56,6 +57,11 @@ export function ProjectMedia({
               className="aspect-video"
               link={link}
               eager={!linked}
+              picture={
+                project.slug === 'basketball-all-net-ai' ? (
+                  <ShotPicture poster={project.image} sizes={sizes} eager={!linked} />
+                ) : undefined
+              }
             />
           ) : link ? (
             // The text beside it has the same link, so the keyboard skips this one

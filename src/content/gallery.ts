@@ -109,7 +109,7 @@ export const rooms: Room[] = [
         'basketball-all-net-ai',
         [1760, 990],
         `Finds the ball in a phone video. ${basketball.balls.found} of ${basketball.balls.total} spotted near the rim, up from ${basketball.balls.beforeTraining} before training. Photo: Ricardo Diaz, CC BY 2.0.`,
-        'A player shooting on a rooftop court at sunset, with the words: Made? Missed? It won\'t guess.',
+        'A player on a rooftop court at sunset, the ball stopped just above the rim, with the words: Made? Missed? It won\'t guess.',
       ),
       project(
         'notadegen',

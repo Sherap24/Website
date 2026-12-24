@@ -653,6 +653,122 @@
   outline-offset: 2px;
 }
 
+/* ── The All Net AI shot ─────────────────────────────────── */
+/* The ball flies for --flight, time stops at the rim, and the words land one beat at a time */
+.shot {
+  --flight: 1.15s;
+  --stop: 1.4s;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.shot[data-ready] {
+  opacity: 1;
+}
+.shot svg,
+.shot-camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Held on the first frame until it is on screen */
+.shot * {
+  animation-play-state: paused;
+}
+.shot[data-playing] * {
+  animation-play-state: running;
+}
+.shot-camera {
+  transform-origin: 38% 10%;
+  animation: shot-camera calc(var(--stop) + 0.1s) cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.shot-across {
+  animation: shot-across var(--flight) 0.25s linear both;
+}
+/* Quadratic curves, so the two together make a true parabola */
+.shot-height {
+  animation: shot-height var(--flight) 0.25s both;
+}
+.shot-ball {
+  animation: shot-spin var(--flight) 0.25s linear both;
+}
+.shot-dot {
+  animation: shot-appear 1ms calc(0.25s + var(--at) * var(--flight) + 0.05s) both;
+}
+.shot-track {
+  animation: shot-track calc(var(--flight) - 0.1s) 0.3s linear both;
+}
+.shot-rim {
+  animation: shot-lock 260ms calc(var(--stop) - 0.1s) var(--ease-out) both;
+}
+.shot-word {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: shot-word 200ms calc(var(--stop) + var(--beat)) var(--ease-out) both;
+}
+@keyframes shot-camera {
+  from {
+    transform: scale(1.32);
+  }
+}
+@keyframes shot-across {
+  from {
+    transform: translateX(705px);
+  }
+  to {
+    transform: translateX(1306px);
+  }
+}
+@keyframes shot-height {
+  from {
+    transform: translateY(350px);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  60.2% {
+    transform: translateY(47.5px);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  to {
+    transform: translateY(180px);
+  }
+}
+@keyframes shot-spin {
+  from {
+    transform: rotate(400deg);
+  }
+}
+@keyframes shot-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shot-track {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+    animation-timing-function: var(--ease-out);
+  }
+  22%,
+  94% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shot-lock {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes shot-word {
+  from {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
 /* ── Pictures that grow into their own page ──────────────── */
 ::view-transition {
   pointer-events: none;
