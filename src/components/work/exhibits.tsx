@@ -1,8 +1,10 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { stats } from '@/content/stats';
 import type { ProjectEntry } from '@/content/types';
 import type { Ground } from '@/components/site/Shell';
 import { Clip } from './Clip';
+import { GrowingPicture } from './GrowingPicture';
 import { ShotLog } from './ShotLog';
 import { SignStrip } from './SignStrip';
 
@@ -15,28 +17,56 @@ const GROUNDS: Record<string, Ground> = {
 /** Each project owns one colour wherever it appears. */
 export const projectGround = (slug: string): Ground => GROUNDS[slug] ?? 'pink';
 
-/** The main picture or clip for a project, with its caption. */
-export function ProjectMedia({ project, sizes }: { project: ProjectEntry; sizes: string }) {
+/**
+ * The main picture or clip for a project, with its caption. With `linked`, the picture opens the case study
+ * and grows into the one at the top of it.
+ */
+export function ProjectMedia({
+  project,
+  sizes,
+  linked = false,
+}: {
+  project: ProjectEntry;
+  sizes: string;
+  linked?: boolean;
+}) {
+  const path = `/projects/${project.slug}`;
+  const link = linked ? { href: path, label: `${project.title} case study` } : undefined;
+  const picture = (
+    <Image
+      src={project.image}
+      alt={project.mediaCaption ?? `${project.title} screenshot`}
+      width={1590}
+      height={766}
+      sizes={sizes}
+      loading={linked ? 'lazy' : 'eager'}
+      className="block w-full"
+    />
+  );
   return (
     <figure>
-      {project.video ? (
-        <Clip
-          src={project.video}
-          poster={project.image}
-          label={`${project.title} demo`}
-          sizes={sizes}
-          className="aspect-video"
-        />
-      ) : (
-        <Image
-          src={project.image}
-          alt={project.mediaCaption ?? `${project.title} screenshot`}
-          width={1590}
-          height={766}
-          sizes={sizes}
-          className="block w-full"
-        />
-      )}
+      <GrowingPicture path={path}>
+        <div>
+          {project.video ? (
+            <Clip
+              src={project.video}
+              poster={project.image}
+              label={`${project.title} demo`}
+              sizes={sizes}
+              className="aspect-video"
+              link={link}
+              eager={!linked}
+            />
+          ) : link ? (
+            // The text beside it has the same link, so the keyboard skips this one
+            <Link href={link.href} aria-label={link.label} tabIndex={-1} className="block">
+              {picture}
+            </Link>
+          ) : (
+            picture
+          )}
+        </div>
+      </GrowingPicture>
       {(project.demoCaption ?? project.mediaCaption) && (
         <figcaption className="caption mt-3 max-w-[75ch]">{project.demoCaption ?? project.mediaCaption}</figcaption>
       )}

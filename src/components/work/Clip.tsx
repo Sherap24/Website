@@ -1,21 +1,29 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState } from 'react';
 
-/** A demo clip behind its own still. Nothing plays, or downloads, until someone asks for it. */
+/**
+ * A demo clip behind its own still. Nothing plays, or downloads, until someone asks for it. With `link`, the
+ * still goes to that page and only the Play label starts the clip.
+ */
 export function Clip({
   src,
   poster,
   label,
   sizes = '(max-width: 1024px) 100vw, 60vw',
   className = '',
+  link,
+  eager = false,
 }: {
   src: string;
   poster: string;
   label: string;
   sizes?: string;
   className?: string;
+  link?: { href: string; label: string };
+  eager?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
 
@@ -34,22 +42,39 @@ export function Clip({
     );
   }
 
+  const still = (
+    <Image src={poster} alt="" fill sizes={sizes} loading={eager ? 'eager' : 'lazy'} className="object-cover" />
+  );
+  const playLabel = (
+    <>
+      <svg viewBox="0 0 14 16" className="h-4 w-3.5" fill="currentColor" aria-hidden>
+        <path d="M0 0l14 8-14 8z" />
+      </svg>
+      Play
+    </>
+  );
+  const playClass =
+    'ui absolute bottom-0 left-0 flex min-h-[3.5rem] items-center gap-3 bg-ink px-6 !font-bold text-ground';
+  const play = { type: 'button', onClick: () => setPlaying(true), 'aria-label': `Play video: ${label}` } as const;
+
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setPlaying(true)}
-        aria-label={`Play video: ${label}`}
-        className={`relative block w-full cursor-pointer overflow-hidden bg-ground ${className}`}
-      >
-        <Image src={poster} alt="" fill sizes={sizes} className="object-cover" />
-        <span className="ui absolute bottom-0 left-0 flex min-h-[3.5rem] items-center gap-3 bg-ink px-6 !font-bold text-ground">
-          <svg viewBox="0 0 14 16" className="h-4 w-3.5" fill="currentColor" aria-hidden>
-            <path d="M0 0l14 8-14 8z" />
-          </svg>
-          Play
-        </span>
-      </button>
+      {link ? (
+        <div className={`relative overflow-hidden bg-ground ${className}`}>
+          {/* The text beside it has the same link, so the keyboard skips this one */}
+          <Link href={link.href} aria-label={link.label} tabIndex={-1} className="absolute inset-0">
+            {still}
+          </Link>
+          <button {...play} className={`${playClass} cursor-pointer`}>
+            {playLabel}
+          </button>
+        </div>
+      ) : (
+        <button {...play} className={`relative block w-full cursor-pointer overflow-hidden bg-ground ${className}`}>
+          {still}
+          <span className={playClass}>{playLabel}</span>
+        </button>
+      )}
       <noscript>
         <a href={src} className="ui">
           Watch the clip: {label}

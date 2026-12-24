@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GrowingPicture } from '@/components/work/GrowingPicture';
 import { rooms, type Exhibit } from '@/content/gallery';
 
 const behavior = (): ScrollBehavior =>
@@ -11,7 +12,7 @@ const behavior = (): ScrollBehavior =>
 function Work({ exhibit }: { exhibit: Exhibit }) {
   if (exhibit.kind === 'plaque') return <p className="plaque wide">{exhibit.words}</p>;
   const [width, height] = exhibit.size;
-  return (
+  const picture = (
     <Image
       src={exhibit.src}
       alt={exhibit.alt}
@@ -22,6 +23,15 @@ function Work({ exhibit }: { exhibit: Exhibit }) {
       className={`frame frame-${exhibit.hang}`}
       style={{ aspectRatio: `${width} / ${height}` }}
     />
+  );
+  if (!exhibit.href) return picture;
+  // The label underneath has the same link, so the keyboard skips this one
+  return (
+    <GrowingPicture path={exhibit.href}>
+      <Link href={exhibit.href} tabIndex={-1} draggable={false} className="block w-fit">
+        {picture}
+      </Link>
+    </GrowingPicture>
   );
 }
 

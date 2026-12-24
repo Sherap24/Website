@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Shell } from '@/components/site/Shell';
+import { GrowingPicture } from '@/components/work/GrowingPicture';
 import { pageMetadata } from '@/content/pageMetadata';
 import { researchEntries } from '@/content/research';
 
@@ -35,14 +36,18 @@ export default function ResearchPage() {
               </p>
             </div>
             <div className="md:col-span-6">
-              <Image
-                src={r.posterImage}
-                alt={`Poster: ${r.title}`}
-                width={r.posterSize[0]}
-                height={r.posterSize[1]}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="block h-auto w-full border border-pine/30"
-              />
+              <GrowingPicture path={`/research/${r.slug}`}>
+                <Link href={`/research/${r.slug}`} tabIndex={-1} className="block">
+                  <Image
+                    src={r.posterImage}
+                    alt={`Poster: ${r.title}`}
+                    width={r.posterSize[0]}
+                    height={r.posterSize[1]}
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="block h-auto w-full border border-pine/30"
+                  />
+                </Link>
+              </GrowingPicture>
             </div>
           </li>
         ))}
