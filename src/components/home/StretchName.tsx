@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
+import { BLAST_EVENT, type Blast } from '@/components/fx/rasengan';
 
 /** Archivo's width axis: its two ends and the drawn width between them. Advances are linear between these. */
 const WIDTHS = [62, 100, 125] as const;
@@ -9,6 +10,8 @@ const SLACK = 0.35;
 /** How far either side of the finger may be squeezed or stretched. */
 const LIMIT = 0.62;
 const SPRING = { stiffness: 260, damping: 11 };
+/** Looser, so letters hang in the air before a blast lets them back */
+const THROWN = { stiffness: 62, damping: 6.5 };
 
 type Letter = { el: HTMLElement; left: number; advances: number[] };
 type Grab = { letters: Letter[]; width: number; at: number; startX: number; reach: number };
@@ -35,7 +38,8 @@ function advanceAt(advances: number[], width: number) {
 /**
  * The cover name as a piece of elastic. Drag it sideways and letters ahead of the pointer narrow while those
  * behind it widen, then it springs back. The type's own width axis does the work, as it does in the forecast
- * game below; only a pull past the widest drawing stretches the shapes themselves.
+ * game below; only a pull past the widest drawing stretches the shapes themselves. A Rasengan that lands on
+ * it scatters the letters, which spring back the same way.
  */
 export function StretchName({ children }: { children: string }) {
   const name = useRef<HTMLSpanElement>(null);
@@ -44,7 +48,6 @@ export function StretchName({ children }: { children: string }) {
   const pull = useRef({ x: 0, velocity: 0, time: 0 });
   const frame = useRef(0);
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const measure = (clientX: number): Grab => {
     const els = [...name.current!.children] as HTMLElement[];
@@ -86,15 +89,63 @@ export function StretchName({ children }: { children: string }) {
     }
   };
 
-  const rest = () => {
-    grab.current?.letters.forEach(({ el }) => {
+  const rest = useCallback(() => {
+    ([...(name.current?.children ?? [])] as HTMLElement[]).forEach((el) => {
       el.style.fontStretch = '';
       el.style.transform = '';
     });
     if (name.current) name.current.style.width = '';
     grab.current = null;
     pull.current = { x: 0, velocity: 0, time: 0 };
-  };
+  }, []);
+
+  useEffect(() => {
+    const scatter = (e: Event) => {
+      const { x, y, power } = (e as CustomEvent<Blast>).detail;
+      if (reducedMotion()) return;
+      cancelAnimationFrame(frame.current);
+      held.current = false;
+      rest();
+      const size = name.current!.offsetHeight;
+      const letters = ([...name.current!.children] as HTMLElement[]).map((el) => {
+        const box = el.getBoundingClientRect();
+        const dx = box.left + box.width / 2 - x;
+        const dy = box.top + box.height / 2 - y - size * (0.1 + Math.random() * 0.5);
+        const far = Math.hypot(dx, dy) || 1;
+        const speed = (size * 9 * power) / (1 + far / (size * 2));
+        const turn = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 260) * power;
+        // Sideways, up or down, and round: each a [position, velocity] on its own spring
+        return { el, box, springs: [[0, (dx / far) * speed], [0, (dy / far) * speed], [0, turn]] };
+      });
+      let last = performance.now();
+      const fly = (time: number) => {
+        let moving = false;
+        for (const { el, box, springs } of letters) {
+          for (const s of springs) {
+            for (let left = Math.min((time - last) / 1000, 0.05); left > 0; left -= 0.004) {
+              const dt = Math.min(left, 0.004);
+              s[1] += (-THROWN.stiffness * s[0] - THROWN.damping * s[1]) * dt;
+              s[0] += s[1] * dt;
+            }
+            if (Math.abs(s[0]) > 0.4 || Math.abs(s[1]) > 6) moving = true;
+          }
+          const [[dx], [dy], [turn]] = springs;
+          const cx = box.width / 2;
+          const cy = box.height / 2;
+          el.style.transform = `translate(${dx + cx}px, ${dy + cy}px) rotate(${turn}deg) translate(${-cx}px, ${-cy}px)`;
+        }
+        last = time;
+        if (!moving) return rest();
+        frame.current = requestAnimationFrame(fly);
+      };
+      frame.current = requestAnimationFrame(fly);
+    };
+    window.addEventListener(BLAST_EVENT, scatter);
+    return () => {
+      window.removeEventListener(BLAST_EVENT, scatter);
+      cancelAnimationFrame(frame.current);
+    };
+  }, [rest]);
 
   const spring = (time: number) => {
     const p = pull.current;
@@ -142,6 +193,7 @@ export function StretchName({ children }: { children: string }) {
     <span
       ref={name}
       aria-hidden
+      data-rasengan-target
       className="stretch-name"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

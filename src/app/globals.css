@@ -388,6 +388,33 @@
   transform: translate(-50%, -50%);
   pointer-events: auto;
 }
+.ball-note {
+  position: absolute;
+  left: 70%;
+  bottom: 24%;
+  width: min-content;
+  padding: 0.2rem 0.4rem;
+  /* Disappears into the sky, and keeps the words readable where they cross onto the grass */
+  background: var(--pink);
+  line-height: 1.15;
+  transform: rotate(-4deg);
+  transition: opacity 150ms;
+}
+.ball-note svg {
+  width: 1.5rem;
+  height: 2.1rem;
+  margin: 0.2rem 0 0 0.4rem;
+}
+@media (min-width: 768px) {
+  .ball-note {
+    left: 78%;
+    bottom: 25%;
+    width: max-content;
+  }
+}
+.charge[data-holding] + .ball-note {
+  opacity: 0;
+}
 @media (min-width: 768px) {
   .cover-inner {
     /* The name fills the width unless the window is too short for it */
@@ -643,6 +670,37 @@
 }
 
 /* ── Rasengan easter egg ─────────────────────────────────── */
+.rasengan-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rasengan-word {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 91;
+  color: #fff;
+  font-size: clamp(3.2rem, 12.5vw, 12rem);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: rasengan-word 1.9s linear both;
+}
+@keyframes rasengan-word {
+  0%, 9% { opacity: 0; font-stretch: 62%; transform: translateY(-50%) scale(0.3); animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1); }
+  26% { opacity: 1; font-stretch: 125%; transform: translateY(-50%); }
+  72% { opacity: 1; font-stretch: 125%; }
+  100% { opacity: 0; font-stretch: 125%; transform: translateY(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still, instead of an instantly finished fade */
+  .rasengan-word { top: 50% !important; animation-name: none !important; }
+}
 .charge {
   position: relative;
   cursor: pointer;
@@ -654,89 +712,6 @@
 }
 .charge-note {
   min-height: 2.75rem;
-}
-.charge-orb {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: block;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0.1);
-  transition:
-    transform 250ms ease-in,
-    opacity 250ms ease-in;
-}
-/* Above the words, where a thumb doesn't cover it */
-.charge-note .charge-orb {
-  top: -3.5rem;
-}
-.charge:not([data-charge='idle']) .charge-orb {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(0.8);
-  transition:
-    transform 800ms var(--ease-out),
-    opacity 100ms;
-}
-.charge[data-charge='charged'] .charge-orb {
-  transform: translate(-50%, -50%) scale(0.95);
-  transition: transform 180ms var(--ease-out);
-}
-.rasengan-burst {
-  animation: rasengan-life 2.2s ease-in-out both;
-}
-.rasengan-disc {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  width: min(26rem, 88vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--pine);
-  color: #fff;
-}
-.rasengan-orb {
-  display: block;
-  position: relative;
-  width: 9rem;
-  height: 9rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fafcff 0%, #96d7f5 42%, transparent 72%);
-}
-.rasengan-ring {
-  position: absolute;
-  inset: 0.6rem;
-  border-radius: 50%;
-  border: 3px solid rgb(220 240 255 / 0.8);
-  border-right-color: transparent;
-  border-bottom-color: transparent;
-}
-.rasengan-ring--2 {
-  inset: 1.6rem;
-  border-width: 2px;
-}
-.rasengan-ring--3 {
-  inset: -0.4rem;
-  border-width: 2px;
-  border-left-color: transparent;
-}
-@keyframes rasengan-life {
-  0% { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.4); }
-  15% { opacity: 1; transform: scale(1); }
-  80% { opacity: 1; }
-  100% { opacity: 0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes rasengan-spin {
-    to { transform: rotate(360deg); }
-  }
-  .rasengan-ring { animation: rasengan-spin 0.5s linear infinite; }
-  .rasengan-ring--2 { animation-duration: 0.35s; animation-direction: reverse; }
-  .rasengan-ring--3 { animation-duration: 0.8s; }
-}
-@media (prefers-reduced-motion: reduce) {
-  /* A still burst instead of an instantly finished fade */
-  .rasengan-burst { animation-name: none !important; }
 }
 
 @media print {

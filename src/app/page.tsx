@@ -67,7 +67,14 @@ export default function HomePage() {
                 draggable={false}
                 className="h-full w-full max-w-none"
               />
-              <ChargeRasengan label="Football: hold to charge a Rasengan" className="cover-ball" />
+              <ChargeRasengan label="Football: hold to charge a Rasengan, let go to smash" className="cover-ball" />
+              <p className="ball-note ui" aria-hidden>
+                Hold, <span className="whitespace-nowrap">let go,</span> <br className="max-md:hidden" />
+                smash!
+                <svg viewBox="0 0 24 34" fill="none" stroke="currentColor" strokeWidth="2.5" className="block">
+                  <path d="M19 2C20 14 15 24 5 31M5 31l1.5-10M5 31l10-2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </p>
             </div>
           </div>
         </section>

@@ -29,7 +29,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             <a href={personal.resumePath}>Résumé (PDF)</a>
           </p>
           <p className="keyboard-only">{footer.buildNote}</p>
-          <ChargeRasengan className="touch-only charge-note">{footer.touchNote}</ChargeRasengan>
+          <ChargeRasengan lift={96} className="touch-only charge-note">{footer.touchNote}</ChargeRasengan>
         </div>
       </div>
     </footer>

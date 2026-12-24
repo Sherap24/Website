@@ -1,80 +1,78 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BLAST_EVENT, createRasengan, type Blast, type Rasengan } from './rasengan';
 
 const SECRET = 'rasengan';
-const DURATION = 2200;
-const EVENT = 'rasengan';
+const WORD_MS = 1900;
 
-type Point = { x: number; y: number };
+let stage: Rasengan | null = null;
+/** The one Rasengan on the page, once it is ready. */
+export const getRasengan = () => stage;
 
-/** Set one off from a point on screen. It grows from there to the middle of the window. */
-export const fireRasengan = (from: Point) => window.dispatchEvent(new CustomEvent<Point>(EVENT, { detail: from }));
-
-export function RasenganOrb() {
-  return (
-    <span className="rasengan-orb" aria-hidden>
-      <span className="rasengan-ring" />
-      <span className="rasengan-ring rasengan-ring--2" />
-      <span className="rasengan-ring rasengan-ring--3" />
-    </span>
-  );
+/** The whole page takes the hit, then settles. */
+function shake(power: number) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const far = 9 * power;
+  const steps = Array.from({ length: 9 }, (_, i) => {
+    const left = (1 - i / 8) ** 2 * far;
+    const angle = i * 2.4;
+    const x = Math.cos(angle) * left;
+    const y = -Math.abs(Math.sin(angle) * left);
+    // Upwards only, and a touch wider, so the edges of the page never show
+    return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scaleX(${1 + (2 * left) / window.innerWidth})` };
+  });
+  document.getElementById('main-content')?.animate(steps, { duration: 480, easing: 'linear' });
 }
 
 /**
- * Type "rasengan" anywhere (outside form fields), or charge one with ChargeRasengan, for a spinning
- * chakra sphere.
- * Pure CSS animation, cleared by a timer, so it always disappears even if the tab
- * is throttled or the word is typed again mid-burst.
+ * Hold the football or the footer hint (ChargeRasengan), or type "rasengan" anywhere outside a form field.
+ * The word is cleared by a timer, so it always goes away even if the tab is throttled.
  */
 export function RasenganEasterEgg() {
-  const [burst, setBurst] = useState<{ id: number; from?: Point } | null>(null);
-  const buffer = useRef('');
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [blast, setBlast] = useState<(Blast & { id: number }) | null>(null);
 
   useEffect(() => {
-    const show = (from?: Point) => {
-      clearTimeout(timer.current);
-      setBurst({ id: Date.now(), from }); // new key restarts the animation
-      timer.current = setTimeout(() => setBurst(null), DURATION);
-    };
-    const onFire = (e: Event) => show((e as CustomEvent<Point>).detail);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let typed = '';
+    const rasengan = createRasengan(canvas.current!, (hit) => {
+      clearTimeout(timer);
+      setBlast({ ...hit, id: Date.now() });
+      timer = setTimeout(() => setBlast(null), WORD_MS);
+      shake(hit.power);
+      window.dispatchEvent(new CustomEvent<Blast>(BLAST_EVENT, { detail: hit }));
+    });
+    stage = rasengan;
+
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.key.length !== 1) return;
-      buffer.current = (buffer.current + e.key.toLowerCase()).slice(-SECRET.length);
-      if (buffer.current !== SECRET) return;
-      buffer.current = '';
-      show();
+      typed = (typed + e.key.toLowerCase()).slice(-SECRET.length);
+      if (typed !== SECRET) return;
+      typed = '';
+      rasengan.perform();
     };
     window.addEventListener('keydown', onKey);
-    window.addEventListener(EVENT, onFire);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener(EVENT, onFire);
-      clearTimeout(timer.current);
+      clearTimeout(timer);
+      rasengan.destroy();
+      stage = null;
     };
   }, []);
 
-  if (burst === null) return null;
-  const { id, from } = burst;
-  const origin = from && {
-    '--from-x': `${from.x - window.innerWidth / 2}px`,
-    '--from-y': `${from.y - window.innerHeight / 2}px`,
-  };
   return (
-    <div
-      key={id}
-      className="rasengan-burst pointer-events-none fixed inset-0 z-[90] grid place-items-center"
-      style={origin as CSSProperties}
-      role="status"
-      aria-live="polite"
-    >
-      <div className="rasengan-disc">
-        <RasenganOrb />
-        <p className="wide mt-6 text-4xl">Rasengan!</p>
+    <>
+      <canvas ref={canvas} hidden aria-hidden className="rasengan-stage no-print" />
+      <div role="status" className="no-print">
+        {blast && (
+          <p key={blast.id} className="rasengan-word wide" style={{ top: `${blast.y}px` }}>
+            Rasengan!
+          </p>
+        )}
       </div>
-    </div>
+    </>
   );
 }
