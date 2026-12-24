@@ -6,7 +6,7 @@ const BASE = 'https://www.asahilamasherpa.com';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const top = ['', '/research', '/projects', '/about', '/cv', '/contact'].map((path) => ({
+  const top = ['', '/research', '/projects', '/about', '/cv', '/contact', '/notadegen'].map((path) => ({
     url: `${BASE}${path}`,
     lastModified: now,
     changeFrequency: 'monthly' as const,

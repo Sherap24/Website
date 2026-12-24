@@ -37,6 +37,10 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The NotADegen front page is a plain static page in public/notadegen.
+  async rewrites() {
+    return [{ source: '/notadegen', destination: '/notadegen/index.html' }];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

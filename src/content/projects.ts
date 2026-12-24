@@ -180,6 +180,7 @@ export const projects: ProjectEntry[] = [
     ],
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
+    demo: '/notadegen',
     image: '/projects/notadegen/keeper.jpg',
     mediaCaption:
       'One forecast that missed. The Dixon-Coles model gave Newcastle 59%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast. The goalkeeper is from another match. Photo: "Alone" by Chris Eason on Flickr, CC BY 2.0, cropped with text added.',

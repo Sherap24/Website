@@ -78,6 +78,7 @@ export default function HomePage() {
                 </p>
                 <p className="links ui mt-3">
                   <Link href="/projects/notadegen">NotADegen case study</Link>
+                  {notadegen.demo && <a href={notadegen.demo}>Call more matches</a>}
                   <a href={notadegen.repo}>Code</a>
                 </p>
               </div>

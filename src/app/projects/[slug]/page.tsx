@@ -51,7 +51,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                 </p>
                 <p className="links ui mt-1">
                   {project.repo && <a href={project.repo}>Code on GitHub</a>}
-                  {project.demo && <a href={project.demo}>Live demo</a>}
+                  {project.demo && <a href={project.demo}>Try it yourself</a>}
                 </p>
               </div>
             </div>
