@@ -180,9 +180,9 @@ export const projects: ProjectEntry[] = [
     ],
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
-    image: '/projects/notadegen/forecast-table.png',
+    image: '/projects/notadegen/keeper.jpg',
     mediaCaption:
-      'One forecast that missed, shown with its result. Poisson and Dixon-Coles gave Newcastle about 60%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast.',
+      'One forecast that missed. The Dixon-Coles model gave Newcastle 59%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast. The goalkeeper is from another match. Photo: "Alone" by Chris Eason on Flickr, CC BY 2.0, cropped with text added.',
     disclaimer:
       'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
     relatedResearch: [],

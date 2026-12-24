@@ -114,8 +114,8 @@ export const rooms: Room[] = [
       project(
         'notadegen',
         [1590, 766],
-        `Football forecasts, scored after the match. Its team models beat the league average over ${notadegen.testMatches} Champions League games.`,
-        'The NotADegen dashboard showing four forecasts for Coventry City v Newcastle United',
+        `Football forecasts, scored after the match. Its team models beat the league average over ${notadegen.testMatches} Champions League games. Photo: Chris Eason, CC BY 2.0.`,
+        'A goalkeeper alone on the grass, with the words: It said Newcastle, 59%. Coventry won 4-1.',
       ),
       project(
         'jutsunami',
