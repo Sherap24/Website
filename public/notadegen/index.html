@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotADegen football forecasts</title>
+<meta name="description" content="Call ten Premier League matches against a statistical model, then replay one 10,000 times. A look back at October 2026. Research on paper, not betting advice.">
+<link rel="canonical" href="https://www.asahilamasherpa.com/notadegen">
+<meta property="og:title" content="It said Newcastle, 59%. Coventry won 4–1."><meta property="og:image" content="https://www.asahilamasherpa.com/projects/notadegen/keeper.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/notadegen/style.css"></head><body>
+<a class="skip" href="#ten">Skip to the matches</a>
+<header>
+  <img src="/notadegen/img/alone.jpg" width="1024" height="680" alt="A goalkeeper standing alone on a big empty stretch of grass" fetchpriority="high">
+  <nav aria-label="Main"><b>NotADegen</b><a href="#ten">Matches</a><a href="#again">Replay</a><a href="#models">Models</a><a href="#work">Does it work?</a></nav>
+  <h1>It said Newcastle, 59%.<br>Coventry won 4–1.</h1>
+</header>
+<main>
+<section class="wrap lead"><p>NotADegen gives every Premier League match a percentage, using nothing but past results. Then it gets marked. Some weeks that goes better than others.</p></section>
+
+<section class="wrap" id="ten">
+  <div class="top"><h2>Your turn</h2><p id="note"></p></div>
+  <div class="sheets" role="group" aria-label="Choose a set of matches" id="sheets"></div>
+  <ul id="list"></ul>
+  <div class="tally"><p id="tally" aria-live="polite"></p><button id="copy" hidden>Copy my score</button><button id="clear" hidden>Clear my picks</button></div>
+</section>
+
+<figure class="full net"><img src="/notadegen/img/net.jpg" width="1024" height="768" loading="lazy" alt="An amateur goalkeeper bends down inside his own net to collect the ball">
+<figcaption><h2>Pick that one out</h2><p>Liverpool v Burnley, January 2026. All three models gave Liverpool at least a 76% chance. It finished 1–1.</p></figcaption></figure>
+
+<section class="wrap again" id="again">
+  <div><h2>Same match, 10,000 times</h2>
+  <p>Ask the model for a score and it won’t give you one. It gives every score a chance. Here it plays the match 10,000 times, and each dot is one full-time result.</p>
+  <label for="pick">Match</label><select id="pick"></select><button id="run">Play it again</button>
+  <p id="odd" class="odd" aria-live="polite"></p>
+  <div id="split" class="split"></div></div>
+  <canvas id="cv" role="img" aria-label="Every full-time score, with one dot for each simulated match"></canvas>
+</section>
+
+<section class="wrap draws"><p class="huge">27%</p><div><h2>of 2025/26 matches were draws</h2><p>The models have never once made a draw the most likely result, in any Premier League season tested. On average they give it 22 to 24%, then back somebody to win.</p></div></section>
+
+<section class="wrap models" id="models">
+  <figure><img src="/notadegen/img/ball.jpg" width="1024" height="1024" loading="lazy" alt="Two men shoving an enormous inflatable football across a dry field"><figcaption>Not Dixon and Coles.</figcaption></figure>
+  <div><h2>Three models and a yardstick</h2>
+  <dl>
+    <dt>Poisson</dt><dd>Rates each team’s attack and defence, then works out how likely every score is.</dd>
+    <dt>Dixon-Coles</dt><dd>Poisson with a correction for low scores like 0–0 and 1–1. Named after the two statisticians who published it. This is “the model” everywhere on this page.</dd>
+    <dt>Elo</dt><dd>Borrowed from chess. Beat a good team and your rating climbs. Win big and it climbs further.</dd>
+    <dt>The league average</dt><dd>Says the same thing about every match. It knows nothing about the teams, and a model that can’t beat it isn’t worth having.</dd>
+  </dl></div>
+</section>
+
+<figure class="full stoke" id="work"><img src="/notadegen/img/pitch.jpg" width="1024" height="768" loading="lazy" alt="An empty football pitch under heavy grey cloud"><figcaption><h2>But can it do it on a cold, rainy night in Stoke?</h2><p>This isn’t Stoke. It isn’t even night.</p></figcaption></figure>
+<section class="wrap proof"><p class="answer">A bit, yes. On matches it hadn’t seen, the model forecast home, draw or away better than the league average did.</p>
+  <div id="ci"></div>
+  <div class="cols"><p>It has shown no reliable skill at total goals, or at whether both teams will score. It has never been tested against market prices.</p><p>The live record is ten matches, from 12 to 14 December 2026. That’s far too few to judge anyone, including you.</p></div>
+</section>
+</main>
+<footer class="wrap"><p>NotADegen is research on paper. It places no bets and gives no betting advice. It isn’t connected to the Premier League or any club. <a href="https://github.com/Sherap24/NotADegen">The code and the full methods are on GitHub</a>.</p>
+<p>Made by <a href="/">Asahi Lama Sherpa</a>. Read <a href="/projects/notadegen">the case study</a>.</p>
+<p>Results to 12 October 2026 come from openfootball (CC0).</p>
+<p>Photographs, cropped, used under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>: <a href="https://www.flickr.com/photos/mister-e/4946437998">Alone</a> by Chris Eason, <a href="https://www.flickr.com/photos/51572740@N07/15112602877">IMG_3445</a> by Spi Cgil Emilia-Romagna, <a href="https://www.flickr.com/photos/astrangelyisolatedplace/14991617911">The Planner Punt</a> by astrangelyisolatedplace, <a href="https://www.flickr.com/photos/ryanbowse/4288082345">Bentley sports field</a> by Ryan Bowse.</p></footer>
+<script src="/notadegen/data.js"></script><script src="/notadegen/app.js"></script></body></html>

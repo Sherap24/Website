@@ -32,6 +32,7 @@ export default function ProjectsPage() {
               <p className="ui mt-5">{p.statusLabel}</p>
               <p className="links ui mt-2">
                 <Link href={`/projects/${p.slug}`}>{p.title} case study</Link>
+                {p.demo && <a href={p.demo}>Try it yourself</a>}
                 {p.repo && <a href={p.repo}>Code</a>}
               </p>
             </div>
