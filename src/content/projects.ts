@@ -1,4 +1,5 @@
 import type { ProjectEntry } from './types';
+import { stats } from './stats';
 
 const gh = (repo: string) => `https://github.com/Sherap24/${repo}`;
 const blob = (repo: string, path: string) => `${gh(repo)}/blob/main/${path}`;
@@ -14,31 +15,31 @@ export const projects: ProjectEntry[] = [
     title: 'Basketball All Net AI',
     tagline: 'Film your shooting session. Get every shot back to review.',
     summary:
-      'Upload a phone video, confirm where the rim is, and get a list of your shots with a made, missed or uncertain call on each one. You can correct any call. It is a full product in beta: an Expo app for web and phone, a FastAPI backend, an analysis worker and a computer-vision pipeline. It is not publicly hosted yet.',
+      'Upload a phone video, confirm where the rim is, and get a list of your shots with a made, missed or uncertain call on each one. You can correct any call. It is in beta: an Expo app for web and phone, a FastAPI backend, an analysis worker and a computer-vision pipeline. It is not publicly hosted yet.',
     status: 'in-progress',
-    statusLabel: 'Beta · not publicly hosted',
-    category: 'Computer vision · Full-stack',
+    statusLabel: 'Beta, not publicly hosted',
+    category: 'Computer vision, Full-stack',
     year: '2026',
     tags: ['Expo / React Native', 'TypeScript', 'FastAPI', 'Python', 'RF-DETR', 'ONNX Runtime', 'MediaPipe Pose', 'OpenCV', 'Docker', 'GitHub Actions'],
     // Source: All-Net-AI/training/results/2026-12-18_trained_rfdetr.txt
     metrics: [
-      { label: 'Near-rim balls found', value: '55 of 59', note: 'Trained detector, 18 Dec 2026. Pretrained model: 41 of 59. Orange-colour baseline: 1 of 59.' },
+      { label: 'Near-rim balls found', value: `${stats.basketball.balls.found} of ${stats.basketball.balls.total}`, note: `Trained detector, 18 Dec 2026. Pretrained model: ${stats.basketball.balls.beforeTraining} of ${stats.basketball.balls.total}. Orange-color baseline: ${stats.basketball.balls.colorBaseline} of ${stats.basketball.balls.total}.` },
       { label: 'Wrong make/miss calls', value: '0', note: '19 real shots in three clips. Unclear shots are marked uncertain.' },
-      { label: 'Misses called "missed"', value: '9 of 11' },
-      { label: 'Makes called "made"', value: '0 of 8', note: 'The main open problem. Seven came out uncertain and one was not detected.' },
+      { label: 'Misses called "missed"', value: `${stats.basketball.misses.correct} of ${stats.basketball.misses.total}` },
+      { label: 'Makes called "made"', value: `${stats.basketball.makes.correct} of ${stats.basketball.makes.total}`, note: 'The main open problem. Seven came out uncertain and one was not detected.' },
     ],
     descriptor: 'Shot tracking from a phone video, app to model',
     glance: {
       contribution:
-        'Solo project, built with AI coding agents. AI-authored commits are labelled in the history. It covers the app, API, worker, vision pipeline, detector training and deployment setup.',
+        'Solo project, built with AI coding agents. AI-authored commits are labeled in the history. It covers the app, API, worker, vision pipeline, detector training and deployment setup.',
       evaluated:
         'On 18 December 2026: ball detection near the rim on 288 sampled frames, then make/miss calls on all 19 real shots in three practice clips. Same gym, one shooter, shots checked by an AI reviewer, rim confirmed by hand.',
       result:
-        'The trained detector found 55 of 59 near-rim balls. No make was called a miss or the reverse, and 9 of 11 misses were called correctly. But none of the 8 makes was called "made", so the app cannot count makes yet.',
+        `The trained detector found ${stats.basketball.balls.found} of ${stats.basketball.balls.total} near-rim balls. No make was called a miss or the reverse, and ${stats.basketball.misses.correct} of ${stats.basketball.misses.total} misses were called correctly. No make has been called "made" yet, so counting makes is the next job.`,
     },
     evidence: [
       { label: 'Trained model results (18 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-18_trained_rfdetr.txt'), external: true },
-      { label: 'Pretrained and colour baselines (17 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-17_pretrained_rfdetr_vs_hsv.txt'), external: true },
+      { label: 'Pretrained and color baselines (17 Dec 2026)', href: blob('All-Net-AI', 'training/results/2026-12-17_pretrained_rfdetr_vs_hsv.txt'), external: true },
       { label: 'API contract', href: blob('All-Net-AI', 'server/API.md'), external: true },
       { label: 'Deployment guide', href: blob('All-Net-AI', 'deploy/README.md'), external: true },
     ],
@@ -74,33 +75,32 @@ export const projects: ProjectEntry[] = [
       'Backend tests, the app type check and the web build run in CI on every push.',
     ],
     results: [
-      'Ball detection near the rim: 55 of 59 for the trained detector, against 41 of 59 for the same model before basketball training and 1 of 59 for the original orange-colour method.',
-      'Make/miss on 19 real shots: no wrong calls, 9 of 11 misses called correctly and 0 of 8 makes called "made". Eight shots were left uncertain.',
+      `Ball detection near the rim: ${stats.basketball.balls.found} of ${stats.basketball.balls.total} for the trained detector, against ${stats.basketball.balls.beforeTraining} of ${stats.basketball.balls.total} for the same model before basketball training and ${stats.basketball.balls.colorBaseline} of ${stats.basketball.balls.total} for the original orange-color method.`,
+      `Make/miss on 19 real shots: no wrong calls, ${stats.basketball.misses.correct} of ${stats.basketball.misses.total} misses called correctly and ${stats.basketball.makes.correct} of ${stats.basketball.makes.total} makes called "made". Eight shots were left uncertain.`,
       'Shot detection: 17 of 19 real shots found, 2 missed, and 11 false attempts from dribbling, walking and pump fakes. All 11 were marked uncertain, so none counted as a make or a miss.',
-      'Why makes fail: the ball is tracked well, but the scoring zone inside the rim is too narrow, so a ball dropping through the net can land just outside it. Simply widening the zone fixed some makes but lost correct misses, so the rule needs tuning on more labelled shots.',
+      'Why makes fail: the ball is tracked well, but the scoring zone inside the rim is too narrow, so a ball dropping through the net can land just outside it. Simply widening the zone fixed some makes but lost correct misses, so the rule needs tuning on more labeled shots.',
     ],
     limitations: [
       'The test is small: three clips from one gym with one shooter. It says little about other courts, balls or camera angles.',
-      'An AI reviewer checked the shots and labelled the near-rim balls from enlarged frames. No person has checked those labels yet.',
+      'An AI reviewer checked the shots and labeled the near-rim balls from enlarged frames. No person has checked those labels yet.',
       'The rim was confirmed by hand in every test. Automatic rim choice can fail when two hoops are in view.',
-      'The trained model file is not in the public repository, so a fresh build falls back to colour-based ball detection.',
+      'The trained model file is not in the public repository, so a fresh build falls back to color-based ball detection.',
       'Form measurements are 2D estimates from one camera, not biomechanics.',
-      'Next: tune the make rule, cut false attempts, and test on a separate labelled set with more courts and shooters.',
+      'Next: tune the make rule, cut false attempts, and test on a separate labeled set with more courts and shooters.',
     ],
-    role: 'Solo project, built with AI coding agents. AI-authored commits are labelled in the history.',
+    role: 'Solo project, built with AI coding agents. AI-authored commits are labeled in the history.',
     repo: gh('All-Net-AI'),
     video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
-    image: '/projects/basketball-all-net-ai/cover.jpg',
-    mediaCaption: 'Earlier version, before the trained detector. Do not rely on its on-screen make count.',
+    image: '/projects/basketball-all-net-ai/poster.png',
     demoCaption:
-      'This clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen.',
+      'The clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen.',
     gallery: [
-      { src: '/projects/basketball-all-net-ai/release_frame_shot_001.jpg', caption: 'Earlier version: a release frame with the rim area, scoring zone and path from hand to rim.' },
-      { src: '/projects/basketball-all-net-ai/movement_path.png', caption: 'Earlier version: where the shooter moved during the session.' },
+      { src: '/projects/basketball-all-net-ai/release_frame_shot_001.jpg', caption: 'Earlier version: a release frame with the rim area, scoring zone and path from hand to rim.', size: [848, 478] },
+      { src: '/projects/basketball-all-net-ai/movement_path.png', caption: 'Earlier version: where the shooter moved during the session.', size: [960, 720] },
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 0,
+    order: 1,
   },
   {
     slug: 'notadegen',
@@ -109,23 +109,23 @@ export const projects: ProjectEntry[] = [
     summary:
       'A forecasting lab for the Premier League and Champions League. It shows the chance of a home win, draw or away win from several models, records live forecasts before kickoff, and scores them after the match. It runs on my own computer, and it says where the models fail.',
     status: 'in-progress',
-    statusLabel: 'Version 1.0 · runs locally',
-    category: 'Forecasting · Sports analytics',
+    statusLabel: 'Version 1.0, runs locally',
+    category: 'Forecasting, Sports analytics',
     year: '2026',
     tags: ['Python 3.12', 'DuckDB', 'Poisson', 'Dixon-Coles', 'Elo', 'Streamlit', 'pytest', 'GitHub Actions'],
     // Source: NotADegen/docs/research/forecast_review_2026-12.md
     metrics: [
-      { label: 'Historical test: log-loss gain over baseline', value: '0.07 to 0.08', note: '376 Champions League matches, 2024/25 and 2025/26. Lower log loss means better probabilities.' },
+      { label: 'Historical test: log-loss gain over baseline', value: stats.notadegen.gain, note: `${stats.notadegen.testMatches} Champions League matches, 2024/25 and 2025/26. Lower log loss means better probabilities.` },
       { label: 'Live fixtures resolved by 16 Dec 2026', value: '10 of 15', note: 'Far too few to judge the models.' },
       { label: 'Reliable edge on total goals', value: 'None', note: 'No model reliably beats the league average.' },
       { label: 'Bets placed', value: '0', note: 'Paper only, by design.' },
     ],
-    descriptor: 'Match forecasting, scored in public',
+    descriptor: 'Football forecasts, scored after the match',
     glance: {
       contribution:
-        'Solo project, built with AI coding agents. Commits authored by Claude are labelled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast ledger and dashboard.',
+        'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast ledger and dashboard.',
       evaluated:
-        'Historical: 376 Champions League matches from 2024/25 and 2025/26, with the models frozen before the test. Live, counted separately: 15 Premier League fixtures forecast before kickoff, 10 of them resolved as of 16 December 2026.',
+        `Historical: ${stats.notadegen.testMatches} Champions League matches from 2024/25 and 2025/26, with the models frozen before the test. Live, counted separately: ${stats.notadegen.live.forecast} Premier League fixtures forecast before kickoff, ${stats.notadegen.live.resolved} of them resolved as of ${stats.notadegen.live.asOf}.`,
       result:
         'On the historical test, every team model beat a league-average baseline on win, draw or loss. The live record is too small for any conclusion, and scheduled collection had gaps.',
     },
@@ -165,9 +165,9 @@ export const projects: ProjectEntry[] = [
       'The planned public mode uses only openly licensed data and needs no API key.',
     ],
     results: [
-      'Historical, Champions League (376 matches, 2024/25 and 2025/26): log loss was 0.930 for Poisson and Dixon-Coles and 0.937 for Elo, against 1.009 for the baseline. Lower is better. The 95% intervals for the gains exclude zero.',
+      `Historical, Champions League (${stats.notadegen.testMatches} matches, 2024/25 and 2025/26): log loss was ${stats.notadegen.logLoss.poisson} for Poisson and Dixon-Coles and ${stats.notadegen.logLoss.elo} for Elo, against ${stats.notadegen.logLoss.baseline} for the baseline. Lower is better. The 95% intervals for the gains exclude zero.`,
       'Historical, Premier League (380 matches, 2025/26): Dixon-Coles scored 1.028 against 1.084 for the baseline. The gain was about half of what it was in 2023 to 2025.',
-      'Live (recorded from 9 December 2026): 15 Premier League fixtures forecast, 10 resolved as of 16 December. All 10 were played on 12 to 14 December, which is too few to conclude anything.',
+      `Live (recorded from 9 December 2026): ${stats.notadegen.live.forecast} Premier League fixtures forecast, ${stats.notadegen.live.resolved} resolved as of ${stats.notadegen.live.asOf}. All 10 were played on 12 to 14 December, which is too few to conclude anything.`,
       'No model reliably beats the league average on total goals or on whether both teams score.',
       'A second Champions League model looked better in validation, but the gain did not hold on the test set.',
     ],
@@ -178,17 +178,16 @@ export const projects: ProjectEntry[] = [
       'There is no comparison with betting-market odds, so no edge over the market is claimed.',
       'Next: close the collection gaps and wait for about 100 resolved fixtures per competition before judging the live record.',
     ],
-    role: 'Solo project, built with AI coding agents. Commits authored by Claude are labelled in the history; version 1.0 was merged as one combined commit.',
+    role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
-    image: '/projects/notadegen/dashboard.png',
+    image: '/projects/notadegen/forecast-table.png',
     mediaCaption:
       'One forecast that missed, shown with its result. Poisson and Dixon-Coles gave Newcastle about 60%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast.',
-    stamp: 'My lawyer told me: not official betting advice',
     disclaimer:
       'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
     relatedResearch: [],
     featured: true,
-    order: 1,
+    order: 0,
   },
   {
     slug: 'jutsunami',
@@ -198,7 +197,7 @@ export const projects: ProjectEntry[] = [
       'A local, real-time webcam demo that recognizes six anime-inspired moves (Shadow Clone, Rasengan, Chidori, Kamehameha, Unlimited Void, Gear Second) from MediaPipe landmarks, interpretable geometry and a temporal gate. Shadow clones are cut live from the camera feed and copy your moves. Every effect is drawn in code.',
     status: 'shipped',
     statusLabel: 'Open-source demo',
-    category: 'Computer vision · Human-computer interaction',
+    category: 'Computer vision, Human-computer interaction',
     year: '2026',
     tags: ['MediaPipe Holistic', 'OpenCV', 'Finite-state machines', 'Python', 'pytest', 'GitHub Actions'],
     metrics: [
@@ -227,7 +226,7 @@ export const projects: ProjectEntry[] = [
       'Scores are heuristic evidence, not calibrated probabilities, and are documented as such.',
       'Unknown is a first-class output: a frame with no score above threshold, or an ambiguous top two, never triggers.',
       'The Observation boundary keeps tracker objects out of recognition code, so a learned classifier could later implement the same Evidence interface once session-separated evaluation justifies it.',
-      'No franchise footage, art or music is used; effects are original and the project is labelled an independent educational fan project (MIT licensed).',
+      'No franchise footage, art or music is used; effects are original and the project is labeled an independent educational fan project (MIT licensed).',
     ],
     results: [
       'Automated tests cover every move, unknown and ambiguity rejection, stage ordering, cooldown, reset and serialization.',
@@ -248,15 +247,15 @@ export const projects: ProjectEntry[] = [
       evaluated:
         'Automated tests on synthetic landmarks, run in CI on Python 3.11 and 3.12. Live accuracy on real people has not been measured yet.',
       result:
-        "Recognizes six moves with explicit unknown rejection and runs at about 6 FPS end to end on the author's laptop CPU with live clones on.",
+        `Recognizes six moves, does nothing when it is unsure, and runs at about ${stats.jutsunami.fps} FPS end to end on my laptop CPU with live clones on.`,
     },
     repo: gh('Jutsunami'),
-    image: '/projects/jutsunami/preview.jpg',
+    image: '/projects/jutsunami/poster.png',
     video: '/projects/jutsunami/demo.mp4',
     gallery: [
-      { src: '/projects/jutsunami/clones-rasengan.gif', caption: 'Shadow clones cut from the live feed, mid-Rasengan.', alt: 'Shadow clones performing a Rasengan' },
-      { src: '/projects/jutsunami/kamehameha.gif', caption: 'Charge-then-release Kamehameha, gated in time.', alt: 'Kamehameha effect' },
-      { src: '/projects/jutsunami/two-jutsu.gif', caption: 'Two jutsus chained back to back.', alt: 'Two chained jutsu effects' },
+      { src: '/projects/jutsunami/clones-rasengan-duo.jpg', caption: 'Shadow clones cut from the live feed, mid-Rasengan.', alt: 'Shadow clones performing a Rasengan', video: '/projects/jutsunami/clones-rasengan.mp4' },
+      { src: '/projects/jutsunami/kamehameha-duo.jpg', caption: 'Charge-then-release Kamehameha, gated in time.', alt: 'Kamehameha effect', video: '/projects/jutsunami/kamehameha.mp4' },
+      { src: '/projects/jutsunami/two-jutsu-duo.jpg', caption: 'Two jutsus chained back to back.', alt: 'Two chained jutsu effects', video: '/projects/jutsunami/two-jutsu.mp4' },
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
@@ -271,7 +270,7 @@ export const projects: ProjectEntry[] = [
       'A webcam computer-vision system with three modes: match a face against a private enrollment folder, find an object from a reference image, or find an object from a text description. Weak or ambiguous matches are shown as Unknown.',
     status: 'shipped',
     statusLabel: 'Course project, refactored',
-    category: 'Computer vision · Multimodal retrieval',
+    category: 'Computer vision, Multimodal retrieval',
     year: '2025',
     tags: ['YOLO', 'VGG-Face', 'DETR', 'OpenCLIP', 'PyTorch', 'TensorFlow', 'pytest'],
     metrics: [
@@ -325,7 +324,7 @@ export const projects: ProjectEntry[] = [
       'A probabilistic match and tournament predictor that combines historical international results, calibrated team-strength ratings and Monte Carlo simulation to produce win probabilities and tournament forecasts.',
     status: 'shipped',
     statusLabel: 'Competition entry',
-    category: 'Probabilistic modeling · Sports analytics',
+    category: 'Probabilistic modeling, Sports analytics',
     year: '2024-2025',
     tags: ['Python', 'Monte Carlo', 'Probabilistic modeling', 'Calibration'],
     metrics: [
@@ -364,7 +363,7 @@ export const projects: ProjectEntry[] = [
       'Processes 1,000+ financial articles per day and retrieves relevant stories in under a second using embeddings and similarity search.',
     status: 'shipped',
     statusLabel: 'Working system',
-    category: 'NLP · Information retrieval',
+    category: 'NLP, Information retrieval',
     year: '2024-2025',
     tags: ['NLP', 'Embeddings', 'FAISS', 'spaCy', 'Python'],
     metrics: [
@@ -374,7 +373,7 @@ export const projects: ProjectEntry[] = [
     problem: 'High-volume news streams bury relevant signals; keyword search misses semantically related stories.',
     approach: [
       'Ingest and clean articles, extract entities with spaCy.',
-      'Embed articles and index them for approximate nearest-neighbour search with FAISS.',
+      'Embed articles and index them for approximate nearest-neighbor search with FAISS.',
       'Return semantically similar stories for a query in under a second.',
     ],
     architecture: [
@@ -385,7 +384,7 @@ export const projects: ProjectEntry[] = [
     ],
     decisions: ['Use vector search rather than keyword matching so related stories surface without shared terms.'],
     results: ['Handles 1,000+ articles per day with retrieval under one second.'],
-    limitations: ['Retrieval quality was judged qualitatively; a labelled relevance benchmark is future work.'],
+    limitations: ['Retrieval quality was judged qualitatively; a labeled relevance benchmark is future work.'],
     role: 'Sole developer.',
     repo: '', // gh('quickquant') returns 404: repo is private or missing
     image: '/projects/quickquant.png',

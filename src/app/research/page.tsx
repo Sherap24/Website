@@ -1,60 +1,52 @@
-import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { Shell } from '@/components/site/Shell';
+import { pageMetadata } from '@/content/pageMetadata';
 import { researchEntries } from '@/content/research';
-import { ResearchIndex } from '@/components/research/ResearchIndex';
-import { Arrow } from '@/components/Arrow';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Research',
   description:
     'Undergraduate research in particle-physics event classification, sleep EEG analysis, and vision-based activity recognition.',
-};
+  path: '/research',
+});
 
 export default function ResearchPage() {
-  const methods = Array.from(new Set(researchEntries.flatMap((e) => e.tags))).sort();
   return (
-    <div className="container-custom py-12">
-      <header className="max-w-3xl">
-        <p className="font-display text-lg text-chakra">Research</p>
-        <h1 className="heading-display mt-3 text-4xl font-bold md:text-5xl">
-          Questions first, then methods.
-        </h1>
-        <p className="mt-5 text-lg text-[rgb(var(--color-text-secondary))]">
-          Three undergraduate research projects across physics, biosignals, and computer vision.
-          Each starts with a concrete question, uses interpretable methods where possible, and
-          reports limitations alongside results. Every project below was presented as a poster;
-          none is claimed as peer-reviewed.
+    <Shell current="/research">
+      <header className="wrap pb-10 pt-10 md:pb-14 md:pt-16">
+        <h1 className="wide size-title">Research</h1>
+        <p className="lead mt-6 max-w-[46ch]">
+          Three undergraduate posters in construction, physics and sleep science. All were presented at Mississippi
+          State; none is peer-reviewed.
         </p>
       </header>
-
-      <section className="mt-10" aria-labelledby="research-list">
-        <h2 id="research-list" className="sr-only">
-          Research projects
-        </h2>
-        <ResearchIndex entries={researchEntries} />
-      </section>
-
-      <section className="mt-16 card p-6 md:p-8" aria-labelledby="methods-strip">
-        <h2 id="methods-strip" className="text-xl font-bold">
-          Methods across my work
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-[rgb(var(--color-text-secondary))]">
-          The same toolkit shows up in research and in engineering projects.
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {methods.map((m) => (
-            <li
-              key={m}
-              className="rounded-full border border-[rgb(var(--color-border))] px-3 py-1.5 text-sm text-[rgb(var(--color-text-secondary))]"
-            >
-              {m}
-            </li>
-          ))}
-        </ul>
-        <Link href="/projects" className="link-primary mt-5 inline-block text-sm font-medium">
-          See these methods in engineering projects <Arrow />
-        </Link>
-      </section>
-    </div>
+      <ol className="wrap pb-20 md:pb-28">
+        {researchEntries.map((r) => (
+          <li key={r.slug} className="grid gap-x-6 gap-y-6 border-t-[3px] border-pine py-10 md:grid-cols-12 md:py-14">
+            <div className="md:col-span-6 md:pr-8">
+              <h2 className="statement">
+                <Link href={`/research/${r.slug}`}>{r.shortTitle}</Link>
+              </h2>
+              <p className="lead mt-5">{r.question}</p>
+              <p className="mt-5">{r.finding}</p>
+              <p className="ui mt-5">
+                With {r.mentors.map((m) => m.name).join(' and ')}, {r.period ?? r.year}
+              </p>
+            </div>
+            <div className="md:col-span-6">
+              <Image
+                src={r.posterImage}
+                alt={`Poster: ${r.title}`}
+                width={r.posterSize[0]}
+                height={r.posterSize[1]}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="block h-auto w-full border border-pine/30"
+              />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Shell>
   );
 }

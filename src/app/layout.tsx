@@ -1,20 +1,22 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Anton, JetBrains_Mono } from 'next/font/google';
+import { Archivo, STIX_Two_Text } from 'next/font/google';
 import './globals.css';
-import { ThemeProvider } from '@/components/ThemeProvider';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
 import { RasenganEasterEgg } from '@/components/fx/RasenganEasterEgg';
 import { siteData } from '@/content/siteData';
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' });
-const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-display', display: 'swap' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+/** The width axis is used throughout: wider type means a bigger share or a stronger result. */
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
+const stix = STIX_Two_Text({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  variable: '--font-stix',
+  display: 'swap',
+});
 
 const SITE_URL = 'https://www.asahilamasherpa.com';
 const TITLE = `${siteData.personal.name} | ${siteData.personal.role}`;
 const DESCRIPTION =
-  'ML & full-stack engineer studying CS + Math at Mississippi State. Projects in computer vision and football forecasting, three research posters and one very serious anime jutsu detector.';
+  'Computer science and math student at Mississippi State who builds and tests machine learning systems: football forecasting, basketball shot tracking, a webcam gesture demo and three research posters.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -55,8 +57,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0d0f16',
-  colorScheme: 'dark',
+  themeColor: '#f4b6cd',
+  colorScheme: 'light',
 };
 
 const personJsonLd = {
@@ -68,42 +70,26 @@ const personJsonLd = {
   jobTitle: siteData.personal.role,
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
-  knowsAbout: ['Machine learning', 'Computer vision', 'Biosignal analysis', 'Probabilistic modeling', 'Scientific data analysis'],
+  knowsAbout: [
+    'Machine learning',
+    'Computer vision',
+    'Biosignal analysis',
+    'Probabilistic modeling',
+    'Scientific data analysis',
+  ],
   sameAs: [siteData.personal.github, siteData.personal.linkedin],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} ${anton.variable} ${mono.variable}`}>
-        <ThemeProvider
-          attribute="data-theme"
-          defaultTheme="night"
-          forcedTheme="night"
-          themes={['night']}
-          enableSystem={false}
-          storageKey="portfolio-theme"
-        >
-          <a href="#main-content" className="skip-link">
-            Skip to content
-          </a>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-          />
-          <div className="flex flex-col min-h-screen">
-            <Navbar />
-            <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
-              {children}
-            </main>
-            <Footer />
-          </div>
-          <RasenganEasterEgg />
-        </ThemeProvider>
+    <html lang="en">
+      <body className={`${archivo.variable} ${stix.variable}`}>
+        <a href="#main-content" className="skip-link ui">
+          Skip to content
+        </a>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+        {children}
+        <RasenganEasterEgg />
       </body>
     </html>
   );

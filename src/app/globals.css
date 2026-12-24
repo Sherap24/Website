@@ -2,104 +2,90 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Flat ink, one cut-out photograph, and one typeface whose width carries meaning.
+ * Every section sits on a "ground"; text and rules take their colour from it. The dark grounds
+ * are complementary pairs from the colour wheel: green and pink, blue and orange, purple and yellow.
+ */
+
 @layer base {
-  /* Night — default constellation palette */
-  [data-theme='night'],
-  :root:not([data-theme]) {
-    /* Season Arc palette: night ink, warm paper, ball-orange chakra, one cool ki note */
-    --color-bg-primary: 13 15 22;
-    --color-bg-secondary: 21 24 34;
-    --color-text-primary: 244 240 230;
-    --color-text-secondary: 170 172 182;
-    --color-border: 52 56 70;
-    --color-engineer: 255 122 36;
-    --color-teammate: 232 190 92;
-    --color-research: 132 160 220;
-    --color-leadership: 111 165 142;
-    --color-accent: 255 122 36;
-    --color-accent-dark: 226 98 18;
-    --color-chakra: 255 122 36;
-    --color-ki: 110 196 232;
-    --space-section: clamp(5rem, 10vw, 8.5rem);
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  :root {
+    --pine: #0b3b2e;
+    --pink: #f4b6cd;
+    --navy: #16265c;
+    --orange: #ffa35c;
+    --plum: #3b1757;
+    --yellow: #f7e072;
+    --ground: #fff;
+    --ink: var(--pine);
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  /* Evening theme — disabled for V2 (night only). Re-enable with ThemeToggle + themes array.
-  [data-theme='evening'] {
-    --color-bg-primary: 244 234 220;
-    --color-bg-secondary: 236 220 200;
-    --color-text-primary: 39 35 31;
-    --color-text-secondary: 111 102 93;
-    --color-border: 200 188 172;
-    --color-engineer: 185 95 77;
-    --color-teammate: 185 136 61;
-    --color-research: 105 113 173;
-    --color-leadership: 93 141 120;
-    --color-accent: 185 95 77;
-    --color-accent-dark: 160 78 62;
-  }
-  */
-
-  * {
-    @apply border-border;
+  html {
+    scroll-padding-top: 1.5rem;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 
-  html,
   body {
-    overflow-x: clip;
+    margin: 0;
+    background: #fff;
+    color: var(--pine);
+    font-family: var(--font-stix), Georgia, serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-optical-sizing: auto;
   }
 
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+  @media (min-width: 768px) {
+    body {
+      font-size: 1.1875rem;
+    }
   }
 
-  html {
-    color-scheme: dark;
-    scrollbar-color: rgb(var(--color-border)) rgb(var(--color-bg-primary));
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-archivo), Arial, sans-serif;
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 
   ::selection {
-    background: rgb(var(--color-accent));
-    color: rgb(13 15 22);
+    background: var(--pine);
+    color: var(--pink);
   }
 
-  input,
-  textarea {
-    caret-color: rgb(var(--color-chakra));
-  }
-
-  body {
-    @apply bg-[rgb(var(--color-bg-primary))] text-[rgb(var(--color-text-primary))];
-  }
-
-  *:focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
-  }
-
-  .skip-link {
-    position: absolute;
-    left: 1rem;
-    top: -4rem;
-    z-index: 100;
-    padding: 0.6rem 1rem;
-    border-radius: 0.5rem;
-    background: rgb(var(--color-accent));
-    color: #fff;
-    font-weight: 600;
-    transition: top 0.15s ease;
-  }
-  .skip-link:focus {
-    top: 1rem;
+  :is(.on-pine, .on-navy, .on-plum) ::selection {
+    background: var(--ink);
+    color: var(--ground);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    html,
-    body,
     *,
     *::before,
     *::after {
@@ -110,300 +96,574 @@
   }
 }
 
+/* Outside a layer because class names are built from content, where Tailwind can't see them. */
+/* A ground sets two colours; everything inside it draws with them. */
+.on-white,
+.on-pink,
+.on-pine,
+.on-navy,
+.on-plum {
+  background: var(--ground);
+  color: var(--ink);
+}
+.on-white {
+  --ground: #fff;
+  --ink: var(--pine);
+}
+.on-pink {
+  --ground: var(--pink);
+  --ink: var(--pine);
+}
+.on-pine {
+  --ground: var(--pine);
+  --ink: var(--pink);
+}
+.on-navy {
+  --ground: var(--navy);
+  --ink: var(--orange);
+}
+.on-plum {
+  --ground: var(--plum);
+  --ink: var(--yellow);
+}
+
 @layer components {
-  .container-custom {
-    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  .wrap {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
   }
 
-  /* Underline draws in from the left on hover */
-  .link-primary {
-    @apply font-medium text-accent;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
-    background-size: 35% 2px;
-    padding-bottom: 2px;
-    transition: background-size 280ms var(--ease-out), color 160ms ease;
-  }
-  .link-primary:hover {
-    background-size: 100% 2px;
+  .band {
+    padding-block: 4rem;
   }
 
-  /* Comic-panel button: lifts on hover, gets pushed into the page on press */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2;
-    @apply px-6 py-3 rounded-lg font-semibold;
-    @apply bg-accent text-[rgb(var(--color-bg-primary))];
-    box-shadow: 4px 4px 0 rgb(var(--color-text-primary) / 0.9);
-    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-  .btn-primary:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 rgb(var(--color-text-primary) / 0.9);
-  }
-  .btn-primary:active {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0 rgb(var(--color-text-primary) / 0.9);
-    transition-duration: 80ms;
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+    .band {
+      padding-block: 5.25rem;
+    }
   }
 
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2;
-    @apply px-6 py-3 rounded-lg font-medium;
-    @apply bg-transparent text-[rgb(var(--color-text-primary))];
-    @apply border-2 border-[rgb(var(--color-text-primary)/0.85)];
-    transition: transform 160ms var(--ease-out), border-color 160ms ease, color 160ms ease;
+  /* Archivo, wide and heavy. Reserved for names and results. */
+  .wide {
+    font-family: var(--font-archivo), Arial, sans-serif;
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
   }
-  .btn-secondary:hover {
-    @apply border-accent text-accent;
+
+  .size-title {
+    font-size: clamp(2.3rem, 9vw, 8.25rem);
   }
-  .btn-secondary:active {
+
+  .size-section {
+    font-size: clamp(2.3rem, 6.2vw, 5.5rem);
+  }
+
+  .statement {
+    font-family: var(--font-archivo), Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.7rem, 3.2vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    font-size: clamp(1.25rem, 1.9vw, 1.6875rem);
+    line-height: 1.32;
+  }
+
+  .ui {
+    font-family: var(--font-archivo), Arial, sans-serif;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .caption {
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .measure {
+    max-width: 62ch;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.7rem 1.5rem;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--ground);
+    font-family: var(--font-archivo), Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:active {
     transform: scale(0.97);
   }
-
-  /* Arrow nudges in the direction it points */
-  .arrow-nudge {
-    transition: transform 200ms var(--ease-out);
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
-  :is(a, button):hover > .arrow-nudge--right {
-    transform: translateX(3px);
-  }
-  :is(a, button):hover > .arrow-nudge--down {
-    transform: translateY(3px);
-  }
-  :is(a, button):hover > .arrow-nudge--left {
-    transform: translateX(-3px);
-  }
-  :is(a, button):hover > .arrow-nudge--out {
-    transform: translate(2px, -2px);
-  }
-
-  .card {
-    @apply bg-[rgb(var(--color-bg-secondary))] rounded-xl;
-    @apply border border-[rgb(var(--color-border))];
-    transition: transform 200ms var(--ease-out), border-color 160ms ease;
-  }
-
-  .card-hover:hover {
-    @apply border-accent;
-    transform: translateY(-2px);
-  }
-
-  .heading-display {
-    font-family: var(--font-display), Impact, sans-serif;
-    font-weight: 400;
-    line-height: 1.04;
-    letter-spacing: 0.005em;
-    overflow-wrap: break-word;
-    min-width: 0;
-  }
-
-  .section-atmosphere {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  @media print {
-    nav[aria-label='Primary'],
-    footer,
-    .skip-link {
-      display: none !important;
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      background: transparent;
+      color: var(--ink);
     }
-    body {
-      background: #fff !important;
-      color: #000 !important;
-    }
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+  }
+  .links a,
+  .links button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .text-button {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .prose-list > li + li {
+    margin-top: 0.7em;
+  }
+  .prose-list {
+    list-style: disc;
+    padding-left: 1.1em;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -5rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    color: var(--pine);
+  }
+  .skip-link:focus {
+    top: 1rem;
   }
 }
 
-/* ───────────── Season Arc: anime title cards × match-day sport ───────────── */
-@layer components {
-  .section-gap {
-    padding-block: var(--space-section);
-  }
-
-  /* Manga focus lines radiating from the hero's focal point */
-  .speedlines {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-conic-gradient(
-      from 0deg at 70% 46%,
-      rgb(var(--color-text-primary) / 0.07) 0deg 0.5deg,
-      transparent 0.5deg 3.2deg
-    );
-    -webkit-mask-image: radial-gradient(ellipse at 70% 46%, transparent 18%, #000 62%);
-    mask-image: radial-gradient(ellipse at 70% 46%, transparent 18%, #000 62%);
-  }
-
-  /* Halftone screen-tone */
-  .halftone {
-    background-image: radial-gradient(rgb(var(--color-text-primary) / 0.09) 1px, transparent 1.4px);
-    background-size: 7px 7px;
-  }
-
-  /* Pitch markings: halfway line and centre circle */
-  .pitch-lines {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.5;
-    background:
-      radial-gradient(circle at 70% 46%, transparent 13.6rem, rgb(var(--color-text-primary) / 0.08) 13.65rem, rgb(var(--color-text-primary) / 0.08) 13.75rem, transparent 13.8rem),
-      linear-gradient(90deg, transparent calc(70% - 1px), rgb(var(--color-text-primary) / 0.07) calc(70% - 1px), rgb(var(--color-text-primary) / 0.07) 70%, transparent 70%);
-  }
-
-  .title-outline {
-    color: transparent;
-    -webkit-text-stroke: 2px rgb(var(--color-chakra));
-  }
-
-  .stat-num {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* The lawyer's stamp */
-  .stamp {
-    display: inline-block;
-    padding: 0.5rem 0.9rem;
-    border: 3px double rgb(var(--color-chakra));
-    color: rgb(var(--color-chakra));
-    background: rgb(var(--color-bg-primary) / 0.82);
-    font-family: var(--font-display), Impact, sans-serif;
-    font-size: 1.05rem;
-    line-height: 1.1;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    transform: rotate(-7deg);
-    box-shadow: 4px 4px 0 rgb(var(--color-bg-primary));
-  }
-
-  /* Hard offset shadow, comic-panel style */
-  .panel {
-    border: 2px solid rgb(var(--color-text-primary) / 0.9);
-    box-shadow: 8px 8px 0 rgb(var(--color-chakra));
-  }
-
-  /* Player card flip */
-  .flip {
-    perspective: 1400px;
-  }
-  .flip-inner {
-    position: relative;
-    display: grid;
-    transform-style: preserve-3d;
-    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .flip[data-flipped='true'] .flip-inner {
-    transform: rotateY(180deg);
-  }
-  .flip-face {
-    grid-area: 1 / 1;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-  .flip-back {
-    transform: rotateY(180deg);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes wipe-in {
-      from {
-        transform: translateX(-0.18em) skewX(-4deg);
-      }
-      to {
-        transform: none;
-      }
-    }
-    .wipe-in {
-      animation: wipe-in 0.75s cubic-bezier(0.7, 0, 0.2, 1) both;
-    }
-
-    @keyframes speed-breathe {
-      0%,
-      100% {
-        opacity: 0.75;
-        transform: scale(1);
-      }
-      50% {
-        opacity: 1;
-        transform: scale(1.025);
-      }
-    }
-    .speedlines {
-      animation: speed-breathe 5s ease-in-out infinite;
-    }
-
-    @keyframes stamp-in {
-      0% {
-        opacity: 0;
-        transform: rotate(-7deg) scale(2.2);
-      }
-      70% {
-        opacity: 1;
-        transform: rotate(-7deg) scale(0.94);
-      }
-      100% {
-        transform: rotate(-7deg) scale(1);
-      }
-    }
-    .stamp-in {
-      animation: stamp-in 0.45s cubic-bezier(0.3, 0, 0.3, 1) both;
-    }
+/* The easter egg needs a keyboard, so don't advertise it on phones */
+@media (hover: none) {
+  .keyboard-only {
+    display: none;
   }
 }
 
-/* Rasengan easter egg: the burst fades itself out; a timer unmounts it */
-@layer components {
-  .rasengan-burst {
-    animation: rasengan-life 2.2s ease-in-out both;
+/* ── Site header ─────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .site-nav ul {
+    flex-wrap: nowrap;
+    gap: 0;
+    font-size: clamp(0.8rem, 4.1vw, 1.0625rem);
   }
-  .rasengan-orb {
-    position: relative;
-    width: 9rem;
-    height: 9rem;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgb(250 252 255) 0%, rgb(150 215 245 / 0.95) 42%, rgb(60 140 220 / 0) 72%);
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration-color: transparent;
+}
+.site-nav a:hover {
+  text-decoration-color: currentColor;
+}
+.site-nav a[aria-current='page'] {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 3px;
+}
+
+/* ── Cover ───────────────────────────────────────────────── */
+.cover {
+  overflow: hidden;
+  background: var(--pink);
+  color: var(--pine);
+}
+/* Sits on top of the cover so the name's tall line box never blocks a link */
+.cover-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  color: var(--pine);
+}
+.cover-header .wrap,
+.cover-inner {
+  max-width: 116rem;
+}
+.cover-inner {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto auto minmax(calc(min(44svh, 23.5rem) + 2rem), 1fr);
+  min-height: max(100svh, 44rem);
+  margin-inline: auto;
+  padding-top: 6.25rem;
+}
+.cover-name {
+  margin: 0.02em 0 0 -0.012em;
+  padding-inline: 1rem;
+  font-size: calc((100cqw - 2rem) * 0.3136);
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.cover-text {
+  position: relative;
+  z-index: 2;
+  padding: 1rem 1rem 0;
+}
+.cover-ground {
+  position: relative;
+  margin-top: min(29svh, 16rem);
+}
+/* The horizon runs edge to edge even when the composition is capped */
+.cover-ground::before {
+  content: '';
+  position: absolute;
+  inset: 0 -100vw;
+  background: var(--pine);
+}
+.cover-figure {
+  position: absolute;
+  z-index: 1;
+  right: 4cqw;
+  bottom: 1.25rem;
+  width: auto;
+  height: min(44svh, 23.5rem);
+  max-width: none;
+}
+@media (min-width: 768px) {
+  .cover-inner {
+    /* The name fills the width unless the window is too short for it */
+    --name-full: calc((100cqw - 4rem) * 0.3136);
+    --name-size: min(var(--name-full), 64svh);
+    grid-template-rows: auto minmax(min-content, 1fr) max(7.5rem, 18svh);
+    min-height: clamp(36rem, min(100svh, 78vw), 72rem);
+    padding-top: 4.25rem;
   }
-  .rasengan-ring {
-    position: absolute;
-    inset: 0.6rem;
-    border-radius: 9999px;
-    border: 3px solid rgb(220 240 255 / 0.75);
-    border-right-color: transparent;
-    border-bottom-color: transparent;
+  .cover-name {
+    padding-inline: 2rem;
+    font-size: var(--name-size);
   }
-  .rasengan-ring--2 {
-    inset: 1.6rem;
-    border-width: 2px;
+  .cover-text {
+    width: 44%;
+    padding: 1.25rem 2rem 1.5rem;
   }
-  .rasengan-ring--3 {
-    inset: -0.4rem;
-    border-width: 2px;
-    border-left-color: transparent;
+  .cover-ground {
+    margin-top: 0;
   }
-  @keyframes rasengan-life {
-    0% { opacity: 0; transform: scale(0.4); }
-    15% { opacity: 1; transform: scale(1); }
-    80% { opacity: 1; }
-    100% { opacity: 0; }
+  .cover-figure {
+    /* Stays over the same letters when the name is capped */
+    right: calc(13cqw + (var(--name-full) - var(--name-size)) / 0.3136);
+    bottom: 3.5%;
+    height: 81%;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes rasengan-spin {
-      to { transform: rotate(360deg); }
+}
+@media (min-width: 768px) and (max-height: 700px) {
+  .cover-inner {
+    --name-size: min(var(--name-full), 48svh);
+  }
+  .cover-figure {
+    right: calc(13cqw + (var(--name-full) - var(--name-size)) / 0.6272);
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cover-text {
+    width: 40%;
+    padding-right: 0;
+  }
+  .cover-figure {
+    right: 3cqw;
+    height: 68%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes open-wide {
+    from {
+      font-stretch: 62%;
     }
-    .rasengan-ring { animation: rasengan-spin 0.5s linear infinite; }
-    .rasengan-ring--2 { animation-duration: 0.35s; animation-direction: reverse; }
-    .rasengan-ring--3 { animation-duration: 0.8s; }
   }
+  .cover-name {
+    animation: open-wide 700ms var(--ease-out) both;
+  }
+}
+
+/* ── Doors to the other pages ────────────────────────────── */
+/* A door swaps its two colours when you reach for it */
+@media (hover: hover) {
+  .door:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
+}
+.door:focus-within {
+  background: var(--ink);
+  color: var(--ground);
+}
+.door a:focus-visible {
+  outline-offset: -8px;
+}
+
+/* ── Résumé gallery ──────────────────────────────────────── */
+.wall {
+  --hang: clamp(15rem, 46svh, 30rem);
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wall::-webkit-scrollbar {
+  display: none;
+}
+.wall:focus-visible {
+  outline-offset: -6px;
+}
+.room {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  padding: clamp(2.5rem, 6svh, 4.5rem) clamp(1.5rem, 5vw, 5rem);
+}
+.room-sign {
+  width: min(74vw, 24rem);
+}
+.exhibit {
+  flex: none;
+  width: min-content;
+}
+/* Every piece hangs on one centre line, whatever its size */
+.exhibit > :first-child {
+  margin-block: 0 1.5rem;
+}
+.frame {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: var(--hang);
+  border: 0.75rem solid var(--ink);
+  background: #fff;
+}
+.frame-small {
+  height: calc(var(--hang) * 0.8);
+  margin-block: calc(var(--hang) * 0.1) calc(var(--hang) * 0.1 + 1.5rem) !important;
+}
+.plaque {
+  display: grid;
+  place-content: center start;
+  width: min(74vw, 25rem);
+  height: calc(var(--hang) * 0.6);
+  margin-block: calc(var(--hang) * 0.2) calc(var(--hang) * 0.2 + 1.5rem) !important;
+  padding: 1.5rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+}
+.wall-label {
+  max-width: 34rem;
+  min-width: min(74vw, 17rem);
+}
+@media (max-width: 767px) {
+  /* Wide pieces shrink to fit a phone */
+  .frame {
+    width: auto;
+    max-width: 80vw;
+    height: auto;
+    max-height: var(--hang);
+  }
+  .wall {
+    --hang: 17rem;
+  }
+}
+.walk {
+  position: relative;
+  height: 4.5rem;
+  border-bottom: 3px solid currentColor;
+}
+.walker {
+  position: absolute;
+  bottom: -2px;
+  width: auto;
+  max-width: none;
+  height: 4.4rem;
+}
+.room-link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.room-link:hover {
+  text-decoration-color: currentColor;
+}
+.room-link[aria-current] {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 3px;
+}
+
+.document-dialog {
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: none;
+  height: calc(100dvh - 2rem);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+}
+.document-dialog::backdrop {
+  background: rgb(11 59 46 / 0.85);
+}
+
+/* ── Forecast game ───────────────────────────────────────── */
+.outcome {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-archivo), Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 8.6vw, 7.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+.outcome-share {
+  font-stretch: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.split {
+  position: relative;
+  display: flex;
+  height: 4rem;
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+}
+.split-part {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.split-handle {
+  position: absolute;
+  top: -0.5rem;
+  bottom: -0.5rem;
+  width: 2.75rem;
+  margin-left: -1.375rem;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.split-handle::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 0.5rem);
+  background: #fff;
+  border: 3px solid var(--pine);
+}
+.split-handle:focus-visible {
+  outline: none;
+}
+.split-handle:focus-visible::before {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ── Rasengan easter egg ─────────────────────────────────── */
+.rasengan-burst {
+  animation: rasengan-life 2.2s ease-in-out both;
+}
+.rasengan-disc {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: min(26rem, 88vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pine);
+  color: #fff;
+}
+.rasengan-orb {
+  position: relative;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fafcff 0%, #96d7f5 42%, transparent 72%);
+}
+.rasengan-ring {
+  position: absolute;
+  inset: 0.6rem;
+  border-radius: 50%;
+  border: 3px solid rgb(220 240 255 / 0.8);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+.rasengan-ring--2 {
+  inset: 1.6rem;
+  border-width: 2px;
+}
+.rasengan-ring--3 {
+  inset: -0.4rem;
+  border-width: 2px;
+  border-left-color: transparent;
+}
+@keyframes rasengan-life {
+  0% { opacity: 0; transform: scale(0.4); }
+  15% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rasengan-spin {
+    to { transform: rotate(360deg); }
+  }
+  .rasengan-ring { animation: rasengan-spin 0.5s linear infinite; }
+  .rasengan-ring--2 { animation-duration: 0.35s; animation-direction: reverse; }
+  .rasengan-ring--3 { animation-duration: 0.8s; }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* Show a still burst instead of an instantly-finished fade */
-  .rasengan-burst {
-    animation-name: none !important;
+  /* A still burst instead of an instantly finished fade */
+  .rasengan-burst { animation-name: none !important; }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  .ui {
+    font-size: 10pt;
+  }
+  body {
+    font-size: 10.5pt;
+    color: #000;
   }
 }
