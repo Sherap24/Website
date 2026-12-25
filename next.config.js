@@ -42,10 +42,19 @@ const nextConfig = {
     return [
       { source: '/notadegen', destination: '/notadegen/index.html' },
       { source: '/notadegen/live', destination: '/notadegen/live.html' },
-      // The live page reads the public forecast record, served from this origin to keep the CSP strict.
+      { source: '/notadegen/fpl', destination: '/notadegen/fpl.html' },
+      // The live and FPL pages read public data files, served from this origin to keep the CSP strict.
       {
-        source: '/notadegen/data/:file(season\\.jsonl|upcoming\\.json|scoreboard\\.json|coverage\\.json)',
+        source: '/notadegen/data/:file(season\\.jsonl|upcoming\\.json|scoreboard\\.json|coverage\\.json|importance\\.json)',
         destination: 'https://raw.githubusercontent.com/Sherap24/NotADegen/ledger/:file',
+      },
+      {
+        source: '/notadegen/data/ledger/fixtures.json',
+        destination: 'https://raw.githubusercontent.com/Sherap24/NotADegen/ledger/fixtures.json',
+      },
+      {
+        source: '/notadegen/data/fpl-picks/picks.json',
+        destination: 'https://raw.githubusercontent.com/Sherap24/NotADegen/fpl-picks/picks.json',
       },
     ];
   },
