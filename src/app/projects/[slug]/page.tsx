@@ -38,9 +38,10 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
     <Shell ground={ground} current="/projects">
       <article>
         <header className={`on-${ground} pb-16 pt-8 md:pb-24 md:pt-14`}>
-          <div className="wrap">
+          {/* On phones the picture comes straight after the title, where it can be seen growing into place */}
+          <div className="wrap max-md:flex max-md:flex-col">
             <h1 className="wide size-title max-w-[11ch]">{project.title}</h1>
-            <div className="mt-8 grid gap-x-6 gap-y-6 md:mt-12 md:grid-cols-12">
+            <div className="mt-8 grid gap-x-6 gap-y-6 max-md:order-1 md:mt-12 md:grid-cols-12">
               <div className="md:col-span-6">
                 <p className="statement">{project.tagline}</p>
               </div>
@@ -55,7 +56,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                 </p>
               </div>
             </div>
-            <div id="demo" className="mt-12 md:mt-16">
+            <div id="demo" className="mt-8 md:mt-16">
               <ProjectMedia project={project} sizes="(max-width: 1440px) 100vw, 1376px" />
             </div>
           </div>

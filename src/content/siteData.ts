@@ -74,5 +74,7 @@ export const siteData = {
   footer: {
     line: "Questions about a project, half-formed ideas and bad Premier League takes are all welcome.",
     buildNote: "Psst. Type \"rasengan\" anywhere.",
+    /** Shown instead on touch screens, as the thing to hold. */
+    touchNote: "Psst. Hold this, then let go.",
   },
 };

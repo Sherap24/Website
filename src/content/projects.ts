@@ -91,12 +91,13 @@ export const projects: ProjectEntry[] = [
     role: 'Solo project, built with AI coding agents. AI-authored commits are labeled in the history.',
     repo: gh('All-Net-AI'),
     video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
-    image: '/projects/basketball-all-net-ai/poster.png',
+    image: '/projects/basketball-all-net-ai/rooftop.jpg',
     demoCaption:
-      'The clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen.',
+      'The clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 3 makes in 7 shots, so do not rely on the make count on screen. The picture before you press play is an illustration: the ball and the marks are drawn, not output from the model. Photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped, recolored and redrawn.',
     gallery: [
-      { src: '/projects/basketball-all-net-ai/release_frame_shot_001.jpg', caption: 'Earlier version: a release frame with the rim area, scoring zone and path from hand to rim.', size: [848, 478] },
-      { src: '/projects/basketball-all-net-ai/movement_path.png', caption: 'Earlier version: where the shooter moved during the session.', size: [960, 720] },
+      { src: '/projects/basketball-all-net-ai/app-welcome.jpg', caption: 'The way in. The app itself is called Airball.', alt: 'Airball welcome screen: a basketball dropping into a hoop over an orange city skyline', size: [780, 1560] },
+      { src: '/projects/basketball-all-net-ai/app-workout.jpg', caption: 'A workout at a glance, shown with the built-in sample. These shots are made up.', alt: 'Sample workout screen: 32 of 50 shots, with a ball arcing toward the hoop on a city court', size: [780, 1560] },
+      { src: '/projects/basketball-all-net-ai/app-review.jpg', caption: 'You settle the close ones: miss, make or can\'t tell. This shot is simulated.', alt: 'Shot review screen asking "Did it go in?" with large Miss and Make buttons', size: [780, 1560] },
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,

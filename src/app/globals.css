@@ -266,9 +266,14 @@
   }
 }
 
-/* The easter egg needs a keyboard, so don't advertise it on phones */
+/* The footer's easter egg hint: type the word with a keyboard, hold the hint itself on a touch screen */
 @media (hover: none) {
   .keyboard-only {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .touch-only {
     display: none;
   }
 }
@@ -331,6 +336,21 @@
   line-height: 0.86;
   white-space: nowrap;
 }
+.stretch-name {
+  display: block;
+  width: fit-content;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stretch-name:active {
+  cursor: grabbing;
+}
+.stretch-name > span {
+  display: inline-block;
+  transform-origin: 0 0;
+}
 .cover-text {
   position: relative;
   z-index: 2;
@@ -352,9 +372,48 @@
   z-index: 1;
   right: 4cqw;
   bottom: 1.25rem;
-  width: auto;
   height: min(44svh, 23.5rem);
-  max-width: none;
+  aspect-ratio: 789 / 1067;
+  /* The name behind it can still be grabbed */
+  pointer-events: none;
+}
+/* Over the ball in the photograph */
+.cover-ball {
+  position: absolute !important;
+  left: 72.6%;
+  top: 85.2%;
+  width: 21%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.ball-note {
+  position: absolute;
+  left: 70%;
+  bottom: 24%;
+  width: min-content;
+  padding: 0.2rem 0.4rem;
+  /* Disappears into the sky, and keeps the words readable where they cross onto the grass */
+  background: var(--pink);
+  line-height: 1.15;
+  transform: rotate(-4deg);
+  transition: opacity 150ms;
+}
+.ball-note svg {
+  width: 1.5rem;
+  height: 2.1rem;
+  margin: 0.2rem 0 0 0.4rem;
+}
+@media (min-width: 768px) {
+  .ball-note {
+    left: 78%;
+    bottom: 25%;
+    width: max-content;
+  }
+}
+.charge[data-holding] + .ball-note {
+  opacity: 0;
 }
 @media (min-width: 768px) {
   .cover-inner {
@@ -594,61 +653,181 @@
   outline-offset: 2px;
 }
 
-/* ── Rasengan easter egg ─────────────────────────────────── */
-.rasengan-burst {
-  animation: rasengan-life 2.2s ease-in-out both;
-}
-.rasengan-disc {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  width: min(26rem, 88vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--pine);
-  color: #fff;
-}
-.rasengan-orb {
-  position: relative;
-  width: 9rem;
-  height: 9rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fafcff 0%, #96d7f5 42%, transparent 72%);
-}
-.rasengan-ring {
+/* ── The All Net AI shot ─────────────────────────────────── */
+/* The ball flies for --flight, time stops at the rim, and the words land one beat at a time */
+.shot {
+  --flight: 1.15s;
+  --stop: 1.4s;
   position: absolute;
-  inset: 0.6rem;
-  border-radius: 50%;
-  border: 3px solid rgb(220 240 255 / 0.8);
-  border-right-color: transparent;
-  border-bottom-color: transparent;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
 }
-.rasengan-ring--2 {
-  inset: 1.6rem;
-  border-width: 2px;
+.shot[data-ready] {
+  opacity: 1;
 }
-.rasengan-ring--3 {
-  inset: -0.4rem;
-  border-width: 2px;
-  border-left-color: transparent;
+.shot svg,
+.shot-camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-@keyframes rasengan-life {
-  0% { opacity: 0; transform: scale(0.4); }
-  15% { opacity: 1; transform: scale(1); }
-  80% { opacity: 1; }
-  100% { opacity: 0; }
+/* Held on the first frame until it is on screen */
+.shot * {
+  animation-play-state: paused;
 }
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes rasengan-spin {
-    to { transform: rotate(360deg); }
+.shot[data-playing] * {
+  animation-play-state: running;
+}
+.shot-camera {
+  transform-origin: 38% 10%;
+  animation: shot-camera calc(var(--stop) + 0.1s) cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.shot-across {
+  animation: shot-across var(--flight) 0.25s linear both;
+}
+/* Quadratic curves, so the two together make a true parabola */
+.shot-height {
+  animation: shot-height var(--flight) 0.25s both;
+}
+.shot-ball {
+  animation: shot-spin var(--flight) 0.25s linear both;
+}
+.shot-dot {
+  animation: shot-appear 1ms calc(0.25s + var(--at) * var(--flight) + 0.05s) both;
+}
+.shot-track {
+  animation: shot-track calc(var(--flight) - 0.1s) 0.3s linear both;
+}
+.shot-rim {
+  animation: shot-lock 260ms calc(var(--stop) - 0.1s) var(--ease-out) both;
+}
+.shot-word {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: shot-word 200ms calc(var(--stop) + var(--beat)) var(--ease-out) both;
+}
+@keyframes shot-camera {
+  from {
+    transform: scale(1.32);
   }
-  .rasengan-ring { animation: rasengan-spin 0.5s linear infinite; }
-  .rasengan-ring--2 { animation-duration: 0.35s; animation-direction: reverse; }
-  .rasengan-ring--3 { animation-duration: 0.8s; }
+}
+@keyframes shot-across {
+  from {
+    transform: translateX(705px);
+  }
+  to {
+    transform: translateX(1306px);
+  }
+}
+@keyframes shot-height {
+  from {
+    transform: translateY(350px);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  60.2% {
+    transform: translateY(47.5px);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  to {
+    transform: translateY(180px);
+  }
+}
+@keyframes shot-spin {
+  from {
+    transform: rotate(400deg);
+  }
+}
+@keyframes shot-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shot-track {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+    animation-timing-function: var(--ease-out);
+  }
+  22%,
+  94% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shot-lock {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes shot-word {
+  from {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+/* ── Pictures that grow into their own page ──────────────── */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.grow) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
-  /* A still burst instead of an instantly finished fade */
-  .rasengan-burst { animation-name: none !important; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ── Rasengan easter egg ─────────────────────────────────── */
+.rasengan-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rasengan-word {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 91;
+  color: #fff;
+  font-size: clamp(3.2rem, 12.5vw, 12rem);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: rasengan-word 1.9s linear both;
+}
+@keyframes rasengan-word {
+  0%, 9% { opacity: 0; font-stretch: 62%; transform: translateY(-50%) scale(0.3); animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1); }
+  26% { opacity: 1; font-stretch: 125%; transform: translateY(-50%); }
+  72% { opacity: 1; font-stretch: 125%; }
+  100% { opacity: 0; font-stretch: 125%; transform: translateY(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still, instead of an instantly finished fade */
+  .rasengan-word { top: 50% !important; animation-name: none !important; }
+}
+.charge {
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.charge-note {
+  min-height: 2.75rem;
 }
 
 @media print {
