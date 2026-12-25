@@ -1,11 +1,4 @@
 // Reads the public files on the `ledger` branch, so the page updates without being republished.
-const $ = id => document.getElementById(id), SRC = document.body.dataset.source;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const SHORT = { 'Brighton & Hove Albion': 'Brighton', 'Tottenham Hotspur': 'Tottenham', 'Wolverhampton Wanderers': 'Wolves', 'Manchester United': 'Man United', 'Manchester City': 'Man City', 'Nottingham Forest': 'Nott’m Forest', 'Newcastle United': 'Newcastle', 'West Ham United': 'West Ham', 'Leeds United': 'Leeds', 'Hull City': 'Hull', 'Ipswich Town': 'Ipswich', 'Coventry City': 'Coventry' };
-const club = n => { const s = n.replace(/^AFC | A?FC$/g, ''); return SHORT[s] || s; };
-const pct = v => v === 0 ? '0%' : v < .01 ? '<1%' : v > .99 && v < 1 ? '>99%' : `${Math.round(v * 100)}%`;
-const day = (d, o = { day: 'numeric', month: 'long' }) => new Date(d).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
-const get = async n => { const r = await fetch(SRC + n, { cache: 'no-cache' }); if (!r.ok) throw Error(`${n}: ${r.status}`); return r.text(); };
 const COLS = [['title', 'Champions', 'to win the title'], ['top_four', 'Top four', 'to finish in the top four'], ['relegated', 'Relegated', 'to go down']];
 let days = [], by = 'title';
 
@@ -35,6 +28,18 @@ function matches(up) {
     return `<li><p class="t">${h} v ${a}</p><time datetime="${esc(m.kickoff_utc)}">${esc(when)}</time><div class="view" role="img" aria-label="${h} ${pct(m.p[0])}, draw ${pct(m.p[1])}, ${a} ${pct(m.p[2])}"><div class="mix">${m.p.map((v, i) => `<i style="flex:${v * 100};background:var(--${['home', 'draw', 'away'][i]})"></i>`).join('')}</div><div class="nums">${m.p.map(v => `<span style="flex:${v * 100}">${pct(v)}</span>`).join('')}</div></div></li>`;
   }).join('') : '<li><p>No match is within three days. Forecasts appear here once one is.</p></li>';
 }
+// The matches whose result alone changes the final table most often (docs/match_importance.md)
+function decides(f) {
+  const next = f.matches.filter(m => m.rank && Date.parse(m.kickoff_utc) > Date.now()).slice(0, 5), box = $('decides');
+  const what = { title: 'chance of the title', top_four: 'chance of the top four', relegated: 'chance of going down' };
+  box.hidden = !next.length;
+  box.querySelector('ul').innerHTML = next.map(m => {
+    // The club and prize with the most riding on this match
+    const [c, k] = [m.home, m.away].flatMap(c => COLS.map(([k]) => [c, k])).reduce((a, b) => Math.abs(b[0][b[1]].win - b[0][b[1]].loss) > Math.abs(a[0][a[1]].win - a[0][a[1]].loss) ? b : a);
+    return `<li><div><p class="t">${esc(club(m.home.club))} v ${esc(club(m.away.club))}</p><p class="who">${esc(new Date(m.kickoff_utc).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</p></div><div><p><b>${pct(m.decides)}</b> of simulated seasons end differently.</p><p class="risk">Most at stake: ${esc(club(c.club))}’s ${what[k]} is ${pct(c[k].win)} with a win and ${pct(c[k].loss)} with a defeat.</p></div></li>`;
+  }).join('');
+  box.querySelector('.fine').textContent = `Worked out on ${day(f.made_at_utc)}. Until the last weeks of the season most matches come out close together, so the order says little. On past seasons these percentages ran slightly high.`;
+}
 const WHEN = { 'T-72h': '1 to 3 days before', 'T-24h': '3 to 24 hours before', 'T-3h': 'Last 3 hours' };
 function record(board, cover) {
   const rows = board.cohorts.filter(c => c.models['dixon_coles@baseline_v1']);
@@ -45,7 +50,7 @@ function record(board, cover) {
   const t = cover.totals, all = Object.values(t).reduce((a, b) => a + b, 0);
   $('coverage').textContent = all ? `Each match should get a forecast in each of the three periods. So far ${t.forecast} of ${all} are complete and ${t.missed} were missed. Missed ones are never filled in later.` : '';
 }
-const part = (names, show, fail) => Promise.all(names.map(get)).then(show).catch(e => { console.error(e); fail(); });
 part(['season.jsonl'], ([t]) => { days = t.trim().split('\n').map(l => JSON.parse(l)); days = days.filter(d => d.season === days.at(-1).season); season(); }, () => { $('lead').textContent = 'The season chances can’t be loaded right now. Try again later.'; });
 part(['upcoming.json'], ([t]) => matches(JSON.parse(t)), () => { $('matches').innerHTML = '<li><p>The forecasts can’t be loaded right now. Try again later.</p></li>'; });
+part(['importance.json'], ([t]) => decides(JSON.parse(t)), () => {}); // an extra: the section stays hidden without it
 part(['scoreboard.json', 'coverage.json'], ([a, b]) => record(JSON.parse(a), JSON.parse(b)), () => { $('recordNote').textContent = 'The scores can’t be loaded right now. Try again later.'; });
