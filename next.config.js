@@ -37,9 +37,17 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // The NotADegen front page is a plain static page in public/notadegen.
+  // The NotADegen pages are plain static files in public/notadegen.
   async rewrites() {
-    return [{ source: '/notadegen', destination: '/notadegen/index.html' }];
+    return [
+      { source: '/notadegen', destination: '/notadegen/index.html' },
+      { source: '/notadegen/live', destination: '/notadegen/live.html' },
+      // The live page reads the public forecast record, served from this origin to keep the CSP strict.
+      {
+        source: '/notadegen/data/:file(season\\.jsonl|upcoming\\.json|scoreboard\\.json|coverage\\.json)',
+        destination: 'https://raw.githubusercontent.com/Sherap24/NotADegen/ledger/:file',
+      },
+    ];
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
