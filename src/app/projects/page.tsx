@@ -7,7 +7,7 @@ import { getAllProjects } from '@/content/projects';
 export const metadata = pageMetadata({
   title: 'Projects',
   description:
-    'NotADegen, Basketball All Net AI and Jutsunami: a football forecaster, a shot-tracking app and a webcam gesture demo, with results and limits.',
+    'NotADegen, Airball and Jutsunami: a football forecaster, a shot-tracking app and a webcam gesture demo, with results and limits.',
   path: '/projects',
 });
 

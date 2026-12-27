@@ -1,16 +1,12 @@
 import { stats } from '@/content/stats';
 
 /** The December test, one ball per real shot, drawn from the counts in src/content/stats.ts. */
-type Call = 'right' | 'unsure' | 'unseen';
+type Call = 'right' | 'unsure';
 
 const { misses, makes, testedOn } = stats.basketball;
 
-function calls({ total, correct, unseen }: { total: number; correct: number; unseen: number }): Call[] {
-  return [
-    ...Array<Call>(correct).fill('right'),
-    ...Array<Call>(total - correct - unseen).fill('unsure'),
-    ...Array<Call>(unseen).fill('unseen'),
-  ];
+function calls({ total, correct }: { total: number; correct: number }): Call[] {
+  return [...Array<Call>(correct).fill('right'), ...Array<Call>(total - correct).fill('unsure')];
 }
 
 const ROWS = [
@@ -28,13 +24,10 @@ function Ball({ call }: { call: Call }) {
         fill={call === 'right' ? '#FFA35C' : 'none'}
         stroke="#16265C"
         strokeWidth="2.5"
-        strokeDasharray={call === 'unseen' ? '3 5' : undefined}
       />
-      {call !== 'unseen' && (
-        <g stroke="#16265C" strokeWidth="2" fill="none">
-          <path d="M20 2v36M2 20h36M7 7.5c7.5 7 7.5 18 0 25M33 7.5c-7.5 7-7.5 18 0 25" />
-        </g>
-      )}
+      <g stroke="#16265C" strokeWidth="2" fill="none">
+        <path d="M20 2v36M2 20h36M7 7.5c7.5 7 7.5 18 0 25M33 7.5c-7.5 7-7.5 18 0 25" />
+      </g>
     </svg>
   );
 }
@@ -48,7 +41,7 @@ export function ShotLog() {
             <dt className="ui md:col-span-3">
               {row.label}, {row.result}
             </dt>
-            <dd className="grid grid-cols-11 gap-1.5 md:col-span-9 md:gap-3">
+            <dd className="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5 md:col-span-9 md:gap-3">
               {row.calls.map((call, i) => (
                 <Ball key={i} call={call} />
               ))}
@@ -58,7 +51,8 @@ export function ShotLog() {
       </dl>
       <figcaption className="caption mt-5 max-w-[70ch]">
         All {misses.total + makes.total} real shots in the {testedOn} test. Solid: called correctly. Outlined: marked
-        uncertain. Dashed: not detected. No make was called a miss, or the reverse.
+        uncertain. No make was called a miss, or the reverse. The rules were built on these same clips, from one gym, so
+        this is not an accuracy figure for other courts.
       </figcaption>
     </figure>
   );

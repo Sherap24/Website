@@ -14,13 +14,17 @@ export const stats = {
     live: { forecast: 15, resolved: 10, asOf: '16 December 2026' },
   },
 
-  /** Source: All-Net-AI/training/results/2026-12-18_trained_rfdetr.txt */
+  /**
+   * Sources, in All-Net-AI/training/results: 2026-12-18_trained_rfdetr.txt for `balls`,
+   * 2026-12-24_ball_first_attempts.txt for the shots. The shot rules were built on these same
+   * clips, so say that wherever a shot number is shown.
+   */
   basketball: {
-    testedOn: '18 December 2026',
+    testedOn: '24 December 2026',
     balls: { found: 55, total: 59, beforeTraining: 41, colorBaseline: 1 },
-    /** `unseen` shots were not detected at all; the rest that are not correct came out uncertain. */
-    misses: { total: 11, correct: 9, unseen: 1 },
-    makes: { total: 8, correct: 0, unseen: 1 },
+    /** All 19 shots were found. The ones not called correctly came out uncertain, none came out wrong. */
+    misses: { total: 13, correct: 10 },
+    makes: { total: 6, correct: 4 },
   },
 
   /** Source: Jutsunami README and demo recording */

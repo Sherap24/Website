@@ -653,7 +653,7 @@
   outline-offset: 2px;
 }
 
-/* ── The All Net AI shot ─────────────────────────────────── */
+/* ── The Airball shot ─────────────────────────────────── */
 /* The ball flies for --flight, time stops at the rim, and the words land one beat at a time */
 .shot {
   --flight: 1.15s;
