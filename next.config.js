@@ -45,7 +45,7 @@ const nextConfig = {
       { source: '/notadegen/fpl', destination: '/notadegen/fpl.html' },
       // The live and FPL pages read public data files, served from this origin to keep the CSP strict.
       {
-        source: '/notadegen/data/:file(season\\.jsonl|upcoming\\.json|scoreboard\\.json|coverage\\.json|importance\\.json)',
+        source: '/notadegen/data/:file(season\\.jsonl|upcoming\\.json|scoreboard\\.json|coverage\\.json|importance\\.json|past\\.json|forecasts\\.csv)',
         destination: 'https://raw.githubusercontent.com/Sherap24/NotADegen/ledger/:file',
       },
       {
