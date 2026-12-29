@@ -82,7 +82,7 @@ function record(board, cover) {
   const t = cover.totals, all = Object.values(t).reduce((a, b) => a + b, 0);
   $('coverage').textContent = all ? `Each match should get a forecast in each of the three periods. So far ${t.forecast} of ${all} are complete and ${t.missed} were missed. Missed ones are never filled in later.` : '';
 }
-part(['season.jsonl'], ([t]) => { days = t.trim().split('\n').map(l => JSON.parse(l)); days = days.filter(d => d.season === days.at(-1).season); follow(); season(); matches(); played(); }, () => { $('lead').textContent = 'The season chances can’t be loaded right now. Try again later.'; });
+part(['season.jsonl'], ([t]) => { days = t.trim().split('\n').map(l => JSON.parse(l)); days = days.filter(d => d.season === days.at(-1).season); follow(); season(); matches(); played(); }, () => { document.body.classList.remove('loading'); $('lead').textContent = 'The season chances can’t be loaded right now. Try again later.'; });
 part(['upcoming.json'], ([t]) => { next = JSON.parse(t).matches; matches(); }, () => { $('matches').innerHTML = '<li><p>The forecasts can’t be loaded right now. Try again later.</p></li>'; });
 part(['past.json'], ([t]) => { past = JSON.parse(t).matches; played(); }, () => {}); // hidden until the first forecast match is played
 part(['importance.json'], ([t]) => decides(JSON.parse(t)), () => {}); // an extra: the section stays hidden without it

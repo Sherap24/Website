@@ -71,50 +71,18 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             <CaseSection id="summary" title="In short">
               <div className="space-y-4">
                 <p>{project.glance.result}</p>
-                <p>{project.glance.evaluated}</p>
                 <p>{project.glance.contribution}</p>
               </div>
             </CaseSection>
           )}
 
+          <CaseSection id="decisions" title="Three decisions">
+            <TextList items={project.decisions.slice(0, 3)} />
+          </CaseSection>
+
           <div className="on-white mt-14 md:mt-20">
             <ProjectExhibit slug={slug} />
           </div>
-
-          <CaseSection id="problem" title="The problem">
-            <p>{project.problem}</p>
-          </CaseSection>
-
-          {project.whatItDoes && (
-            <CaseSection id="what-it-does" title="What you can do with it">
-              <TextList items={project.whatItDoes} />
-            </CaseSection>
-          )}
-
-          <CaseSection id="approach" title="How it works">
-            <TextList items={project.approach} />
-            <h3 className="mb-4 mt-9 text-2xl leading-tight">The parts</h3>
-            <Stages stages={project.architecture} />
-          </CaseSection>
-
-          <CaseSection id="decisions" title="Decisions and trade-offs">
-            <TextList items={project.decisions} />
-          </CaseSection>
-
-          <CaseSection id="results" title="Results">
-            <TextList items={project.results} />
-            {project.evidence && (
-              <div className="mt-8">
-                <h3 className="ui mb-2 !font-bold">Where the numbers come from</h3>
-                <SourceLinks links={project.evidence} />
-              </div>
-            )}
-          </CaseSection>
-
-          <CaseSection id="limitations" title="Limits and next steps">
-            <TextList items={project.limitations} />
-            {project.disclaimer && <p className="mt-6 italic">{project.disclaimer}</p>}
-          </CaseSection>
 
           {project.gallery && project.gallery.length > 0 && (
             <section aria-labelledby="gallery" className="pt-14 md:pt-20">
@@ -143,6 +111,64 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             </section>
           )}
 
+          <details className="write-up mt-14 md:mt-20">
+            <summary>
+              <h2 className="statement">Full write-up</h2>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
+                <path d="M3 8l9 9 9-9" />
+              </svg>
+            </summary>
+
+            <CaseSection id="problem" title="The problem">
+              <p>{project.problem}</p>
+            </CaseSection>
+
+            {project.whatItDoes && (
+              <CaseSection id="what-it-does" title="What you can do with it">
+                <TextList items={project.whatItDoes} />
+              </CaseSection>
+            )}
+
+            <CaseSection id="approach" title="How it works">
+              <TextList items={project.approach} />
+              <h3 className="mb-4 mt-9 text-2xl leading-tight">The parts</h3>
+              <Stages stages={project.architecture} />
+            </CaseSection>
+
+            {project.decisions.length > 3 && (
+              <CaseSection id="more-decisions" title="More decisions and trade-offs">
+                <TextList items={project.decisions.slice(3)} />
+              </CaseSection>
+            )}
+
+            <CaseSection id="results" title="Tests and results">
+              {project.glance && <p className="mb-5">{project.glance.evaluated}</p>}
+              <TextList items={project.results} />
+              {project.evidence && (
+                <div className="mt-8">
+                  <h3 className="ui mb-2 !font-bold">Where the numbers come from</h3>
+                  <SourceLinks links={project.evidence} />
+                </div>
+              )}
+              {project.earlierClip?.video && (
+                <figure className="mt-8">
+                  <Clip
+                    src={project.earlierClip.video}
+                    poster={project.earlierClip.src}
+                    label={project.earlierClip.alt ?? project.earlierClip.caption}
+                    className="aspect-video"
+                  />
+                  <figcaption className="caption mt-3">{project.earlierClip.caption}</figcaption>
+                </figure>
+              )}
+            </CaseSection>
+
+            <CaseSection id="limitations" title="Limits and next steps">
+              <TextList items={project.limitations} />
+              {project.disclaimer && <p className="mt-6 italic">{project.disclaimer}</p>}
+            </CaseSection>
+          </details>
+
           {(related.length > 0 || project.tags.length > 0) && (
             <CaseSection id="built-with" title="Built with">
               <p>{project.tags.join(', ')}.</p>
@@ -153,6 +179,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               ))}
             </CaseSection>
           )}
+          {project.credit && <p className="caption mt-14 md:mt-20">{project.credit}</p>}
         </div>
       </article>
 

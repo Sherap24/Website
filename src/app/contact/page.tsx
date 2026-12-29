@@ -1,5 +1,6 @@
 import { Shell } from '@/components/site/Shell';
 import { ContactForm } from '@/components/contact/ContactForm';
+import { CopyButton } from '@/components/contact/CopyButton';
 import { CopyEmailButton } from '@/components/contact/CopyEmailButton';
 import { pageMetadata } from '@/content/pageMetadata';
 import { siteData } from '@/content/siteData';
@@ -40,6 +41,18 @@ export default function ContactPage() {
                 <a href={personal.linkedin}>LinkedIn</a>
                 <a href={personal.github}>GitHub</a>
               </p>
+              <div className="mt-10">
+                <p>Want your own AI assistant to look me over first? Give it this.</p>
+                <div className="ui">
+                  <CopyButton
+                    text={contact.assistantPrompt}
+                    label="Copy a prompt for your assistant"
+                    copied="Prompt copied"
+                    failed="Couldn't copy. Point it at asahilamasherpa.com/llms.txt"
+                    className="text-button min-h-[2.75rem]"
+                  />
+                </div>
+              </div>
             </div>
             <div className="md:col-span-6 md:col-start-7">
               <ContactForm />

@@ -22,9 +22,9 @@ export const researchEntries: ResearchEntry[] = [
       'Lead author. Designed and implemented the MediaPipe-to-kinematics-to-classifier pipeline, ran the subject-disjoint evaluation and feature ablations, and built the reproducible worker_activity Python package.',
     status: 'Poster presented (undergraduate research showcase)',
     oneLiner:
-      `Recognizing construction-worker activity from body pose: ${stats.construction.accuracy} accuracy on people the model had never seen.`,
+      `Recognizing construction-worker activity from body pose: ${stats.construction.accuracyPercent} accuracy on people the model had never seen.`,
     finding:
-      `On public test videos, it named the right activity with ${stats.construction.accuracy} accuracy for people it had never seen. That does not carry over to ordinary phone clips yet, which is what I want to fix next.`,
+      `The classifier reached ${stats.construction.accuracyPercent} accuracy on lab videos of people it had never seen, but got only ${stats.construction.phone.right} of my ${stats.construction.phone.clips} phone clips right.`,
     question:
       'Can low-cost video plus pose estimation produce reliable first-level activity and posture summaries on construction sites, and how well do models trained on public data transfer to ordinary smartphone footage?',
     background: [
@@ -39,12 +39,12 @@ export const researchEntries: ResearchEntry[] = [
       { stage: 'Reports', description: 'Screening-level ergonomic duration-frequency indicators and zone entry-exit events on the same pose stream.' },
     ],
     keyResults: [
-      { label: 'Held-out test accuracy (RF)', value: stats.construction.accuracy, note: `Macro-F1 ${stats.construction.macroF1}, ${stats.construction.testVideos} videos from unseen participants` },
-      { label: 'Smartphone transfer accuracy', value: stats.construction.phone.accuracy, note: `Macro-F1 ${stats.construction.phone.macroF1}, 10 evaluation-only clips` },
-      { label: 'Validation accuracy (RF)', value: '0.980', note: 'Macro-F1 0.976, 99 videos' },
+      { label: 'Held-out test accuracy (RF)', value: stats.construction.accuracyPercent, note: `Macro-F1 ${stats.construction.macroF1}, ${stats.construction.testVideos} videos from unseen participants` },
+      { label: 'Smartphone transfer accuracy', value: `${stats.construction.phone.right} of ${stats.construction.phone.clips}`, note: `Macro-F1 ${stats.construction.phone.macroF1}, 10 evaluation-only clips` },
+      { label: 'Validation accuracy (RF)', value: '98%', note: 'Macro-F1 0.976, 99 videos' },
       { label: 'Automated tests', value: '80 passed', note: 'worker_activity package' },
     ],
-    headline: { label: 'Held-out test accuracy (subject-disjoint)', value: stats.construction.accuracy, note: `Macro-F1 ${stats.construction.macroF1}` },
+    headline: { label: 'Held-out test accuracy (subject-disjoint)', value: stats.construction.accuracyPercent, note: `Macro-F1 ${stats.construction.macroF1}` },
     repo: 'https://github.com/Sherap24/rula-worker-activity',
     glance: {
       contribution:
@@ -52,10 +52,10 @@ export const researchEntries: ResearchEntry[] = [
       evaluated:
         `Five activity classes mapped from CWPV's 8 motions, one camera view, subject-disjoint splits (99 validation and ${stats.construction.testVideos} held-out test videos; the test split was scored once after freezing). Separately, 10 self-recorded smartphone clips as an evaluation-only transfer stress test.`,
       result:
-        `Random Forest reached ${stats.construction.accuracy} accuracy and ${stats.construction.macroF1} macro-F1 on held-out participants. On the smartphone clips it fell to ${stats.construction.phone.accuracy} accuracy (macro-F1 ${stats.construction.phone.macroF1}), which is the central limitation and the reason for the next step: domain adaptation.`,
+        `Random Forest reached ${stats.construction.accuracyPercent} accuracy and ${stats.construction.macroF1} macro-F1 on held-out participants. On the smartphone clips it got ${stats.construction.phone.right} of ${stats.construction.phone.clips} right (macro-F1 ${stats.construction.phone.macroF1}), which is the central limitation and the reason for the next step: domain adaptation.`,
     },
     findings: [
-      `Random Forest generalized well to held-out CWPV subjects (test accuracy ${stats.construction.accuracy}, macro-F1 ${stats.construction.macroF1} on ${stats.construction.testVideos} videos).`,
+      `Random Forest generalized well to held-out CWPV subjects (test accuracy ${stats.construction.accuracyPercent}, macro-F1 ${stats.construction.macroF1} on ${stats.construction.testVideos} videos).`,
       'Overhead work and carrying were the strongest classes on held-out test; kneeling and squatting were harder to separate.',
       'Week-7 feature ablations compared the full feature set against angles-only, kinematics-only, angles+kinematics, sequence-only and window-only variants.',
       'Models transferred poorly to smartphone footage, which is the central cautionary result of the project.',
@@ -81,6 +81,20 @@ export const researchEntries: ResearchEntry[] = [
       { label: 'CWPV dataset (Kou, 2024)', href: 'https://doi.org/10.6084/m9.figshare.27907818.v3', external: true },
       { label: 'MediaPipe (Lugaresi et al., 2019)', href: 'https://arxiv.org/abs/1906.08172', external: true },
     ],
+    // Wording checked by the research project. 96.8% isn't a phone result or a gain over 94%, so keep them apart.
+    story: {
+      title: 'From the lab to my phone',
+      paragraphs: [
+        'Looking back, I found that the phone clips cut off my head and hands, that "carrying" didn\'t match the training motion, and that the model\'s features changed with camera framing. I rebuilt the features around the body.',
+        'When lab clips are re-framed in software, they hold 96.8% accuracy in cross-validation, where the old ones drop to 86–87%. That is not a phone result: the phone test still needs refilming.',
+      ],
+      figure: {
+        src: '/research/construction-phone-transfer.png',
+        size: [658, 768],
+        alt: 'Bar chart from the poster. Held-out lab test: 0.94 accuracy and 0.91 macro-F1. Ten phone clips: 0.20 accuracy and 0.11 macro-F1.',
+        caption: 'From the poster: the original model on lab videos and on ten phone clips.',
+      },
+    },
     relatedProjects: ['basketball-all-net-ai', 'jutsunami'],
     featured: true,
   },

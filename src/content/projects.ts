@@ -100,10 +100,15 @@ export const projects: ProjectEntry[] = [
     ],
     role: 'Solo project, built with AI coding agents. AI-authored commits are labeled in the history.',
     repo: gh('All-Net-AI'),
-    video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
     image: '/projects/basketball-all-net-ai/rooftop.jpg',
-    demoCaption:
-      'The clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 2 makes in 7 shots, so do not rely on the make count on screen. The picture before you press play is an illustration: the ball and the marks are drawn, not output from the model. Photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped, recolored and redrawn.',
+    mediaCaption: 'An illustration: the ball and the marks are drawn, not output from the model.',
+    credit: 'Airball photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped, recolored and redrawn.',
+    earlierClip: {
+      src: '/projects/basketball-all-net-ai/poster.png',
+      video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
+      alt: 'Annotated practice clip from an earlier version of Airball',
+      caption: 'A clip from an earlier version, before the trained detector. Its make count is wrong.',
+    },
     gallery: [
       { src: '/projects/basketball-all-net-ai/airball-welcome.jpg', caption: 'The way in. The app was called All Net AI before it was Airball.', alt: 'Airball welcome screen, near black: rows of dots and slashed rings for makes and misses above the words "Film your shots. See every one."', size: [780, 1560] },
       { src: '/projects/basketball-all-net-ai/airball-session.jpg', caption: 'A session at a glance, shown with the built-in sample. These shots are made up.', alt: 'Sample session screen: a ring of ticks around 32 of 50 shots, and 12 of 20 judged went in', size: [780, 1560] },
@@ -203,7 +208,8 @@ export const projects: ProjectEntry[] = [
     ],
     image: '/projects/notadegen/keeper.jpg',
     mediaCaption:
-      'One forecast that missed. The Dixon-Coles model gave Newcastle 59%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast. The goalkeeper is from another match. Photo: "Alone" by Chris Eason on Flickr, CC BY 2.0, cropped with text added.',
+      'One forecast that missed: it gave Newcastle 59%, and Coventry won 4-1. A look back using only earlier results, not a live forecast.',
+    credit: 'NotADegen photo: "Alone" by Chris Eason on Flickr, CC BY 2.0, cropped with text added. The goalkeeper is from another match.',
     disclaimer:
       'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
     relatedResearch: [],

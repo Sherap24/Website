@@ -57,6 +57,8 @@ export type ResearchEntry = {
   glance?: Glance;
   figures?: Figure[];
   links?: Link[];
+  /** What happened after the poster, with one figure from it. */
+  story?: { title: string; paragraphs: string[]; figure: Figure };
   relatedProjects?: string[]; // project slugs
   featured: boolean;
 };
@@ -98,8 +100,10 @@ export type ProjectEntry = {
   video?: string;
   /** Short caption under the main image or clip, on cards and on the case study. */
   mediaCaption?: string;
-  /** Caption under the full demo player. */
-  demoCaption?: string;
+  /** Photo credits, shown at the foot of the page. */
+  credit?: string;
+  /** An out-of-date clip, kept in the full write-up. */
+  earlierClip?: Figure;
   /** Plain-language disclaimer shown on the case study. */
   disclaimer?: string;
   relatedResearch?: string[]; // research slugs

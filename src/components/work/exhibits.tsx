@@ -33,7 +33,11 @@ export function ProjectMedia({
 }) {
   const path = `/projects/${project.slug}`;
   const link = linked ? { href: path, label: `${project.title} case study` } : undefined;
-  const picture = (
+  const picture = project.slug === 'basketball-all-net-ai' ? (
+    <span className="relative block aspect-video overflow-hidden">
+      <ShotPicture poster={project.image} sizes={sizes} eager={!linked} />
+    </span>
+  ) : (
     <Image
       src={project.image}
       alt={project.mediaCaption ?? `${project.title} screenshot`}
@@ -57,11 +61,6 @@ export function ProjectMedia({
               className="aspect-video"
               link={link}
               eager={!linked}
-              picture={
-                project.slug === 'basketball-all-net-ai' ? (
-                  <ShotPicture poster={project.image} sizes={sizes} eager={!linked} />
-                ) : undefined
-              }
             />
           ) : link ? (
             // The text beside it has the same link, so the keyboard skips this one
@@ -73,8 +72,8 @@ export function ProjectMedia({
           )}
         </div>
       </GrowingPicture>
-      {(project.demoCaption ?? project.mediaCaption) && (
-        <figcaption className="caption mt-3 max-w-[75ch]">{project.demoCaption ?? project.mediaCaption}</figcaption>
+      {project.mediaCaption && (
+        <figcaption className="caption mt-3 max-w-[75ch]">{project.mediaCaption}</figcaption>
       )}
     </figure>
   );

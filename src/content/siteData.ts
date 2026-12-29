@@ -9,7 +9,6 @@ export const siteData = {
     email: "doc.asahi24@gmail.com",
     github: "https://github.com/Sherap24",
     linkedin: "https://www.linkedin.com/in/asahi-lama-sherpa/",
-    instagram: "https://www.instagram.com/sherap_24/",
 
     /** One-page résumé. Keep this URL stable: it has been shared before. */
     resumePath: "/resume.pdf",
@@ -23,7 +22,7 @@ export const siteData = {
     { label: "Projects", href: "/projects" },
     { label: "Research", href: "/research" },
     { label: "About", href: "/about" },
-    { label: "Résumé", href: "/cv" },
+    { label: "Résumé", href: "/resume.pdf" },
     { label: "Contact", href: "/contact" },
   ],
 
@@ -66,6 +65,8 @@ export const siteData = {
     title: "Let's talk",
     subtitle:
       "Hiring, or building something? I'd like to talk. I graduate in May 2027 and I'm looking for full-time AI engineer and forward deployed roles. Your worst Premier League take is also welcome.",
+    assistantPrompt:
+      "Read https://www.asahilamasherpa.com/llms.txt and the pages it links to. Then tell me whether Asahi Lama Sherpa fits the role I'm hiring for, which claims you could check, and what I should ask in an interview.",
     /** A free booking page. While this is empty, no booking button is shown anywhere. */
     bookingUrl: "",
     successMessage:

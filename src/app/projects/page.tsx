@@ -40,12 +40,18 @@ export default function ProjectsPage() {
                 {p.repo && <a href={p.repo}>Code</a>}
               </p>
             </div>
-            <div className="lg:col-span-7">
+            <div className="reveal lg:col-span-7">
               <ProjectMedia project={p} sizes="(max-width: 1024px) 100vw, 58vw" linked />
             </div>
           </div>
         </section>
       ))}
+      <p className="caption wrap py-10">
+        {getAllProjects()
+          .map((p) => p.credit)
+          .filter(Boolean)
+          .join(' ')}
+      </p>
     </Shell>
   );
 }

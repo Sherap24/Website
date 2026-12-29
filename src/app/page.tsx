@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { SiteNav } from '@/components/site/Shell';
+import { StickyHeader } from '@/components/site/StickyHeader';
 import { Footer } from '@/components/site/Footer';
 import { ChargeRasengan } from '@/components/fx/ChargeRasengan';
 import { Agents } from '@/components/home/Agents';
@@ -27,8 +28,8 @@ const DOORS = [
   },
   {
     href: '/cv',
-    title: 'Résumé',
-    text: 'A small museum. The PDFs are at the front desk.',
+    title: 'The museum',
+    text: 'My degrees, jobs and trophies, hung on a wall you can walk along.',
     ground: 'plum',
   },
 ];
@@ -38,9 +39,9 @@ export default function HomePage() {
 
   return (
     <>
-      <header className="cover-header">
+      <StickyHeader className="cover-header">
         <SiteNav current="/" />
-      </header>
+      </StickyHeader>
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <section className="cover" aria-labelledby="name">
           <div className="cover-inner">
@@ -97,7 +98,7 @@ export default function HomePage() {
         <section className="on-pine band overflow-x-clip !pt-14" aria-labelledby="beat-my-model">
           <div className="wrap">
             <div className="mb-12 grid gap-x-6 gap-y-5 md:mb-14 md:grid-cols-12">
-              <h2 id="beat-my-model" className="wide size-section md:col-span-7">
+              <h2 id="beat-my-model" className="reveal wide size-section md:col-span-7">
                 Beat my model
               </h2>
               <div className="md:col-span-5 md:col-start-8">

@@ -13,7 +13,7 @@ export function Agents() {
     <section id="agents" className="on-white band" aria-labelledby="agents-title">
       <div className="wrap">
         <div className="grid gap-x-6 gap-y-5 md:grid-cols-12">
-          <h2 id="agents-title" className="wide size-section md:col-span-7">
+          <h2 id="agents-title" className="reveal wide size-section md:col-span-7">
             Agents
           </h2>
           <p className="lead md:col-span-5 md:col-start-8">
@@ -22,7 +22,7 @@ export function Agents() {
         </div>
 
         <div className="mt-14 md:mt-20">
-          <h3 className="statement max-w-[24ch]">An MCP server that knows when to refuse</h3>
+          <h3 className="reveal statement max-w-[24ch]">An MCP server that knows when to refuse</h3>
           <div className="measure mt-4">
             <p>
               It lets Claude and other assistants look up any forecast on NotADegen&apos;s public record. It never makes
@@ -59,7 +59,7 @@ export function Agents() {
 
         <div className="mt-16 grid gap-x-6 gap-y-8 md:mt-24 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <h3 className="statement">My agent lost to a single model call</h3>
+            <h3 className="reveal statement">My agent lost to a single model call</h3>
             <div className="mt-4 space-y-4">
               <p>
                 My job search needed a job-posting checker: read a posting, answer one question about it and quote the
@@ -85,7 +85,7 @@ export function Agents() {
               </thead>
               <tbody className="font-sans tabular-nums">
                 {checkers.map((c) => (
-                  <tr key={c.name} className="border-t-2 border-pine align-baseline">
+                  <tr key={c.name} className="reveal border-t-2 border-pine align-baseline">
                     <th
                       scope="row"
                       className="whitespace-nowrap py-3 pr-3 text-[clamp(1.3rem,2.9vw,2.5rem)] font-extrabold leading-tight tracking-[-0.03em]"

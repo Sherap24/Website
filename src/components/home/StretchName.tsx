@@ -9,6 +9,8 @@ const WIDTHS = [62, 100, 125] as const;
 const SLACK = 0.35;
 /** How far either side of the finger may be squeezed or stretched. */
 const LIMIT = 0.62;
+/** Each letter's width in Archivo at its widest, in ems. Holds its place until the font has loaded. */
+const LETTER_WIDTHS: Record<string, number> = { A: 0.878, s: 0.655, a: 0.721, h: 0.7, i: 0.26 };
 const SPRING = { stiffness: 260, damping: 11 };
 /** Looser, so letters hang in the air before a blast lets them back */
 const THROWN = { stiffness: 62, damping: 6.5 };
@@ -97,6 +99,12 @@ export function StretchName({ children }: { children: string }) {
     if (name.current) name.current.style.width = '';
     grab.current = null;
     pull.current = { x: 0, velocity: 0, time: 0 };
+  }, []);
+
+  useEffect(() => {
+    const letters = [...name.current!.children] as HTMLElement[];
+    // From here on the letters take their width from the font, so they can be stretched
+    document.fonts.ready.then(() => letters.forEach((el) => (el.style.width = '')));
   }, []);
 
   useEffect(() => {
@@ -201,7 +209,9 @@ export function StretchName({ children }: { children: string }) {
       onPointerCancel={release}
     >
       {[...children].map((letter, i) => (
-        <span key={i}>{letter}</span>
+        <span key={i} style={{ width: LETTER_WIDTHS[letter] && `${LETTER_WIDTHS[letter]}em` }}>
+          {letter}
+        </span>
       ))}
     </span>
   );

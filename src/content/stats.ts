@@ -52,11 +52,11 @@ export const stats = {
 
   /** Source: the construction poster and rula-worker-activity/TASKS_WEEK8.md */
   construction: {
-    accuracy: '0.940',
+    /** 125 of 133 */
     accuracyPercent: '94%',
     macroF1: '0.914',
     testVideos: 133,
-    phone: { clips: 10, accuracy: '0.20', macroF1: '0.11' },
+    phone: { clips: 10, right: 2, macroF1: '0.11' },
   },
 
   /** Source: the X-17 poster */

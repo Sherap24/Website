@@ -24,8 +24,9 @@ npm run build    # production build
 | `/projects`, `/projects/[slug]` | Project list and case studies |
 | `/research`, `/research/[slug]` | Research posters, methods and limits |
 | `/about` | About me |
-| `/cv` | Résumé gallery, with PDFs to preview or download (`/resume` redirects here) |
+| `/cv` | The museum: degrees, research, work and trophies, with PDFs to preview or download (`/resume` redirects here) |
 | `/contact` | Contact form |
+| `/llms.txt` | A plain-text guide for AI assistants, built from the same content |
 
 ## Where the content lives
 
