@@ -598,25 +598,31 @@
 }
 @media (max-width: 639px) {
   .replay {
-    min-height: 34rem;
+    min-height: 35.5rem;
   }
 }
-.replay pre,
+.replay-call,
 .command {
   overflow-x: auto;
   font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: 0.9375rem;
   line-height: 1.6;
 }
-.replay pre {
-  flex: 1;
-  padding: 1.25rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.replay-call {
+  min-height: 3.1rem;
+  padding: 1.25rem 1.25rem 0;
 }
-.replay-note {
-  min-height: 5rem;
-  padding: 0 1.25rem 1.25rem;
+.replay-answer {
+  padding: 1rem 1.25rem 1.5rem;
+  color: #fff;
+}
+.replay-answer > * + * {
+  margin-top: 1rem;
+}
+.replay-answer th,
+.replay-answer td {
+  padding: 0.2rem 2rem 0.2rem 0;
+  text-align: left;
 }
 .command {
   padding: 0.9rem 1rem;

@@ -1,7 +1,7 @@
 import { CopyButton } from '@/components/contact/CopyButton';
 import { McpReplay } from '@/components/home/McpReplay';
 import { shareToWidth } from '@/content/forecast';
-import { installCommand, recordedOn, recordingPath, replay } from '@/content/mcpReplay';
+import { installCommand, replay, sessionPath } from '@/content/mcpReplay';
 import { stats } from '@/content/stats';
 
 const { mcp } = stats.notadegen;
@@ -35,8 +35,8 @@ export function Agents() {
             <McpReplay steps={replay} />
           </div>
           <p className="caption mt-3 lg:ml-[calc(41.67%+0.625rem)]">
-            Real calls to the server, recorded on {recordedOn} and shortened. A script made them, so no AI wrote what
-            you see. <a href={recordingPath}>Full recording</a>.
+            Replay of a real Claude Code session on 29 December 2026, with Claude Sonnet 5.6. The answers are word for
+            word; the timing isn&apos;t real. <a href={sessionPath}>Session notes</a>.
           </p>
           <div className="mt-8">
             <p className="ui !font-bold">Try it in Claude Code</p>

@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import type { ReplayStep } from '@/content/mcpReplay';
 
-/** Beats after a question is picked: the call appears, then what came back, then what it means. */
-const BEATS = [350, 1000, 1500];
+/** Beats after a question is picked: the tool call appears, then Claude's answer. Not the real waits. */
+const BEATS = [350, 1100];
 
-/** Plays back recorded MCP calls. Nothing is sent anywhere, and the first one is already open. */
+/** Plays back a recorded Claude session. Nothing is sent anywhere, and the first question is already open. */
 export function McpReplay({ steps }: { steps: ReplayStep[] }) {
   const [picked, setPicked] = useState(0);
   const [beat, setBeat] = useState(BEATS.length);
@@ -24,9 +24,7 @@ export function McpReplay({ steps }: { steps: ReplayStep[] }) {
   };
 
   const step = steps[picked];
-  const args = Object.entries(step.args)
-    .map(([k, v]) => `${k}: "${v}"`)
-    .join(', ');
+  const { before, table, after = [] } = step.answer;
 
   return (
     <div className="grid gap-x-6 gap-y-6 lg:grid-cols-12">
@@ -40,17 +38,40 @@ export function McpReplay({ steps }: { steps: ReplayStep[] }) {
         ))}
       </ul>
       <div className="replay on-pine lg:col-span-7">
-        <pre tabIndex={0} aria-label="The recorded call and its result">
-          {beat > 0 && (
-            <code className="block font-bold">
-              {step.tool}({args})
-            </code>
+        <p className="replay-call">{beat > 0 && (step.call ?? 'No tool called')}</p>
+        <div className="replay-answer" aria-live="polite">
+          {beat > 1 && (
+            <>
+              {before.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              {table && (
+                <table>
+                  <thead>
+                    <tr>
+                      {table.head.map((h) => (
+                        <th key={h} scope="col">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.rows.map(([outcome, chance]) => (
+                      <tr key={outcome}>
+                        <td>{outcome}</td>
+                        <td>{chance}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {after.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </>
           )}
-          {beat > 1 && <code className="mt-4 block text-white">{step.result}</code>}
-        </pre>
-        <p className="replay-note" aria-live="polite">
-          {beat > 2 && step.note}
-        </p>
+        </div>
       </div>
     </div>
   );

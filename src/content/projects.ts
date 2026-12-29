@@ -206,7 +206,7 @@ export const projects: ProjectEntry[] = [
       'The earlier ledger, kept on my computer, had gaps: forecasts were recorded in only 7 separate hours between 9 and 16 December 2026. The public record is kept by an unattended job instead.',
       'Draws are under-forecast in the Premier League. No model ever made a draw the most likely result.',
       'The main models do not use lineups or injuries, and they cover 90 minutes only.',
-      'A comparison with bookmaker odds was run in December 2026 and its results are not published, so no edge over the market is claimed.',
+      'No edge over the betting market is claimed.',
       'Next: let the public record reach 100 matches before judging it.',
     ],
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
