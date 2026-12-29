@@ -104,8 +104,8 @@ export type ProjectEntry = {
   mediaCaption?: string;
   /** Photo credits, shown at the foot of the page. */
   credit?: string;
-  /** An out-of-date clip, kept in the full write-up. */
-  earlierClip?: Figure;
+  /** A recording of the real thing, shown above "In short" when the lead picture is an illustration. */
+  demoClip?: Figure;
   /** Plain-language disclaimer shown on the case study. */
   disclaimer?: string;
   relatedResearch?: string[]; // research slugs

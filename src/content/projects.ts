@@ -108,11 +108,12 @@ export const projects: ProjectEntry[] = [
     image: '/projects/basketball-all-net-ai/rooftop.jpg',
     mediaCaption: 'An illustration: the ball and the marks are drawn, not output from the model.',
     credit: 'Airball photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped, recolored and redrawn.',
-    earlierClip: {
-      src: '/projects/basketball-all-net-ai/poster.png',
-      video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
-      alt: 'Annotated practice clip from an earlier version of Airball',
-      caption: 'A clip from an earlier version, before the trained detector. Its make count is wrong.',
+    demoClip: {
+      src: '/projects/basketball-all-net-ai/airball-demo.jpg',
+      video: '/projects/basketball-all-net-ai/airball-demo.mp4',
+      alt: 'Airball marking the ball, the rim and each call on a practice session',
+      caption:
+        "Airball's full pipeline on one real session, with the rim marked by hand. Time between shots is cut, and the ball is slowed near the rim.",
     },
     gallery: [
       { src: '/projects/basketball-all-net-ai/airball-welcome.jpg', caption: 'The way in. The app was called All Net AI before it was Airball.', alt: 'Airball welcome screen, near black: rows of dots and slashed rings for makes and misses above the words "Film your shots. See every one."', size: [780, 1560] },
