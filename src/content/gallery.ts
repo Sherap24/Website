@@ -173,9 +173,9 @@ export const rooms: Room[] = [
       {
         kind: 'plaque',
         words: 'Runner-up',
-        title: 'Datathon',
-        date: '2024',
-        text: 'Led a team of four on how to allocate education money.',
+        title: 'Datathon, twice',
+        date: '2024 and 2025',
+        text: 'First for a team project on how to allocate education money, then for a World Cup predictor.',
       },
     ],
   },

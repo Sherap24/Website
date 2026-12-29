@@ -372,7 +372,7 @@ export const projects: ProjectEntry[] = [
     status: 'shipped',
     statusLabel: 'Datathon entry',
     category: 'Probabilistic modeling, Sports analytics',
-    year: '2025', // Asahi's best recollection, not confirmed
+    year: '2025',
     tags: ['Python', 'Monte Carlo', 'Probabilistic modeling', 'Calibration'],
     metrics: [
       { label: 'Simulations per tournament', value: '10,000+' },
@@ -391,7 +391,7 @@ export const projects: ProjectEntry[] = [
       { stage: 'Simulation', description: 'Monte Carlo over the tournament structure (10,000+ runs).' },
     ],
     decisions: ['Report distributions and advancement probabilities, not point picks.', 'Prioritize calibration over raw accuracy.'],
-    results: ['Built for a university data science datathon, slides included, in about an hour.'],
+    results: ['Runner-up at a 2025 university data science datathon. Built, slides included, in about an hour.'],
     limitations: ['Ratings depend on historical match quality and do not model injuries or lineups.'],
     role: 'Sole developer.',
     repo: '', // gh('winning-xi') returns 404: repo is private or missing
