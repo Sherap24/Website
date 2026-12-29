@@ -8,7 +8,7 @@ import { Agents } from '@/components/home/Agents';
 import { ForecastGame } from '@/components/home/ForecastGame';
 import { ProofTiles } from '@/components/home/ProofTiles';
 import { StretchName } from '@/components/home/StretchName';
-import { getProject, JUTSUNAMI_ONLINE } from '@/content/projects';
+import { getProject, JUTSUNAMI_DEMO } from '@/content/projects';
 import { siteData } from '@/content/siteData';
 
 const { personal, contact } = siteData;
@@ -53,8 +53,8 @@ export default function HomePage() {
               <p className="ui !text-[clamp(1.125rem,1.7vw,1.5rem)] !font-bold !leading-[1.2]">{personal.tagline}</p>
               <p className="lead mt-3">{personal.seeking}</p>
               <div className="cover-actions ui">
-                <a href={JUTSUNAMI_ONLINE} className="btn">
-                  Play the live game
+                <a href={JUTSUNAMI_DEMO} className="btn">
+                  Watch the game demo
                 </a>
                 {contact.bookingUrl ? (
                   <a href={contact.bookingUrl} className="btn">
