@@ -39,6 +39,8 @@ export type ResearchEntry = {
   oneLiner: string; // <= 160 chars
   /** The answer so far, with its main limit, in one or two sentences. */
   finding: string;
+  /** A fuller version for the Research page and llms.txt, when the study's own page tells it at length. */
+  cardFinding?: string;
   question: string;
   background: string[]; // 1-3 short paragraphs
   methods: PipelineStage[];
@@ -57,8 +59,8 @@ export type ResearchEntry = {
   glance?: Glance;
   figures?: Figure[];
   links?: Link[];
-  /** What happened after the poster, with one figure from it. */
-  story?: { title: string; paragraphs: string[]; figure: Figure };
+  /** The story behind the study, told near the top of its page. */
+  story?: { title: string; paragraphs: string[] };
   relatedProjects?: string[]; // project slugs
   featured: boolean;
 };

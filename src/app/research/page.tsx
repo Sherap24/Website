@@ -30,7 +30,7 @@ export default function ResearchPage() {
                 <Link href={`/research/${r.slug}`}>{r.shortTitle}</Link>
               </h2>
               <p className="lead mt-5">{r.question}</p>
-              <p className="mt-5">{r.finding}</p>
+              <p className="mt-5">{r.cardFinding ?? r.finding}</p>
               <p className="ui mt-5">
                 With {r.mentors.map((m) => m.name).join(' and ')}, {r.period ?? r.year}
               </p>
