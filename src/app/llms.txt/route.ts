@@ -27,7 +27,7 @@ export function GET() {
       ...(p.evidence ?? []).map((e) => `- Evidence: [${e.label}](${e.href})`),
     ].join('\n'),
   );
-  const research = researchEntries.map((r) => `- [${r.shortTitle}](${BASE}/research/${r.slug}): ${r.finding}`);
+  const research = researchEntries.map((r) => `- [${r.shortTitle}](${BASE}/research/${r.slug}): ${r.cardFinding ?? r.finding}`);
 
   const text = `# ${personal.name}
 

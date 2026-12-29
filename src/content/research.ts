@@ -24,7 +24,9 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       `Recognizing construction-worker activity from body pose: ${stats.construction.accuracyPercent} accuracy on people the model had never seen.`,
     finding:
-      `The classifier reached ${stats.construction.accuracyPercent} accuracy on lab videos of people it had never seen, but got only ${stats.construction.phone.right} of my ${stats.construction.phone.clips} phone clips right.`,
+      `${stats.construction.accuracyPercent} in the lab, ${stats.construction.phone.right} out of ${stats.construction.phone.clips} on my phone.`,
+    cardFinding:
+      `${stats.construction.accuracyPercent} in the lab, ${stats.construction.phone.right} out of ${stats.construction.phone.clips} on my phone. I found badly framed clips, a mismatched label and features that depended on the camera, then rebuilt the features to handle re-framing. Not yet retested on new phone video.`,
     question:
       'Can low-cost video plus pose estimation produce reliable first-level activity and posture summaries on construction sites, and how well do models trained on public data transfer to ordinary smartphone footage?',
     background: [
@@ -81,12 +83,13 @@ export const researchEntries: ResearchEntry[] = [
       { label: 'CWPV dataset (Kou, 2024)', href: 'https://doi.org/10.6084/m9.figshare.27907818.v3', external: true },
       { label: 'MediaPipe (Lugaresi et al., 2019)', href: 'https://arxiv.org/abs/1906.08172', external: true },
     ],
-    // Wording checked by the research project. 96.8% isn't a phone result or a gain over 94%, so keep them apart.
+    // Wording from the research project. 96.8% isn't a phone result or a gain over 94%, so keep them apart.
     story: {
       title: 'From the lab to my phone',
       paragraphs: [
-        'Looking back, I found that the phone clips cut off my head and hands, that "carrying" didn\'t match the training motion, and that the model\'s features changed with camera framing. I rebuilt the features around the body.',
-        'When lab clips are re-framed in software, they hold 96.8% accuracy in cross-validation, where the old ones drop to 86–87%. That is not a phone result: the phone test still needs refilming.',
+        `My classifier reached ${stats.construction.accuracyPercent} accuracy on lab videos of people it had never seen. Then I tried it on my own phone clips, and it got ${stats.construction.phone.right} out of ${stats.construction.phone.clips}.`,
+        'So I went back through the clips to find out why. Some cut off my head and hands. "Carrying" meant something different in the training videos. And the model was reacting to how the camera was framed, not just to how the body moved.',
+        'The framing part I could fix in code. I rebuilt the features around the body, and when lab clips are re-framed in software, cross-validation accuracy now holds at 96.8%, where the old version dropped to 86–87%. It has not yet been retested on new phone video.',
       ],
       figure: {
         src: '/research/construction-phone-transfer.png',

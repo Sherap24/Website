@@ -39,6 +39,8 @@ export type ResearchEntry = {
   oneLiner: string; // <= 160 chars
   /** The answer so far, with its main limit, in one or two sentences. */
   finding: string;
+  /** A fuller version for the Research page and llms.txt, when the study's own page tells it at length. */
+  cardFinding?: string;
   question: string;
   background: string[]; // 1-3 short paragraphs
   methods: PipelineStage[];
