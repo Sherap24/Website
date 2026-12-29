@@ -54,6 +54,11 @@ export const projects: ProjectEntry[] = [
       'Fix a wrong call, remove something that was not a shot, or report a shot the app missed. Totals update straight away.',
       'Follow attempts and make percentage across sessions.',
     ],
+    why: [
+      "I wanted a shot tracker I could use for free, without a subscription.",
+      "I also didn't want to build something just for my résumé. I interviewed people around me who might use it, found out what bothered them, and aimed at that.",
+      "The progress tracking and streaks are inspired by Strava and Duolingo. Seeing yourself improve feels good, and a streak gets you back on the court.",
+    ],
     problem:
       'A shot tracker that gives a confident wrong answer is worse than one that says it is not sure. The goal is to turn an ordinary phone video into a shot log where each call can be checked and corrected.',
     approach: [
@@ -161,6 +166,10 @@ export const projects: ProjectEntry[] = [
       'Follow the current Premier League season on the live page: title, top-four and relegation chances, and the next matches.',
       'Ask Claude or another assistant about any public forecast through the MCP server, and get its record ID back.',
     ],
+    why: [
+      "I'm interested in bet sizing, soccer and statistics, so I put them into one model. I keep working on it to see whether I can find patterns and show them.",
+      "I also wanted a Fantasy Premier League drafting expert at my fingertips, again without paying for a subscription.",
+    ],
     problem:
       'Football predictions are everywhere, and few are checked afterwards. The goal is a forecaster that records its numbers before kickoff, makes later edits detectable, and reports where it fails to beat a simple baseline.',
     approach: [
@@ -232,6 +241,10 @@ export const projects: ProjectEntry[] = [
       { label: 'End-to-end speed', value: 'About 6 FPS', note: "Demo recording on the author's laptop CPU, live clones on" },
       { label: 'Runs', value: 'Locally', note: 'No cloud service. Camera frames stay on your computer.' },
       { label: 'Evaluation capture', value: 'Landmarks only', note: 'Capture and evaluation tools store coordinates, never frames. A separate opt-in --record flag saves the app window as a local mp4.' },
+    ],
+    why: [
+      "I found a few competitors, but none that fully captured what I wanted to see: a chaotic player-versus-player contest with a bit of Omegle in it.",
+      "Getting it live meant working out Cloudflare hosting and video rendering on a small budget, while keeping it great to play.",
     ],
     problem:
       'Gesture demos are easy to build and hard to trust: thresholds are tuned by eye, ambiguity is hidden and accuracy is rarely measured. Jutsunami treats gesture recognition as an explainable measurement problem with explicit unknown rejection and an evaluation harness that avoids train/test leakage.',
@@ -353,13 +366,12 @@ export const projects: ProjectEntry[] = [
     summary:
       'A probabilistic match and tournament predictor that combines historical international results, calibrated team-strength ratings and Monte Carlo simulation to produce win probabilities and tournament forecasts.',
     status: 'shipped',
-    statusLabel: 'Competition entry',
+    statusLabel: 'Datathon entry',
     category: 'Probabilistic modeling, Sports analytics',
-    year: '2024-2025',
+    year: '2025', // Asahi's best recollection, not confirmed
     tags: ['Python', 'Monte Carlo', 'Probabilistic modeling', 'Calibration'],
     metrics: [
       { label: 'Simulations per tournament', value: '10,000+' },
-      { label: 'Competition result', value: '2nd place', note: 'Two consecutive years' },
       { label: 'Historical data', value: '20+ years', note: 'International match results' },
     ],
     problem: 'Single-number predictions hide uncertainty. Tournament outcomes depend on many chained matches, so forecasts must propagate uncertainty rather than pick winners.',
@@ -375,7 +387,7 @@ export const projects: ProjectEntry[] = [
       { stage: 'Simulation', description: 'Monte Carlo over the tournament structure (10,000+ runs).' },
     ],
     decisions: ['Report distributions and advancement probabilities, not point picks.', 'Prioritize calibration over raw accuracy.'],
-    results: ['Placed second in a competitive prediction tournament in two consecutive years.'],
+    results: ['Built for a university data science datathon, slides included, in about an hour.'],
     limitations: ['Ratings depend on historical match quality and do not model injuries or lineups.'],
     role: 'Sole developer.',
     repo: '', // gh('winning-xi') returns 404: repo is private or missing

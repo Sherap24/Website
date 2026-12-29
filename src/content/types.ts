@@ -70,6 +70,8 @@ export type ProjectEntry = {
   title: string;
   tagline: string;
   summary: string; // 2-3 sentences
+  /** Asahi's own reasons for building it, in first person. Only what Asahi has said; technical choices go in `decisions`. */
+  why?: string[];
   status: ProjectStatus;
   statusLabel: string; // human label e.g. "Working prototype"
   category: string; // e.g. "Computer vision"

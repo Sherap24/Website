@@ -33,6 +33,7 @@ export const siteData = {
     bio: [
       "I'm Asahi Lama Sherpa, a Computer Science and Mathematics double major in the Shackouls Honors College at Mississippi State. That makes me a generalist on purpose. It's even better when there's a scoreboard.",
       "So far that has meant three research posters: rare particle events in 3D point clouds, sleep EEG for ADHD with collaborators at UMMC, and construction-worker activity from video. It has also meant projects that see, predict and keep score. I like building the whole product, so Airball, my basketball shot tracker, has a server, a background worker and a phone app around its model.",
+      "I like to start from products that already exist. I read what their users praise, and pay even more attention to the bad reviews and to what people wish the product did. That's where I try to add something.",
       "Off the clock it's too much anime (see Jutsunami), too many football opinions (see NotADegen), pickup hoops, and a standing offer to debate any of it.",
     ],
     photos: {
@@ -49,8 +50,22 @@ export const siteData = {
     },
     results: [
       { what: "National IPDA debate", result: "Champions", detail: "Team titles in 2024 and 2025, and divisional Best Speaker in 2025" },
-      { what: "Datathon", result: "Runner-up", detail: "Led a four-person team on a resource-allocation problem" },
-      { what: "World Cup prediction contest", result: "Second, twice", detail: "Two years running. Still bitter" },
+      { what: "Datathon", result: "Runner-up", detail: "Led a four-person team on how to allocate education money, in 2024" },
+    ],
+    // Asahi's own memories, told as Asahi's. They are not quotes from the people in them.
+    moments: [
+      {
+        title: "A World Cup predictor in an hour",
+        text: "For a data science datathon at my university, I built a World Cup predictor and its slides in about an hour, working with AI agents. Then I had to get the judges on board. One of them openly praised how well I knew the field, and someone from our athletics department contacted me afterwards to ask about the project.",
+      },
+      {
+        title: "Questioned by an ML engineer",
+        text: "At one of my research posters, a machine learning engineer interrogated me about the decisions behind my model. My answers impressed them.",
+      },
+      {
+        title: "A photo for later",
+        text: "At another poster, a woman asked for a picture with me, so she could say she knew me before I was famous.",
+      },
     ],
     currentFocus: [
       "NotADegen: growing its public record toward the 100 matches its own rules ask for before any verdict.",

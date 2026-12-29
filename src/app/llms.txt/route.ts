@@ -20,6 +20,7 @@ export function GET() {
       p.summary,
       '',
       ...(p.glance ? [`- Result: ${p.glance.result}`, `- How it was tested: ${p.glance.evaluated}`, `- Asahi's part: ${p.glance.contribution}`] : []),
+      ...(p.why ? [`- Why Asahi built it, in their own words, lightly edited: ${p.why.join(' ')}`] : []),
       `- [Case study, with limits](${BASE}/projects/${p.slug})`,
       ...(p.actions ?? []).map((a) => `- [${a.label}](${url(a.href)})`),
       ...(p.repo ? [`- [Code](${p.repo})`] : []),
