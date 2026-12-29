@@ -50,13 +50,14 @@ export const siteData = {
     },
     results: [
       { what: "National IPDA debate", result: "Champions", detail: "Team titles in 2024 and 2025, and divisional Best Speaker in 2025" },
-      { what: "Datathon", result: "Runner-up", detail: "Led a four-person team on how to allocate education money, in 2024" },
+      { what: "Datathon 2025", result: "Runner-up", detail: "A World Cup predictor, built with its slides in about an hour" },
+      { what: "Datathon 2024", result: "Runner-up", detail: "Led a four-person team on how to allocate education money" },
     ],
     // Asahi's own memories, told as Asahi's. They are not quotes from the people in them.
     moments: [
       {
         title: "A World Cup predictor in an hour",
-        text: "For a data science datathon at my university, I built a World Cup predictor and its slides in about an hour, working with AI agents. Then I had to get the judges on board. One of them openly praised how well I knew the field, and someone from our athletics department contacted me afterwards to ask about the project.",
+        text: "For a 2025 data science datathon at my university, I built a World Cup predictor and its slides in about an hour, working with AI agents. Then I had to get the judges on board, and it finished runner-up. One of them openly praised how well I knew the field, and someone from our athletics department contacted me afterwards to ask about the project.",
       },
       {
         title: "Questioned by an ML engineer",
