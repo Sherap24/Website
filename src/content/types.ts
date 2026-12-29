@@ -4,8 +4,6 @@ export type Metric = {
   label: string;
   value: string;
   note?: string;
-  /** true => value is a stand-in to be replaced once final numbers exist; never rendered on project pages */
-  placeholder?: boolean;
 };
 
 export type Link = { label: string; href: string; external?: boolean };
@@ -87,7 +85,8 @@ export type ProjectEntry = {
   role: string;
   team?: string;
   repo: string; // GitHub URL (assumed to exist at launch)
-  demo?: string;
+  /** Things a visitor can open and use, shown beside the code link. */
+  actions?: Link[];
   /** Plain descriptor shown beside the title, e.g. "Probabilistic football forecasting". */
   descriptor?: string;
   glance?: Glance;

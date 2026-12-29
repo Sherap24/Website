@@ -5,13 +5,17 @@
  * Each group names the file its numbers come from. Keep the two in step.
  */
 export const stats = {
-  /** Source: NotADegen/docs/research/forecast_review_2026-12.md */
+  /** Sources: NotADegen/docs/research/forecast_review_2026-12.md, and docs/mcp_server.md for `mcp` */
   notadegen: {
     testMatches: 376,
     testSeasons: '2024/25 and 2025/26',
     logLoss: { poisson: '0.930', dixonColes: '0.930', elo: '0.937', baseline: '1.009' },
     gain: '0.07 to 0.08',
-    live: { forecast: 15, resolved: 10, asOf: '16 December 2026' },
+    /** The earlier ledger, kept on Asahi's computer */
+    live: { resolved: 10, asOf: '16 December 2026' },
+    publicSince: '24 December 2026',
+    /** One run with Claude Sonnet, 27 December 2026 */
+    mcp: { questions: 20, right: 20, answered: 13, refused: 7 },
   },
 
   /**
@@ -23,8 +27,24 @@ export const stats = {
     testedOn: '24 December 2026',
     balls: { found: 55, total: 59, beforeTraining: 41, colorBaseline: 1 },
     /** All 19 shots were found. The ones not called correctly came out uncertain, none came out wrong. */
+    shots: { total: 19, found: 19 },
     misses: { total: 13, correct: 10 },
     makes: { total: 6, correct: 4 },
+  },
+
+  /**
+   * Job-posting checker: one run on 60 postings, 27 December 2026. `right` counts only the postings where the
+   * three checkers disagreed and the answer was clear, so it isn't overall accuracy. Claude judged the answers.
+   */
+  postingChecker: {
+    postings: 60,
+    disagreed: 24,
+    clear: 19,
+    checkers: [
+      { name: 'One model call', right: 17, messages: 60 },
+      { name: 'Keyword rules', right: 11, messages: 0 },
+      { name: 'Agent', right: 6, messages: 250 },
+    ],
   },
 
   /** Source: Jutsunami README and demo recording */

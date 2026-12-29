@@ -2,9 +2,9 @@ export const siteData = {
   personal: {
     name: "Asahi Lama Sherpa",
     role: "ML & full-stack engineer",
-    tagline:
-      "I build computer vision and forecasting systems end to end: the models, the tests that check them and the apps around them.",
-    fact: "Computer science and math student at Mississippi State, class of 2027. ML and full-stack engineer.",
+    tagline: "I build AI products and measure whether they work.",
+    seeking:
+      "Computer science and math at Mississippi State, graduating May 2027. Looking for full-time AI engineer and forward deployed roles.",
 
     email: "doc.asahi24@gmail.com",
     github: "https://github.com/Sherap24",
@@ -54,7 +54,7 @@ export const siteData = {
       { what: "World Cup prediction contest", result: "Second, twice", detail: "Two years running. Still bitter" },
     ],
     currentFocus: [
-      "NotADegen: closing the gaps in its record of live forecasts for the Premier League and Champions League.",
+      "NotADegen: growing its public record toward the 100 matches its own rules ask for before any verdict.",
       "Airball (formerly Basketball All Net AI): it finds the shots in my test clips now, so next come real phones and new courts.",
       "Jutsunami: collecting sessions from separate people to measure live accuracy and latency.",
       "Following up the construction poster with domain adaptation for pose-based activity recognition.",
@@ -63,16 +63,18 @@ export const siteData = {
 
   contact: {
     formId: "mdaveeyv",
-    title: "Say hello",
+    title: "Let's talk",
     subtitle:
-      "Ask me about a project, share an idea or tell me your worst Premier League take. A couple of lines is plenty.",
+      "Hiring, or building something? I'd like to talk. I graduate in May 2027 and I'm looking for full-time AI engineer and forward deployed roles. Your worst Premier League take is also welcome.",
+    /** A free booking page. While this is empty, no booking button is shown anywhere. */
+    bookingUrl: "",
     successMessage:
       "Thanks for reaching out. I typically respond within 24 hours.",
     responseNote: "I typically respond within 24 hours.",
   },
 
   footer: {
-    line: "Questions about a project, half-formed ideas and bad Premier League takes are all welcome.",
+    line: "Hiring, or building something? I'd like to talk.",
     buildNote: "Psst. Type \"rasengan\" anywhere.",
     /** Shown instead on touch screens, as the thing to hold. */
     touchNote: "Psst. Hold this, then let go.",

@@ -22,6 +22,13 @@ export default function ContactPage() {
             <div className="md:col-span-5 md:pr-8">
               <p className="lead">{contact.subtitle}</p>
               <p className="mt-5">{contact.responseNote}</p>
+              {contact.bookingUrl && (
+                <p className="mt-6">
+                  <a href={contact.bookingUrl} className="btn">
+                    Book 15 minutes
+                  </a>
+                </p>
+              )}
               <p className="ui mt-8 break-words !text-xl !font-bold">
                 <a href={`mailto:${personal.email}`}>{personal.email}</a>
               </p>
@@ -29,6 +36,7 @@ export default function ContactPage() {
                 <CopyEmailButton className="text-button min-h-[2.75rem]" />
               </div>
               <p className="links ui mt-4">
+                <a href={personal.resumePath}>Résumé (PDF)</a>
                 <a href={personal.linkedin}>LinkedIn</a>
                 <a href={personal.github}>GitHub</a>
               </p>
