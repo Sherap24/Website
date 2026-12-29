@@ -59,8 +59,8 @@ export type ResearchEntry = {
   glance?: Glance;
   figures?: Figure[];
   links?: Link[];
-  /** What happened after the poster, with one figure from it. */
-  story?: { title: string; paragraphs: string[]; figure: Figure };
+  /** The story behind the study, told near the top of its page. */
+  story?: { title: string; paragraphs: string[] };
   relatedProjects?: string[]; // project slugs
   featured: boolean;
 };

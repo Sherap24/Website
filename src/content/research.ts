@@ -24,9 +24,9 @@ export const researchEntries: ResearchEntry[] = [
     oneLiner:
       `Recognizing construction-worker activity from body pose: ${stats.construction.accuracyPercent} accuracy on people the model had never seen.`,
     finding:
-      `${stats.construction.accuracyPercent} in the lab, ${stats.construction.phone.right} out of ${stats.construction.phone.clips} on my phone.`,
+      `${stats.construction.accuracyPercent} accuracy on lab videos of people it had never seen. Then my own phone clips stumped it.`,
     cardFinding:
-      `${stats.construction.accuracyPercent} in the lab, ${stats.construction.phone.right} out of ${stats.construction.phone.clips} on my phone. I found badly framed clips, a mismatched label and features that depended on the camera, then rebuilt the features to handle re-framing. Not yet retested on new phone video.`,
+      `${stats.construction.accuracyPercent} accuracy on lab videos of people it had never seen. Then my own phone clips stumped it. I traced the problem to badly framed clips, a mismatched label and features that depended on the camera, then rebuilt the features around the body.`,
     question:
       'Can low-cost video plus pose estimation produce reliable first-level activity and posture summaries on construction sites, and how well do models trained on public data transfer to ordinary smartphone footage?',
     background: [
@@ -42,9 +42,9 @@ export const researchEntries: ResearchEntry[] = [
     ],
     keyResults: [
       { label: 'Held-out test accuracy (RF)', value: stats.construction.accuracyPercent, note: `Macro-F1 ${stats.construction.macroF1}, ${stats.construction.testVideos} videos from unseen participants` },
-      { label: 'Smartphone transfer accuracy', value: `${stats.construction.phone.right} of ${stats.construction.phone.clips}`, note: `Macro-F1 ${stats.construction.phone.macroF1}, 10 evaluation-only clips` },
       { label: 'Validation accuracy (RF)', value: '98%', note: 'Macro-F1 0.976, 99 videos' },
       { label: 'Automated tests', value: '80 passed', note: 'worker_activity package' },
+      { label: 'Smartphone transfer accuracy', value: `${stats.construction.phone.right} of ${stats.construction.phone.clips}`, note: `Macro-F1 ${stats.construction.phone.macroF1}, 10 evaluation-only clips` },
     ],
     headline: { label: 'Held-out test accuracy (subject-disjoint)', value: stats.construction.accuracyPercent, note: `Macro-F1 ${stats.construction.macroF1}` },
     repo: 'https://github.com/Sherap24/rula-worker-activity',
@@ -60,7 +60,7 @@ export const researchEntries: ResearchEntry[] = [
       `Random Forest generalized well to held-out CWPV subjects (test accuracy ${stats.construction.accuracyPercent}, macro-F1 ${stats.construction.macroF1} on ${stats.construction.testVideos} videos).`,
       'Overhead work and carrying were the strongest classes on held-out test; kneeling and squatting were harder to separate.',
       'Week-7 feature ablations compared the full feature set against angles-only, kinematics-only, angles+kinematics, sequence-only and window-only variants.',
-      'Models transferred poorly to smartphone footage, which is the central cautionary result of the project.',
+      'Models transferred poorly to smartphone footage, which led to the work on camera framing above.',
     ],
     limitations: [
       'The smartphone evaluation is only 10 clips and is a stress test, not a benchmark.',
@@ -83,20 +83,15 @@ export const researchEntries: ResearchEntry[] = [
       { label: 'CWPV dataset (Kou, 2024)', href: 'https://doi.org/10.6084/m9.figshare.27907818.v3', external: true },
       { label: 'MediaPipe (Lugaresi et al., 2019)', href: 'https://arxiv.org/abs/1906.08172', external: true },
     ],
-    // Wording from the research project. 96.8% isn't a phone result or a gain over 94%, so keep them apart.
+    // Asahi chose this framing. 96.8% is lab clips re-framed in software: not a phone result, and not a gain over 94%.
     story: {
-      title: 'From the lab to my phone',
+      title: 'The model that was watching the camera',
       paragraphs: [
-        `My classifier reached ${stats.construction.accuracyPercent} accuracy on lab videos of people it had never seen. Then I tried it on my own phone clips, and it got ${stats.construction.phone.right} out of ${stats.construction.phone.clips}.`,
-        'So I went back through the clips to find out why. Some cut off my head and hands. "Carrying" meant something different in the training videos. And the model was reacting to how the camera was framed, not just to how the body moved.',
-        'The framing part I could fix in code. I rebuilt the features around the body, and when lab clips are re-framed in software, cross-validation accuracy now holds at 96.8%, where the old version dropped to 86–87%. It has not yet been retested on new phone video.',
+        `My classifier reached ${stats.construction.accuracyPercent} accuracy on lab videos of people it had never seen. Then I filmed a few clips on my own phone, and it stumbled.`,
+        'So I went back through the clips and played detective. I traced the problem to three things. Some clips cut off my head and hands. "Carrying" meant something different in the training videos. And the best clue of all: the model was reacting to how the camera was framed, not just to how the body moved.',
+        'That last one I could tackle in code. I rebuilt the features around the body instead of the picture. Now, when I re-frame the lab clips in software, cross-validation accuracy holds at 96.8%, where the old version dropped to 86–87%.',
+        'What I learned: a great score only tells you about the kind of video you tested on. Before you trust a model, find out what it is really looking at.',
       ],
-      figure: {
-        src: '/research/construction-phone-transfer.png',
-        size: [658, 768],
-        alt: 'Bar chart from the poster. Held-out lab test: 0.94 accuracy and 0.91 macro-F1. Ten phone clips: 0.20 accuracy and 0.11 macro-F1.',
-        caption: 'From the poster: the original model on lab videos and on ten phone clips.',
-      },
     },
     relatedProjects: ['basketball-all-net-ai', 'jutsunami'],
     featured: true,
