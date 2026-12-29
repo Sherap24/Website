@@ -7,7 +7,7 @@ import { getAllProjects } from '@/content/projects';
 export const metadata = pageMetadata({
   title: 'Projects',
   description:
-    'NotADegen, Airball and Jutsunami: a football forecaster, a shot-tracking app and a webcam gesture demo, with results and limits.',
+    'Jutsunami, NotADegen and Airball: a webcam gesture game, a football forecaster and a shot-tracking app, with results and limits.',
   path: '/projects',
 });
 
@@ -32,16 +32,26 @@ export default function ProjectsPage() {
               <p className="ui mt-5">{p.statusLabel}</p>
               <p className="links ui mt-2">
                 <Link href={`/projects/${p.slug}`}>{p.title} case study</Link>
-                {p.demo && <a href={p.demo}>Try it yourself</a>}
+                {(p.actions ?? []).map((a) => (
+                  <a key={a.href} href={a.href}>
+                    {a.label}
+                  </a>
+                ))}
                 {p.repo && <a href={p.repo}>Code</a>}
               </p>
             </div>
-            <div className="lg:col-span-7">
+            <div className="reveal lg:col-span-7">
               <ProjectMedia project={p} sizes="(max-width: 1024px) 100vw, 58vw" linked />
             </div>
           </div>
         </section>
       ))}
+      <p className="caption wrap py-10">
+        {getAllProjects()
+          .map((p) => p.credit)
+          .filter(Boolean)
+          .join(' ')}
+      </p>
     </Shell>
   );
 }

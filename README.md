@@ -24,8 +24,9 @@ npm run build    # production build
 | `/projects`, `/projects/[slug]` | Project list and case studies |
 | `/research`, `/research/[slug]` | Research posters, methods and limits |
 | `/about` | About me |
-| `/cv` | Résumé gallery, with PDFs to preview or download (`/resume` redirects here) |
+| `/cv` | The museum: degrees, research, work and trophies, with PDFs to preview or download (`/resume` redirects here) |
 | `/contact` | Contact form |
+| `/llms.txt` | A plain-text guide for AI assistants, built from the same content |
 
 ## Where the content lives
 
@@ -37,6 +38,7 @@ npm run build    # production build
 | `src/content/research.ts` | Research entries |
 | `src/content/siteData.ts` | Profile, navigation, about and contact text |
 | `src/content/forecast.ts` | The Coventry v Newcastle forecast visitors play on the homepage |
+| `src/content/mcpReplay.ts` | The recorded MCP calls replayed on the homepage. Re-record with `uv run scripts/record-mcp-session.py` |
 | `src/content/types.ts` | Types for projects and research |
 | `public/` | Images, demo clips, posters and CV PDFs |
 

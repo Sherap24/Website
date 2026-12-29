@@ -1,20 +1,23 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { SiteNav } from '@/components/site/Shell';
+import { StickyHeader } from '@/components/site/StickyHeader';
 import { Footer } from '@/components/site/Footer';
 import { ChargeRasengan } from '@/components/fx/ChargeRasengan';
+import { Agents } from '@/components/home/Agents';
 import { ForecastGame } from '@/components/home/ForecastGame';
+import { ProofTiles } from '@/components/home/ProofTiles';
 import { StretchName } from '@/components/home/StretchName';
-import { getProject } from '@/content/projects';
+import { getProject, JUTSUNAMI_ONLINE } from '@/content/projects';
 import { siteData } from '@/content/siteData';
 
-const { personal } = siteData;
+const { personal, contact } = siteData;
 
 const DOORS = [
   {
     href: '/projects',
     title: 'Projects',
-    text: 'A basketball shot tracker and a webcam that knows its hand signs, next to the forecaster you just met.',
+    text: 'The full story of each one: how it was built, how it was tested and what still fails.',
     ground: 'navy',
   },
   {
@@ -25,8 +28,8 @@ const DOORS = [
   },
   {
     href: '/cv',
-    title: 'Résumé',
-    text: 'A small museum. The PDFs are at the front desk.',
+    title: 'The museum',
+    text: 'My degrees, jobs and trophies, hung on a wall you can walk along.',
     ground: 'plum',
   },
 ];
@@ -36,9 +39,9 @@ export default function HomePage() {
 
   return (
     <>
-      <header className="cover-header">
+      <StickyHeader className="cover-header">
         <SiteNav current="/" />
-      </header>
+      </StickyHeader>
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <section className="cover" aria-labelledby="name">
           <div className="cover-inner">
@@ -47,13 +50,23 @@ export default function HomePage() {
               <StretchName>Asahi</StretchName>
             </h1>
             <div className="cover-text">
-              <p className="ui !text-[clamp(1.125rem,1.7vw,1.5rem)] !font-bold !leading-[1.2]">{personal.fact}</p>
-              <p className="lead mt-3">{personal.tagline}</p>
-              <p className="links ui mt-3">
-                <Link href="/projects">See the work</Link>
-                <Link href="/cv">Résumé</Link>
-                <a href={`mailto:${personal.email}`}>Email</a>
-              </p>
+              <p className="ui !text-[clamp(1.125rem,1.7vw,1.5rem)] !font-bold !leading-[1.2]">{personal.tagline}</p>
+              <p className="lead mt-3">{personal.seeking}</p>
+              <div className="cover-actions ui">
+                <a href={JUTSUNAMI_ONLINE} className="btn">
+                  Play the live game
+                </a>
+                {contact.bookingUrl ? (
+                  <a href={contact.bookingUrl} className="btn">
+                    Book 15 minutes
+                  </a>
+                ) : (
+                  <Link href="/contact" className="btn">
+                    Get in touch
+                  </Link>
+                )}
+                <a href={personal.resumePath}>Résumé (PDF)</a>
+              </div>
             </div>
             <div className="cover-ground" aria-hidden />
             <div className="cover-figure">
@@ -79,20 +92,23 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="on-pine band overflow-x-clip !pt-14" aria-labelledby="notadegen">
+        <ProofTiles />
+        <Agents />
+
+        <section className="on-pine band overflow-x-clip !pt-14" aria-labelledby="beat-my-model">
           <div className="wrap">
             <div className="mb-12 grid gap-x-6 gap-y-5 md:mb-14 md:grid-cols-12">
-              <h2 id="notadegen" className="wide size-section md:col-span-7">
-                NotADegen
+              <h2 id="beat-my-model" className="reveal wide size-section md:col-span-7">
+                Beat my model
               </h2>
               <div className="md:col-span-5 md:col-start-8">
                 <p className="lead">
-                  My football forecaster gives every result a chance, then gets scored. This October match is one it got
-                  badly wrong. It is a look back that uses only earlier results, not a live forecast.
+                  NotADegen gives every result a chance, then gets scored. It got this October match badly wrong, so
+                  you have a real shot. This is a look back that uses only earlier results, not a live forecast.
                 </p>
                 <p className="links ui mt-3">
                   <Link href="/projects/notadegen">NotADegen case study</Link>
-                  {notadegen.demo && <a href={notadegen.demo}>Call more matches</a>}
+                  <a href="/notadegen">Call more matches</a>
                   <a href={notadegen.repo}>Code</a>
                 </p>
               </div>

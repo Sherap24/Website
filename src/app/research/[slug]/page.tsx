@@ -77,6 +77,32 @@ export default async function ResearchDossier({ params }: Props) {
           </div>
         )}
 
+        {entry.story && (
+          <section aria-labelledby="story" className="mt-14 grid items-start gap-x-6 gap-y-8 md:mt-20 md:grid-cols-12">
+            <div className="measure md:col-span-6">
+              <h2 id="story" className="statement">
+                {entry.story.title}
+              </h2>
+              {entry.story.paragraphs.map((p) => (
+                <p key={p} className="mt-4">
+                  {p}
+                </p>
+              ))}
+            </div>
+            <figure className="md:col-span-5 md:col-start-8">
+              <Image
+                src={entry.story.figure.src}
+                alt={entry.story.figure.alt ?? ''}
+                width={entry.story.figure.size![0]}
+                height={entry.story.figure.size![1]}
+                sizes="(max-width: 768px) 100vw, 40vw"
+                className="block h-auto w-full"
+              />
+              <figcaption className="caption mt-3">{entry.story.figure.caption}</figcaption>
+            </figure>
+          </section>
+        )}
+
         <figure className="mt-8 max-md:-order-1 md:mt-20">
           <GrowingPicture path={`/research/${slug}`}>
             <a href={entry.posterPdf} aria-label={`Open the poster PDF: ${entry.shortTitle}`} className="block">

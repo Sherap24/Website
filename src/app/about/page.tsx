@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Shell } from '@/components/site/Shell';
 import { pageMetadata } from '@/content/pageMetadata';
 import { siteData } from '@/content/siteData';
@@ -58,6 +59,10 @@ export default function AboutPage() {
             {about.bio.slice(1).map((p) => (
               <p key={p}>{p}</p>
             ))}
+            <p className="links ui">
+              <Link href="/cv">Walk through my museum</Link>
+              <a href={personal.resumePath}>Résumé (PDF)</a>
+            </p>
             <section aria-labelledby="now" className="pt-6">
               <h2 id="now" className="text-2xl">
                 What I&apos;m working on now

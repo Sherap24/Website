@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 
 export default function CvPage() {
   return (
-    <Shell current="/cv">
+    <Shell>
       <header className="wrap grid gap-x-6 gap-y-8 pb-10 pt-8 md:pb-12 md:pt-12 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-6">
           <h1 className="wide text-[clamp(2.3rem,7vw,6.5rem)]">Résumé</h1>

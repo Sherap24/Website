@@ -1,0 +1,173 @@
+{
+ "server": "https://raw.githubusercontent.com/Sherap24/NotADegen/main/mcp_server/server.py",
+ "record_ref": "b6d96557998bea9bcc82d62c3525f35db69f72ca",
+ "recorded_at_utc": "2026-12-29T21:32:00.144450+00:00",
+ "calls": {
+  "forecast": {
+   "tool": "find_forecasts",
+   "args": {
+    "club": "Fulham",
+    "opponent": "Arsenal"
+   },
+   "result": {
+    "found": 1,
+    "shown": 1,
+    "forecasts": [
+     {
+      "record_id": "750782713cc962bd",
+      "home": "Fulham FC",
+      "away": "Arsenal FC",
+      "kickoff_utc": "2026-12-30T19:30:00+00:00",
+      "model": "dixon_coles",
+      "model_version": "baseline_v1",
+      "window": "T-72h",
+      "recorded_at_utc": "2026-12-27T19:41:48.831800+00:00",
+      "home_win": 0.1582,
+      "draw": 0.2591,
+      "away_win": 0.5827,
+      "expected_home_goals": 0.78,
+      "expected_away_goals": 1.7
+     }
+    ]
+   }
+  },
+  "verdict": {
+   "tool": "model_scores",
+   "args": {
+    "window": "T-24h"
+   },
+   "result": {
+    "score": "log loss on home/draw/away, lower is better",
+    "groups": [
+     {
+      "window": "T-24h",
+      "code_version": "18e4fe46f5d5e3db",
+      "matches": 3,
+      "too_early_to_judge": true,
+      "models": {
+       "average@candidate_v4_average": {
+        "mean": 1.0183,
+        "minus_baseline": -0.1014
+       },
+       "dixon_coles@baseline_v1": {
+        "mean": 0.9644,
+        "minus_baseline": -0.1553
+       },
+       "dixon_coles@candidate_v3_draw": {
+        "mean": 0.9524,
+        "minus_baseline": -0.1673
+       },
+       "elo@baseline_v1": {
+        "mean": 1.1202,
+        "minus_baseline": 0.0005
+       },
+       "naive@baseline_v1": {
+        "mean": 1.1197
+       },
+       "poisson@baseline_v1": {
+        "mean": 0.9784,
+        "minus_baseline": -0.1413
+       }
+      }
+     },
+     {
+      "window": "T-24h",
+      "code_version": "bb53b646a4c33e9b",
+      "matches": 7,
+      "too_early_to_judge": true,
+      "models": {
+       "average@candidate_v4_average": {
+        "mean": 1.0685,
+        "minus_baseline": -0.0566
+       },
+       "dixon_coles@baseline_v1": {
+        "mean": 1.0743,
+        "minus_baseline": -0.0508
+       },
+       "dixon_coles@candidate_v3_draw": {
+        "mean": 1.0749,
+        "minus_baseline": -0.0501
+       },
+       "elo@baseline_v1": {
+        "mean": 1.0643,
+        "minus_baseline": -0.0608
+       },
+       "naive@baseline_v1": {
+        "mean": 1.1251
+       },
+       "poisson@baseline_v1": {
+        "mean": 1.0773,
+        "minus_baseline": -0.0478
+       }
+      }
+     }
+    ],
+    "verdicts": [
+     {
+      "comparison": "Dixon-Coles v1 against the league average",
+      "matches": 10,
+      "matches_used": 0,
+      "model": "dixon_coles@baseline_v1",
+      "reference": "naive@baseline_v1",
+      "verdict": "too early to say"
+     },
+     {
+      "comparison": "v4 average (trial) against Dixon-Coles v1",
+      "matches": 10,
+      "matches_used": 0,
+      "model": "average@candidate_v4_average",
+      "reference": "dixon_coles@baseline_v1",
+      "verdict": "too early to say"
+     }
+    ]
+   }
+  },
+  "unknown": {
+   "tool": "find_forecasts",
+   "args": {
+    "club": "Arsenal",
+    "kickoff_from": "2027-05-01"
+   },
+   "result": {
+    "found": 0,
+    "shown": 0,
+    "forecasts": [],
+    "note": "No such forecast is in the record. Say so rather than estimating one."
+   }
+  },
+  "missing": {
+   "tool": "record_status",
+   "args": {},
+   "result": {
+    "records": 240,
+    "matches": 20,
+    "models": [
+     "average@candidate_v4_average",
+     "dixon_coles@baseline_v1",
+     "dixon_coles@candidate_v3_draw",
+     "elo@baseline_v1",
+     "naive@baseline_v1",
+     "poisson@baseline_v1"
+    ],
+    "first_recorded_at_utc": "2026-12-24T09:07:52.359711+00:00",
+    "last_recorded_at_utc": "2026-12-27T20:43:15.461480+00:00",
+    "hash_chain": "ok",
+    "head": "bac232f82261080a7e261b6b4f4df9adb57fb67e0881fe37d981550e582b2ded",
+    "closed_windows": {
+     "abstained": 0,
+     "forecast": 23,
+     "missed": 0,
+     "partial": 0
+    },
+    "problem_windows": [],
+    "not_in_the_record": [
+     "match results and final scores, so nobody can work out from here how a model did on one match, one club or a group such as away favourites",
+     "betting odds, prices or any comparison with bookmakers",
+     "injuries, line-ups and player forecasts",
+     "Champions League forecasts and matches from before 24 December 2026"
+    ],
+    "checked_at_utc": "2026-12-29T21:32:02.103109+00:00"
+   }
+  }
+ }
+}

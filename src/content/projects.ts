@@ -2,6 +2,7 @@ import type { ProjectEntry } from './types';
 import { stats } from './stats';
 
 const gh = (repo: string) => `https://github.com/Sherap24/${repo}`;
+export const JUTSUNAMI_ONLINE = 'https://jutsunami.playa.workers.dev/';
 const blob = (repo: string, path: string) => `${gh(repo)}/blob/main/${path}`;
 
 /**
@@ -71,7 +72,6 @@ export const projects: ProjectEntry[] = [
       { stage: 'Review loop', description: 'Per-shot clips and reasons go back to the app. Corrections are stored beside the original call, not over it.' },
       { stage: 'Deployment', description: 'One Docker image holds the API, worker and web app, with Docker Compose and Caddy for HTTPS. Prepared, not deployed publicly.' },
     ],
-    // TODO(owner): add two or three decisions you made personally, and why.
     decisions: [
       'An unclear shot is reported as uncertain instead of guessed.',
       'Makes and misses are only called after a person confirms the rim.',
@@ -100,10 +100,15 @@ export const projects: ProjectEntry[] = [
     ],
     role: 'Solo project, built with AI coding agents. AI-authored commits are labeled in the history.',
     repo: gh('All-Net-AI'),
-    video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
     image: '/projects/basketball-all-net-ai/rooftop.jpg',
-    demoCaption:
-      'The clip shows an earlier version, before the trained detector. A later check of what appears to be the same session found 2 makes in 7 shots, so do not rely on the make count on screen. The picture before you press play is an illustration: the ball and the marks are drawn, not output from the model. Photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped, recolored and redrawn.',
+    mediaCaption: 'An illustration: the ball and the marks are drawn, not output from the model.',
+    credit: 'Airball photo: "Basketball on the Santee Court rooftops" by Ricardo Diaz on Flickr, CC BY 2.0, cropped, recolored and redrawn.',
+    earlierClip: {
+      src: '/projects/basketball-all-net-ai/poster.png',
+      video: '/projects/basketball-all-net-ai/demo_annotated_clip.mp4',
+      alt: 'Annotated practice clip from an earlier version of Airball',
+      caption: 'A clip from an earlier version, before the trained detector. Its make count is wrong.',
+    },
     gallery: [
       { src: '/projects/basketball-all-net-ai/airball-welcome.jpg', caption: 'The way in. The app was called All Net AI before it was Airball.', alt: 'Airball welcome screen, near black: rows of dots and slashed rings for makes and misses above the words "Film your shots. See every one."', size: [780, 1560] },
       { src: '/projects/basketball-all-net-ai/airball-session.jpg', caption: 'A session at a glance, shown with the built-in sample. These shots are made up.', alt: 'Sample session screen: a ring of ticks around 32 of 50 shots, and 12 of 20 judged went in', size: [780, 1560] },
@@ -111,36 +116,38 @@ export const projects: ProjectEntry[] = [
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 1,
+    order: 2,
   },
   {
     slug: 'notadegen',
     title: 'NotADegen',
     tagline: 'Football forecasts you can check against the result',
     summary:
-      'A forecasting lab for the Premier League and Champions League. It shows the chance of a home win, draw or away win from several models, records live forecasts before kickoff, and scores them after the match. It runs on my own computer, and it says where the models fail.',
+      'A forecasting lab for the Premier League and Champions League. It shows the chance of a home win, draw or away win from several models, records live forecasts before kickoff, and scores them after the match. A scheduled job keeps a public record and a live page up to date, an MCP server lets AI assistants look forecasts up, and all of it says where the models fail.',
     status: 'in-progress',
-    statusLabel: 'Version 1.0, runs locally',
+    statusLabel: 'Live, updated by a scheduled job',
     category: 'Forecasting, Sports analytics',
     year: '2026',
-    tags: ['Python 3.12', 'DuckDB', 'Poisson', 'Dixon-Coles', 'Elo', 'Streamlit', 'pytest', 'GitHub Actions'],
+    tags: ['Python 3.12', 'DuckDB', 'Poisson', 'Dixon-Coles', 'Elo', 'MCP', 'Streamlit', 'pytest', 'GitHub Actions'],
     // Source: NotADegen/docs/research/forecast_review_2026-12.md
     metrics: [
       { label: 'Historical test: log-loss gain over baseline', value: stats.notadegen.gain, note: `${stats.notadegen.testMatches} Champions League matches, 2024/25 and 2025/26. Lower log loss means better probabilities.` },
-      { label: 'Live fixtures resolved by 16 Dec 2026', value: '10 of 15', note: 'Far too few to judge the models.' },
+      { label: 'MCP server test questions', value: `${stats.notadegen.mcp.right} of ${stats.notadegen.mcp.questions}`, note: 'One run with Claude Sonnet, 27 Dec 2026.' },
       { label: 'Reliable edge on total goals', value: 'None', note: 'No model reliably beats the league average.' },
       { label: 'Bets placed', value: '0', note: 'Paper only, by design.' },
     ],
     descriptor: 'Football forecasts, scored after the match',
     glance: {
       contribution:
-        'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast ledger and dashboard.',
+        'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit. It covers the data pipeline, models, evaluation, forecast record, live page, dashboard and MCP server.',
       evaluated:
-        `Historical: ${stats.notadegen.testMatches} Champions League matches from 2024/25 and 2025/26, with the models frozen before the test. Live, counted separately: ${stats.notadegen.live.forecast} Premier League fixtures forecast before kickoff, ${stats.notadegen.live.resolved} of them resolved as of ${stats.notadegen.live.asOf}.`,
+        `Historical: ${stats.notadegen.testMatches} Champions League matches from 2024/25 and 2025/26, with the models frozen before the test. Live forecasts are recorded before kickoff and scored separately, on a public record that began on ${stats.notadegen.publicSince}.`,
       result:
-        'On the historical test, every team model beat a league-average baseline on win, draw or loss. The live record is too small for any conclusion, and scheduled collection had gaps.',
+        'On the historical test, every team model beat a league-average baseline on win, draw or loss. The live record is still too small for any conclusion.',
     },
     evidence: [
+      { label: 'Public forecast record and current scores', href: 'https://github.com/Sherap24/NotADegen/tree/ledger', external: true },
+      { label: 'MCP server and its 20 test questions', href: blob('NotADegen', 'docs/mcp_server.md'), external: true },
       { label: 'Forecast review, December 2026', href: blob('NotADegen', 'docs/research/forecast_review_2026-12.md'), external: true },
       { label: 'Champions League evaluation', href: blob('NotADegen', 'docs/champions_league.md'), external: true },
       { label: 'Premier League evaluation', href: blob('NotADegen', 'docs/evaluation.md'), external: true },
@@ -151,6 +158,8 @@ export const projects: ProjectEntry[] = [
       'Compare the models side by side, with form, head-to-head records and standings.',
       'See a clear reason when a forecast is hidden because its data is old or fails a check.',
       'Look back at past forecasts next to the real results.',
+      'Follow the current Premier League season on the live page: title, top-four and relegation chances, and the next matches.',
+      'Ask Claude or another assistant about any public forecast through the MCP server, and get its record ID back.',
     ],
     problem:
       'Football predictions are everywhere, and few are checked afterwards. The goal is a forecaster that records its numbers before kickoff, makes later edits detectable, and reports where it fails to beat a simple baseline.',
@@ -164,49 +173,55 @@ export const projects: ProjectEntry[] = [
       { stage: 'Data', description: 'Match history from openfootball, pinned to fixed versions, plus current fixtures from the football-data.org API.' },
       { stage: 'Store', description: 'DuckDB tables, with checks on data quality and freshness.' },
       { stage: 'Models', description: 'Frozen versions of Poisson, Dixon-Coles and Elo that produce win, draw and loss chances, scores and goal totals.' },
-      { stage: 'Ledger', description: 'An hourly Windows task records forecasts while the computer is on. Entries are hash-chained, so changes can be detected, and verified copies are backed up.' },
-      { stage: 'Dashboard', description: 'A local Streamlit app. A read-only public mode is prepared but not deployed.' },
+      { stage: 'Ledger', description: 'Since 24 December 2026 an unattended GitHub job records Premier League forecasts up to 72, 24 and 3 hours before kickoff on a public branch. Entries are hash-chained, so changes can be detected.' },
+      { stage: 'Live page', description: 'Reads the public record and shows season chances, coming matches, past forecasts and scores.' },
+      { stage: 'MCP server', description: 'One read-only file that lets AI assistants query the public record. It checks the hash chain before it answers and never makes a forecast.' },
+      { stage: 'Dashboard', description: 'A Streamlit app that runs locally. A hosted read-only copy is prepared but not deployed.' },
     ],
-    // TODO(owner): add two or three decisions you made personally, and why.
     decisions: [
       'Paper only: it never places bets or recommends them.',
       'Model versions are frozen before testing, and each test run is logged.',
       'A forecast with old or failing inputs is hidden, with the reason shown.',
       'Missed collection windows are never filled in afterwards.',
-      'The planned public mode uses only openly licensed data and needs no API key.',
+      'The dashboard\'s public mode uses only openly licensed data and needs no API key.',
     ],
     results: [
       `Historical, Champions League (${stats.notadegen.testMatches} matches, 2024/25 and 2025/26): log loss was ${stats.notadegen.logLoss.poisson} for Poisson and Dixon-Coles and ${stats.notadegen.logLoss.elo} for Elo, against ${stats.notadegen.logLoss.baseline} for the baseline. Lower is better. The 95% intervals for the gains exclude zero.`,
       'Historical, Premier League (380 matches, 2025/26): Dixon-Coles scored 1.028 against 1.084 for the baseline. The gain was about half of what it was in 2023 to 2025.',
-      `Live (recorded from 9 December 2026): ${stats.notadegen.live.forecast} Premier League fixtures forecast, ${stats.notadegen.live.resolved} resolved as of ${stats.notadegen.live.asOf}. All 10 were played on 12 to 14 December, which is too few to conclude anything.`,
+      `Live: the public record began on ${stats.notadegen.publicSince} and scores itself. Its rules allow no verdict before 100 matches. An earlier ledger on my computer had ${stats.notadegen.live.resolved} resolved matches by ${stats.notadegen.live.asOf}, also too few to conclude anything.`,
+      `MCP server: Claude Sonnet got ${stats.notadegen.mcp.right} of ${stats.notadegen.mcp.questions} test questions right in one run on 27 December 2026, ${stats.notadegen.mcp.answered} answered and ${stats.notadegen.mcp.refused} correctly refused. The questions were written alongside the server, so this shows that the tools work, not that an assistant will always be right.`,
       'No model reliably beats the league average on total goals or on whether both teams score.',
       'A second Champions League model looked better in validation, but the gain did not hold on the test set.',
     ],
     limitations: [
-      'The live record has gaps. Forecasts were recorded in only 7 separate hours between 9 and 16 December, and none were made three hours before kickoff, most likely because the computer was off or asleep.',
+      'The earlier ledger, kept on my computer, had gaps: forecasts were recorded in only 7 separate hours between 9 and 16 December 2026. The public record is kept by an unattended job instead.',
       'Draws are under-forecast in the Premier League. No model ever made a draw the most likely result.',
       'The main models do not use lineups or injuries, and they cover 90 minutes only.',
-      'There is no comparison with betting-market odds, so no edge over the market is claimed.',
-      'Next: close the collection gaps and wait for about 100 resolved fixtures per competition before judging the live record.',
+      'A comparison with bookmaker odds was run in December 2026 and its results are not published, so no edge over the market is claimed.',
+      'Next: let the public record reach 100 matches before judging it.',
     ],
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
-    demo: '/notadegen',
+    actions: [
+      { label: 'Live forecasts', href: '/notadegen/live' },
+      { label: 'Play the forecast games', href: '/notadegen' },
+    ],
     image: '/projects/notadegen/keeper.jpg',
     mediaCaption:
-      'One forecast that missed. The Dixon-Coles model gave Newcastle 59%, and Coventry won 4-1. This is a look back at an October match using only earlier results, not a live forecast. The goalkeeper is from another match. Photo: "Alone" by Chris Eason on Flickr, CC BY 2.0, cropped with text added.',
+      'One forecast that missed: it gave Newcastle 59%, and Coventry won 4-1. A look back using only earlier results, not a live forecast.',
+    credit: 'NotADegen photo: "Alone" by Chris Eason on Flickr, CC BY 2.0, cropped with text added. The goalkeeper is from another match.',
     disclaimer:
       'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
     relatedResearch: [],
     featured: true,
-    order: 0,
+    order: 1,
   },
   {
     slug: 'jutsunami',
     title: 'Jutsunami',
     tagline: 'Make a hand sign at your webcam. The jutsu fires.',
     summary:
-      'A local, real-time webcam demo that recognizes six anime-inspired moves (Shadow Clone, Rasengan, Chidori, Kamehameha, Unlimited Void, Gear Second) from MediaPipe landmarks, interpretable geometry and a temporal gate. Shadow clones are cut live from the camera feed and copy your moves. Every effect is drawn in code.',
+      'A local, real-time webcam demo that recognizes six anime-inspired moves (Shadow Clone, Rasengan, Chidori, Kamehameha, Unlimited Void, Gear Second) from MediaPipe landmarks, interpretable geometry and a temporal gate. Shadow clones are cut live from the camera feed and copy your moves. Every effect is drawn in code. Jutsunami Online is a separate multiplayer version that runs in the browser.',
     status: 'shipped',
     statusLabel: 'Open-source demo',
     category: 'Computer vision, Human-computer interaction',
@@ -262,6 +277,10 @@ export const projects: ProjectEntry[] = [
         `Recognizes six moves, does nothing when it is unsure, and runs at about ${stats.jutsunami.fps} FPS end to end on my laptop CPU with live clones on.`,
     },
     repo: gh('Jutsunami'),
+    actions: [
+      { label: 'Play Jutsunami Online', href: JUTSUNAMI_ONLINE },
+      { label: 'Code for the online game', href: gh('Jutsunami-Online') },
+    ],
     image: '/projects/jutsunami/poster.png',
     video: '/projects/jutsunami/demo.mp4',
     gallery: [
@@ -271,7 +290,7 @@ export const projects: ProjectEntry[] = [
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 2,
+    order: 0,
   },
   {
     slug: 'whos-that',
@@ -288,7 +307,6 @@ export const projects: ProjectEntry[] = [
     metrics: [
       { label: 'Modes', value: '3', note: 'Face, image query, text query' },
       { label: 'Offline tests', value: '13', note: 'Run without a webcam or model weights' },
-      { label: 'Operating-point error rates', value: '[XX]% FAR / [XX]% FRR', note: 'Threshold calibration on known vs. unknown faces', placeholder: true },
     ],
     problem:
       'A one-shot recognition demo is easy; a defensible one needs privacy handling, honest thresholds and a way to run tests without a camera or large model files.',
