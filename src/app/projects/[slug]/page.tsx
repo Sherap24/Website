@@ -76,6 +76,16 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             </CaseSection>
           )}
 
+          {project.why && (
+            <CaseSection id="why" title="Why I built it">
+              <div className="space-y-4">
+                {project.why.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </CaseSection>
+          )}
+
           <CaseSection id="decisions" title="Three decisions">
             <TextList items={project.decisions.slice(0, 3)} />
           </CaseSection>

@@ -98,6 +98,20 @@ export default function AboutPage() {
           </table>
         </section>
 
+        <section aria-labelledby="moments" className="mt-20 md:mt-28">
+          <h2 id="moments" className="wide size-section">
+            Moments I remember
+          </h2>
+          <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-3">
+            {about.moments.map((m) => (
+              <div key={m.title}>
+                <h3 className="text-2xl leading-tight">{m.title}</h3>
+                <p className="mt-3">{m.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <div className="mt-20 grid items-start gap-x-6 gap-y-10 md:mt-28 md:grid-cols-12">
           <div className="md:col-span-8">
             <Photo photo={about.photos.debate} width={1024} height={880} sizes="(max-width: 768px) 100vw, 66vw" />
