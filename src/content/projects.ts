@@ -3,6 +3,8 @@ import { stats } from './stats';
 
 const gh = (repo: string) => `https://github.com/Sherap24/${repo}`;
 export const JUTSUNAMI_ONLINE = 'https://jutsunami.playa.workers.dev/';
+/** Opens the game's own demo straight away. It never asks for a camera. */
+export const JUTSUNAMI_DEMO = `${JUTSUNAMI_ONLINE}?demo=1`;
 const blob = (repo: string, path: string) => `${gh(repo)}/blob/main/${path}`;
 
 /**
@@ -292,6 +294,7 @@ export const projects: ProjectEntry[] = [
     },
     repo: gh('Jutsunami'),
     actions: [
+      { label: 'Watch the online demo', href: JUTSUNAMI_DEMO },
       { label: 'Play Jutsunami Online', href: JUTSUNAMI_ONLINE },
       { label: 'Code for the online game', href: gh('Jutsunami-Online') },
     ],

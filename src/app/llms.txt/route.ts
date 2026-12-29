@@ -1,4 +1,4 @@
-import { getAllProjects, JUTSUNAMI_ONLINE } from '@/content/projects';
+import { getAllProjects, JUTSUNAMI_DEMO, JUTSUNAMI_ONLINE } from '@/content/projects';
 import { researchEntries } from '@/content/research';
 import { siteData } from '@/content/siteData';
 import { stats } from '@/content/stats';
@@ -56,6 +56,7 @@ ${research.join('\n')}
 - [Academic CV (PDF)](${url(personal.academicCvPath)})
 - [GitHub](${personal.github})
 - [LinkedIn](${personal.linkedin})
+- [Watch the Jutsunami Online demo, no camera needed](${JUTSUNAMI_DEMO})
 - [Play Jutsunami Online](${JUTSUNAMI_ONLINE})
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

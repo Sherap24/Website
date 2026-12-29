@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { JUTSUNAMI_ONLINE } from '@/content/projects';
+import { JUTSUNAMI_DEMO, JUTSUNAMI_ONLINE } from '@/content/projects';
 import { stats } from '@/content/stats';
 
 const { mcp } = stats.notadegen;
@@ -11,7 +11,7 @@ export function ProofTiles() {
   return (
     <section aria-label="Start here" className="grid lg:grid-cols-12">
       <article className="on-plum flex flex-col lg:col-span-7 lg:row-span-2" aria-labelledby="tile-jutsunami">
-        <a href={JUTSUNAMI_ONLINE} tabIndex={-1} aria-hidden className="relative block aspect-video overflow-hidden">
+        <a href={JUTSUNAMI_DEMO} tabIndex={-1} aria-hidden className="relative block aspect-video overflow-hidden">
           <Image
             src="/projects/jutsunami/online.webp"
             alt=""
@@ -27,8 +27,9 @@ export function ProofTiles() {
           <p className="lead mt-4 max-w-[40ch]">
             A live multiplayer game that reads hand signs from your webcam, in the browser. Duel a friend or a bot.
           </p>
-          <p className="mt-3 max-w-[52ch]">Free, with no account. No camera handy? Choose Watch demo.</p>
+          <p className="mt-3 max-w-[52ch]">Free, with no account. The demo doesn&apos;t need a camera.</p>
           <p className="links ui mt-3">
+            <a href={JUTSUNAMI_DEMO}>Watch the demo</a>
             <a href={JUTSUNAMI_ONLINE}>Play Jutsunami Online</a>
             <Link href="/projects/jutsunami">How the original works</Link>
           </p>
