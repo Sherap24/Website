@@ -67,6 +67,18 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         </header>
 
         <div className="wrap pb-20 md:pb-28">
+          {project.demoClip?.video && (
+            <figure className="pt-14 md:pt-20">
+              <Clip
+                src={project.demoClip.video}
+                poster={project.demoClip.src}
+                label={project.demoClip.alt ?? project.demoClip.caption}
+                sizes="(max-width: 1440px) 100vw, 1376px"
+                className="aspect-video"
+              />
+              <figcaption className="caption mt-3">{project.demoClip.caption}</figcaption>
+            </figure>
+          )}
           {project.glance && (
             <CaseSection id="summary" title="In short">
               <div className="space-y-4">
@@ -159,17 +171,6 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                   <h3 className="ui mb-2 !font-bold">Where the numbers come from</h3>
                   <SourceLinks links={project.evidence} />
                 </div>
-              )}
-              {project.earlierClip?.video && (
-                <figure className="mt-8">
-                  <Clip
-                    src={project.earlierClip.video}
-                    poster={project.earlierClip.src}
-                    label={project.earlierClip.alt ?? project.earlierClip.caption}
-                    className="aspect-video"
-                  />
-                  <figcaption className="caption mt-3">{project.earlierClip.caption}</figcaption>
-                </figure>
               )}
             </CaseSection>
 
