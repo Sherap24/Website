@@ -1,7 +1,8 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { GrowingPicture } from '@/components/work/GrowingPicture';
 import { Playbook, type Play } from '@/components/site/Playbook';
+import { ClonePicture } from '@/components/work/ClonePicture';
+import { MatchPicture } from '@/components/work/MatchPicture';
 import { ShotPicture } from '@/components/work/ShotPicture';
 import { JUTSUNAMI_DEMO, JUTSUNAMI_ONLINE } from '@/content/projects';
 import { stats } from '@/content/stats';
@@ -49,12 +50,10 @@ export function Work() {
             <GrowingPicture path="/projects/notadegen">
               <div>
                 <OnPlay play="pitch" href="/projects/notadegen" label="NotADegen case study" shape="aspect-[1590/766]">
-                  <Image
-                    src="/projects/notadegen/keeper.jpg"
-                    alt="It said Newcastle, 59%. Coventry won 4-1."
-                    fill
+                  <MatchPicture
+                    poster="/projects/notadegen/keeper.jpg"
                     sizes="(max-width: 1023px) 100vw, 55vw"
-                    className="object-cover"
+                    eager={false}
                   />
                 </OnPlay>
               </div>
@@ -79,12 +78,11 @@ export function Work() {
         <div className="mt-16 grid gap-x-16 gap-y-14 md:mt-24 md:grid-cols-2">
           <article aria-labelledby="work-jutsunami">
             <OnPlay play="swirl" href="/projects/jutsunami" label="Jutsunami case study">
-              <Image
-                src="/projects/jutsunami/online.webp"
-                alt=""
-                fill
+              <ClonePicture
+                game
+                poster="/projects/jutsunami/online.webp"
                 sizes="(max-width: 767px) 100vw, 45vw"
-                className="object-cover"
+                eager={false}
               />
             </OnPlay>
             <h3 id="work-jutsunami" className="wide size-project mt-8">

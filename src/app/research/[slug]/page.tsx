@@ -69,30 +69,6 @@ export default async function ResearchDossier({ params }: Props) {
           </div>
         </header>
 
-        {slug === 'construction-worker-activity' && (
-          <div className="mt-14 md:mt-20">
-            <p className="wide text-[clamp(6rem,24vw,21rem)] !leading-[0.8]">{accuracyPercent}</p>
-            <p className="lead mt-5 max-w-[34ch]">
-              accuracy on {testVideos} test videos of people the model had never seen
-            </p>
-          </div>
-        )}
-
-        {entry.story && (
-          <section aria-labelledby="story" className="mt-14 md:mt-20">
-            <h2 id="story" className="statement">
-              {entry.story.title}
-            </h2>
-            <div className="mt-6 max-w-[62ch] space-y-5">
-              {entry.story.paragraphs.map((p) => (
-                <p key={p} className="lead">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </section>
-        )}
-
         <figure className="mt-8 max-md:-order-1 md:mt-20">
           <GrowingPicture path={`/research/${slug}`}>
             <a href={entry.posterPdf} aria-label={`Open the poster PDF: ${entry.shortTitle}`} className="block">
@@ -109,6 +85,31 @@ export default async function ResearchDossier({ params }: Props) {
           </GrowingPicture>
           <figcaption className="caption mt-3">The poster. Select it to open the full PDF.</figcaption>
         </figure>
+
+        {entry.story && (
+          <section aria-labelledby="story" className="grid gap-x-6 gap-y-8 pt-14 md:grid-cols-12 md:pt-20">
+            <div className="md:col-span-5 md:pr-6">
+              <h2 id="story" className="statement">
+                {entry.story.title}
+              </h2>
+              {slug === 'construction-worker-activity' && (
+                <>
+                  <p className="wide mt-8 text-[clamp(6rem,15.5vw,14rem)] !leading-[0.8] md:mt-14">{accuracyPercent}</p>
+                  <p className="lead mt-5 max-w-[26ch]">
+                    accuracy on {testVideos} test videos of people the model had never seen
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="space-y-5 md:col-span-7">
+              {entry.story.paragraphs.map((p) => (
+                <p key={p} className="lead">
+                  {p}
+                </p>
+              ))}
+            </div>
+          </section>
+        )}
 
         <CaseSection id="role" title="What I did">
           <p>{entry.role}</p>

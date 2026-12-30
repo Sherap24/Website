@@ -24,7 +24,7 @@ npm run build    # production build
 | `/projects`, `/projects/[slug]` | Project list and case studies |
 | `/research`, `/research/[slug]` | Research posters, methods and limits |
 | `/about` | About me |
-| `/cv` | The museum: degrees, research, work and trophies, with PDFs to preview or download (`/resume` redirects here) |
+| `/museum` | A museum you walk through with arrows: degrees, research, projects, work and trophies, a guide who answers questions, and both PDFs (`/cv` redirects here, `/resume` to the PDF) |
 | `/contact` | Contact form |
 | `/llms.txt` | A plain-text guide for AI assistants, built from the same content |
 
@@ -33,7 +33,8 @@ npm run build    # production build
 | File | Content |
 |---|---|
 | `src/content/stats.ts` | Every result shown on the site. Change a number here and it updates everywhere |
-| `src/content/gallery.ts` | Rooms and exhibits on the résumé page |
+| `src/content/gallery.ts` | Rooms and exhibits in the museum |
+| `src/content/guide.ts` | What the museum guide can answer. Add a note here to teach it something new |
 | `src/content/projects.ts` | Project case studies, order and visibility |
 | `src/content/research.ts` | Research entries |
 | `src/content/siteData.ts` | Profile, navigation, about and contact text |

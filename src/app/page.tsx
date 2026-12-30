@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { MuseumDoor } from '@/components/site/MuseumDoor';
 import { SiteNav } from '@/components/site/Shell';
 import { StickyHeader } from '@/components/site/StickyHeader';
 import { Footer } from '@/components/site/Footer';
@@ -72,9 +73,18 @@ export default function HomePage() {
 
         <nav aria-label="More about me" className="on-white">
           <div className="wrap pb-20 md:pb-28">
-            <p className="statement max-w-[30ch]">
-              There&apos;s more: <Link href="/research">three research posters</Link>, <Link href="/about">about me</Link>{' '}
-              and <Link href="/cv">a museum you can walk through</Link>.
+            <Link href="/museum" className="museum-invite on-pine">
+              <MuseumDoor />
+              <span>
+                <span className="wide size-project block">Walk through my museum</span>
+                <span className="lead mt-3 block max-w-[36ch]">
+                  Five rooms you explore with arrows, and a guide in a suit who answers questions.
+                </span>
+              </span>
+            </Link>
+            <p className="statement mt-14 max-w-[30ch] md:mt-20">
+              There&apos;s also <Link href="/research">three research posters</Link> and{' '}
+              <Link href="/about">a page about me</Link>.
             </p>
           </div>
         </nav>

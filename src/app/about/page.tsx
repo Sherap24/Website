@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Playbook } from '@/components/site/Playbook';
+import { Doodle } from '@/components/site/Doodle';
 import { Shell } from '@/components/site/Shell';
 import { pageMetadata } from '@/content/pageMetadata';
 import { siteData } from '@/content/siteData';
@@ -46,8 +46,8 @@ export default function AboutPage() {
         <h1 className="wide max-w-[17ch] text-[clamp(2.2rem,6.4vw,5.9rem)]">{about.title}</h1>
 
         <div className="mt-12 grid gap-x-6 gap-y-8 md:mt-20 md:grid-cols-12">
-          <div className="on-play on-play-portrait self-start max-md:w-[70%] md:col-span-4">
-            <Playbook play="pitch" />
+          <div className="idea self-start max-md:w-[70%] md:col-span-4">
+            <Doodle of="bulb" />
             <Image
               src={personal.headshot}
               alt="Asahi Lama Sherpa in a dark suit and tie"
@@ -64,7 +64,7 @@ export default function AboutPage() {
               <p key={p}>{p}</p>
             ))}
             <p className="links ui">
-              <Link href="/cv">Walk through my museum</Link>
+              <Link href="/museum">Walk through my museum</Link>
               <a href={personal.resumePath}>Résumé (PDF)</a>
             </p>
             <section aria-labelledby="now" className="pt-6">

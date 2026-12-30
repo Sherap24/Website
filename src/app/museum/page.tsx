@@ -1,0 +1,37 @@
+import { Documents } from '@/components/museum/Documents';
+import { Gallery } from '@/components/museum/Gallery';
+import { Museum } from '@/components/museum/Museum';
+import { Shell } from '@/components/site/Shell';
+import { pageMetadata } from '@/content/pageMetadata';
+
+export const metadata = pageMetadata({
+  title: 'Museum',
+  description:
+    'Walk through a small museum of my degrees, research, projects, work and trophies, and ask the guide a question. Résumé and academic CV at the end.',
+  path: '/museum',
+});
+
+export default function MuseumPage() {
+  return (
+    <Shell current="/museum">
+      <Museum />
+      <section id="collection" aria-labelledby="collection-title" className="pt-16 md:pt-24">
+        <div className="wrap pb-8 md:pb-10">
+          <h2 id="collection-title" className="wide size-section">
+            In a hurry?
+          </h2>
+          <p className="lead mt-4 max-w-[44ch]">The same collection, hung on one long wall.</p>
+        </div>
+        <Gallery />
+      </section>
+      <section aria-labelledby="papers" className="wrap grid gap-x-6 gap-y-8 pb-24 pt-14 md:pb-32 md:pt-20 lg:grid-cols-12">
+        <h2 id="papers" className="wide size-section lg:col-span-6">
+          Take the paper version
+        </h2>
+        <div className="lg:col-span-6">
+          <Documents />
+        </div>
+      </section>
+    </Shell>
+  );
+}

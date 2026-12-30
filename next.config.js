@@ -58,6 +58,13 @@ const nextConfig = {
       },
     ];
   },
+  // The museum used to be the résumé page. Old links to /resume still get the résumé.
+  async redirects() {
+    return [
+      { source: '/cv', destination: '/museum', permanent: true },
+      { source: '/resume', destination: '/resume.pdf', permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

@@ -5,7 +5,7 @@ import { siteData } from './siteData';
 import { stats } from './stats';
 
 /**
- * The résumé page, as rooms in a small museum. Dates, roles and results must agree with the
+ * The museum: its rooms and what hangs in them. Dates, roles and results must agree with the
  * PDFs (/resume.pdf and /academic-cv.pdf).
  */
 type Label = { title: string; date?: string; text: string; href?: string };

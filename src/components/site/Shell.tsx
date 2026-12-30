@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 import { Footer } from './Footer';
 import { PhoneMenu } from './PhoneMenu';
+import { MuseumDoor } from './MuseumDoor';
 import { StickyHeader } from './StickyHeader';
 
 const { bookingUrl } = siteData.contact;
@@ -55,12 +56,16 @@ export function SiteNav({ current }: { current?: string }) {
           </li>
         ))}
       </ul>
+      <Link href="/museum" className="museum-door" aria-current={current === '/museum' ? 'page' : undefined}>
+        <MuseumDoor />
+        <span>Museum</span>
+      </Link>
       {bookingUrl && (
         <a href={bookingUrl} className="nav-book">
           Book 15 minutes
         </a>
       )}
-      <PhoneMenu items={siteData.nav} current={current} />
+      <PhoneMenu items={[...siteData.nav, { label: 'Museum', href: '/museum' }]} current={current} />
     </nav>
   );
 }

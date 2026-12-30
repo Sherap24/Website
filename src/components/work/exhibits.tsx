@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { stats } from '@/content/stats';
@@ -5,8 +6,11 @@ import type { ProjectEntry } from '@/content/types';
 import type { Play } from '@/components/site/Playbook';
 import { AskClaude } from './AskClaude';
 import { Clip } from './Clip';
+import { ClonePicture } from './ClonePicture';
 import { ForecastGame } from './ForecastGame';
 import { GrowingPicture } from './GrowingPicture';
+import { MatchPicture } from './MatchPicture';
+import type { Still } from './MovingPicture';
 import { ShotPicture } from './ShotPicture';
 import { ShotLog } from './ShotLog';
 import { SignStrip } from './SignStrip';
@@ -15,6 +19,13 @@ const PLAYS: Record<string, Play> = {
   notadegen: 'pitch',
   'basketball-all-net-ai': 'court',
   jutsunami: 'swirl',
+};
+
+/** The projects whose picture moves. */
+const PICTURES: Record<string, ComponentType<Still>> = {
+  notadegen: MatchPicture,
+  'basketball-all-net-ai': ShotPicture,
+  jutsunami: ClonePicture,
 };
 
 /** Each project owns one play wherever it appears. */
@@ -35,9 +46,11 @@ export function ProjectMedia({
 }) {
   const path = `/projects/${project.slug}`;
   const link = linked ? { href: path, label: `${project.title} case study` } : undefined;
-  const picture = project.slug === 'basketball-all-net-ai' ? (
-    <span className="picture relative block aspect-video">
-      <ShotPicture poster={project.image} sizes={sizes} eager={!linked} />
+  const Moving = PICTURES[project.slug];
+  const still = Moving && <Moving poster={project.image} sizes={sizes} eager={!linked} />;
+  const picture = still ? (
+    <span className={`picture relative block ${project.slug === 'notadegen' ? 'aspect-[1590/766]' : 'aspect-video'}`}>
+      {still}
     </span>
   ) : (
     <Image
@@ -63,6 +76,7 @@ export function ProjectMedia({
               className="aspect-video"
               link={link}
               eager={!linked}
+              picture={still}
             />
           ) : link ? (
             // The text beside it has the same link, so the keyboard skips this one

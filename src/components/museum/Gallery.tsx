@@ -82,16 +82,16 @@ export function Gallery() {
         {rooms.map((r) => (
           <section key={r.id} data-room aria-labelledby={`room-${r.id}`} className={`room on-${r.ground}`}>
             <header className="room-sign">
-              <h2 id={`room-${r.id}`} className="wide text-[clamp(2.4rem,5vw,4.6rem)]">
+              <h3 id={`room-${r.id}`} className="wide text-[clamp(2.4rem,5vw,4.6rem)]">
                 {r.name}
-              </h2>
+              </h3>
               <p className="lead mt-5">{r.intro}</p>
             </header>
             {r.exhibits.map((x) => (
               <figure key={x.title} className="exhibit">
                 <Work exhibit={x} />
                 <figcaption className="wall-label">
-                  <h3 className="ui !font-bold">{x.href ? <Link href={x.href}>{x.title}</Link> : x.title}</h3>
+                  <h4 className="ui !font-bold">{x.href ? <Link href={x.href}>{x.title}</Link> : x.title}</h4>
                   {x.date && <p className="ui !font-medium">{x.date}</p>}
                   <p className="mt-1.5">{x.text}</p>
                 </figcaption>
