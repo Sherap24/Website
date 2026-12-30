@@ -18,7 +18,6 @@ type Options = {
   onTurn: (yaw: number) => void;
 };
 
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const nearest = (to: number, from: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 /** Draws the museum and moves through it. Frames are only drawn when something changes. */
@@ -303,14 +302,24 @@ export function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, on
   desk.add(front);
   plant(5.2, -1.4);
 
-  const loader = new THREE.TextureLoader();
+  // Pictures are decoded off the main thread, then handed to the graphics card one at a time while you stand
+  // still, so none of that work lands in the middle of a walk.
+  const loader = new THREE.ImageBitmapLoader();
+  loader.setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+  const ready: (() => void)[] = [];
   const photo = (src: string, width: number, then: (t: THREE.Texture) => void) =>
-    loader.load(width ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src, (t) => {
-      if (gone) return t.dispose();
-      keep(t);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
-      then(t);
+    loader.load(width ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src, (image) => {
+      if (gone) return image.close();
+      ready.push(() => {
+        const t = keep(new THREE.Texture(image));
+        t.flipY = false;
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 8;
+        t.needsUpdate = true;
+        renderer.initTexture(t);
+        image.close();
+        then(t);
+      });
       wake();
     });
 
@@ -384,14 +393,6 @@ export function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, on
   };
   const side = (color: string) => solid(color);
   stops.forEach((s) => s.pieces.forEach((p) => buildPiece(p, s.ground)));
-
-  const load = (room: number) => {
-    for (const r of [room, room + 1, room - 1])
-      stops[r]?.pieces.forEach((p) => {
-        works.get(p.id)?.();
-        works.delete(p.id);
-      });
-  };
 
   /* ── Outside ── */
 
@@ -471,38 +472,103 @@ export function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, on
 
   /* ── Moving ── */
 
-  const view = { x: 0, y: EYE, z: 13, yaw: 0, pitch: 0.12, right: 0, bottom: 0, doors: 0 };
-  let tween: { from: typeof view; to: typeof view; start: number; ms: number; done?: () => void } | null = null;
+  // Every part of the view chases a goal, and the goal chases where you are headed. Speed carries over from one
+  // press to the next, so a new direction bends the walk instead of stopping and starting it.
+  const view = { x: 0, y: EYE, z: 13, yaw: 0, pitch: 0.12, right: 0, bottom: 0, doors: 0, marks: 0 };
+  type View = typeof view;
+  const keys = Object.keys(view) as (keyof View)[];
+  const still = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, right: 0, bottom: 0, doors: 0, marks: 0 });
+  const pace: View = { x: 0.3, y: 0.3, z: 0.3, yaw: 0.24, pitch: 0.24, right: 0.24, bottom: 0.24, doors: 0.26, marks: 0.12 };
+  /** Close enough to call it done. The covers are in pixels. */
+  const close: View = { x: 0.002, y: 0.002, z: 0.002, yaw: 0.0005, pitch: 0.0005, right: 0.5, bottom: 0.5, doors: 0.002, marks: 0.01 };
+  const WALK = 8; // metres a second at most
+  const goal = { ...view };
+  const speed = still();
+  const goalSpeed = still();
+  let to: View = { ...view };
+  /** A place to pass through first, so nobody walks through a wall */
+  let via: View | null = null;
+  let arrived: (() => void) | null = null;
+  let turning = pace.yaw;
+  let moving = false;
+  let last = 0;
   let frame = 0;
   let gone = false;
   let size = { w: 1, h: 1 };
+
+  /** One step of a critically damped spring */
+  const chase = (now: View, v: View, key: keyof View, target: number, time: number, dt: number, top = Infinity) => {
+    const w = 2 / time;
+    const most = top * time;
+    const off = Math.max(-most, Math.min(most, now[key] - target));
+    const aim = now[key] - off;
+    const push = v[key] + w * off;
+    const fade = Math.exp(-w * dt);
+    now[key] = aim + (off + push * dt) * fade;
+    v[key] = (v[key] - w * push * dt) * fade;
+  };
+  const step = (dt: number) => {
+    if (via && Math.abs(view.x) < 0.9) via = null;
+    const aim = via ?? to;
+    const far = Math.hypot(aim.x - goal.x, aim.z - goal.z) || 1;
+    let busy = Boolean(via);
+    for (const key of keys) {
+      // The front doors stay open until you are clear of them
+      const target = key === 'doors' && view.z < 2 ? 1 : aim[key];
+      const time = key === 'yaw' || key === 'pitch' ? turning : pace[key];
+      const top = key === 'x' || key === 'z' ? Math.max(0.5, (WALK * Math.abs(aim[key] - goal[key])) / far) : Infinity;
+      chase(goal, goalSpeed, key, target, time, dt, top);
+      chase(view, speed, key, goal[key], time, dt);
+      if (Math.abs(view[key] - target) < close[key] && Math.abs(speed[key]) < close[key] * 8) {
+        view[key] = goal[key] = target;
+        speed[key] = goalSpeed[key] = 0;
+      } else busy = true;
+    }
+    return busy;
+  };
+  /** How far there is still to walk, in metres */
+  const left = () => Math.hypot(to.x - view.x, to.z - view.z);
+
+  // A slower machine gets fewer pixels rather than fewer frames
+  let ratio = Math.min(window.devicePixelRatio, 2);
+  let slow = 0;
+  const watchPace = (ms: number) => {
+    slow = ms > 22 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow < 12 || ratio <= 0.8) return;
+    slow = 0;
+    ratio = Math.max(0.8, ratio * 0.8);
+    renderer.setPixelRatio(ratio);
+  };
 
   const wake = () => {
     if (!frame && !gone) frame = requestAnimationFrame(tick);
   };
   const tick = (now: number) => {
     frame = 0;
-    if (tween) {
-      const t = Math.min(1, (now - tween.start) / tween.ms);
-      const k = ease(t);
-      for (const key of Object.keys(view) as (keyof typeof view)[])
-        view[key] = tween.from[key] + (tween.to[key] - tween.from[key]) * (key === 'doors' ? Math.min(1, k * 2.4) : k);
-      if (t === 1) {
-        const { done } = tween;
-        tween = null;
-        done?.();
-      }
-    }
+    const ms = moving ? now - last : 1000 / 60;
+    last = now;
+    if (moving) watchPace(ms);
+    moving = step(Math.min(ms, 50) / 1000);
+    if (ready.length && left() < 0.05) ready.shift()!();
     camera.position.set(view.x, view.y, view.z);
     camera.rotation.set(view.pitch, view.yaw, 0);
     camera.setViewOffset(size.w, size.h, view.right / 2, view.bottom / 2, size.w, size.h);
     leaves[0].rotation.y = view.doors * 1.75;
     leaves[1].rotation.y = -view.doors * 1.75;
+    for (const a of [arrows.on, arrows.back]) a.scale.setScalar(Math.max(0.001, view.marks));
     renderer.render(scene, camera);
-    if (tween) wake();
+    if (hover && !moving) {
+      canvas.style.cursor = pickAt(hover) ? 'pointer' : here.room >= 0 && !here.piece ? 'grab' : '';
+      hover = null;
+    }
+    if (!moving && arrived) {
+      arrived();
+      arrived = null;
+    }
+    if (moving || ready.length) wake();
   };
 
-  const place = ({ room, yaw, piece }: Pose, cover: Cover): typeof view => {
+  const place = ({ room, yaw, piece }: Pose, cover: Cover): View => {
     const work = piece ? stops[room]?.pieces.find((p) => p.id === piece) : undefined;
     if (work) {
       const [w, h] = work.size;
@@ -511,49 +577,57 @@ export function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, on
       const freeW = Math.max(0.3, 1 - cover.right / size.w);
       const away = Math.min(7.5, 1.14 * Math.max((h + 0.7) / (2 * half * freeH), (w + 0.3) / (2 * half * (size.w / size.h) * freeW)));
       const [x, y, z] = work.at;
-      return { x: x + Math.sin(work.faces) * away, y: y - 0.15, z: z + Math.cos(work.faces) * away, yaw: work.faces, pitch: 0, ...cover, doors: 1 };
+      return { x: x + Math.sin(work.faces) * away, y: y - 0.15, z: z + Math.cos(work.faces) * away, yaw: work.faces, pitch: 0, ...cover, doors: 1, marks: 0 };
     }
-    if (room < 0) return { x: 0, y: EYE, z: size.w < size.h ? 17 : 12.5, yaw: 0, pitch: 0.13, right: 0, bottom: 0, doors: 0 };
+    if (room < 0) return { x: 0, y: EYE, z: size.w < size.h ? 17 : 12.5, yaw: 0, pitch: 0.13, right: 0, bottom: 0, doors: 0, marks: 0 };
     const [x, z] = stops[room].at;
     // Upright screens see a lot of floor, and the guide's words take the top
-    return { x, y: EYE, z, yaw, pitch: size.w < size.h ? 0.09 : 0, right: 0, bottom: 0, doors: 1 };
+    return { x, y: EYE, z, yaw, pitch: size.w < size.h ? 0.09 : 0, right: 0, bottom: 0, doors: 1, marks: 1 };
   };
 
   let here: Pose = { room: -1, yaw: 0 };
   /** Goes there: on foot, or straight away when `cut`. */
   const go = (pose: Pose, cover: Cover, cut: boolean) =>
     new Promise<void>((done) => {
-      const to = place(pose, cover);
-      to.yaw = nearest(to.yaw, view.yaw);
-      load(pose.room);
-      arrows.on.visible = !pose.piece && pose.room >= 0 && pose.room < stops.length - 1;
-      arrows.back.visible = !pose.piece && pose.room >= 0;
+      const next = place(pose, cover);
+      next.yaw = nearest(next.yaw, view.yaw);
+      const leaving = pose.room !== here.room;
+      via = !cut && leaving && here.room >= 0 && Math.abs(view.x) > 0.9 ? { ...place({ room: here.room, yaw: 0 }, cover), yaw: next.yaw, marks: 0 } : null;
+      if (leaving) view.marks = goal.marks = 0;
       if (pose.room >= 0) {
         const z = stops[pose.room].at[1];
         arrows.on.position.set(0, 0.02, z - 3.5);
         arrows.back.position.set(0, 0.02, z + 3.5);
       }
+      arrows.on.visible = pose.room >= 0 && pose.room < stops.length - 1;
+      arrows.back.visible = pose.room >= 0;
       here = pose;
-      const far = Math.hypot(to.x - view.x, to.z - view.z);
-      const turn = Math.abs(to.yaw - view.yaw);
-      const ms = cut ? 0 : Math.min(2400, Math.max(420, far * 125 + 350, turn * 420));
-      tween = { from: { ...view }, to, start: performance.now(), ms: Math.max(ms, 1), done };
+      to = next;
+      turning = pace.yaw;
+      if (cut) jump();
+      arrived = done;
       wake();
     });
+  const jump = () => {
+    Object.assign(view, to);
+    Object.assign(goal, to);
+    Object.assign(speed, still());
+    Object.assign(goalSpeed, still());
+  };
 
   const resize = (cover: Cover) => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     size = { w, h };
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w < h ? 76 : 60;
     camera.updateProjectionMatrix();
-    const to = place(here, cover);
-    to.yaw = here.piece ? nearest(to.yaw, view.yaw) : view.yaw;
-    if (tween) tween.to = to;
-    else Object.assign(view, to);
+    const { yaw } = to;
+    to = place(here, cover);
+    to.yaw = here.piece ? nearest(to.yaw, view.yaw) : yaw;
+    if (!moving) jump();
     wake();
   };
 
@@ -570,39 +644,57 @@ export function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, on
     for (let o: THREE.Object3D | null = hits[0]?.object ?? null; o; o = o.parent) if (o.userData.pick) return o.userData.pick as string;
     return null;
   };
-  let drag: { x: number; yaw: number; moved: boolean } | null = null;
+  /** `flick` is how fast the view was being pulled round, in radians a second */
+  let drag: { x: number; y: number; yaw: number; pitch: number; at: number; flick: number; moved: boolean } | null = null;
+  let hover: PointerEvent | null = null;
+  const free = () => here.room >= 0 && !here.piece;
   const down = (e: PointerEvent) => {
-    if (e.button || tween) return;
-    drag = { x: e.clientX, yaw: view.yaw, moved: false };
+    if (e.button) return;
+    drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, at: e.timeStamp, flick: 0, moved: false };
   };
   const move = (e: PointerEvent) => {
     if (!drag) {
-      if (e.pointerType === 'mouse' && !tween) canvas.style.cursor = pickAt(e) ? 'pointer' : here.room >= 0 && !here.piece ? 'grab' : '';
-      return;
+      if (e.pointerType !== 'mouse') return;
+      hover = e;
+      return wake();
     }
     const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
     if (!drag.moved && Math.abs(dx) < 6) return;
     if (!drag.moved) canvas.setPointerCapture(e.pointerId);
     drag.moved = true;
-    if (here.piece || here.room < 0) return;
+    if (!free()) return;
     canvas.style.cursor = 'grabbing';
-    view.yaw = drag.yaw + (dx / size.h) * THREE.MathUtils.degToRad(camera.fov) * 1.2;
+    const scale = (THREE.MathUtils.degToRad(camera.fov) * 1.2) / size.h;
+    const yaw = drag.yaw + dx * scale;
+    const since = Math.max(1, e.timeStamp - drag.at) / 1000;
+    drag.flick += ((yaw - to.yaw) / since - drag.flick) * Math.min(1, since * 25);
+    drag.at = e.timeStamp;
+    turning = 0.05;
+    to.yaw = yaw;
+    // A finger moving up or down is scrolling the page
+    if (e.pointerType === 'mouse') to.pitch = Math.max(-0.4, Math.min(0.5, drag.pitch + dy * scale));
+    wake();
+  };
+  /** Lets go of the view, which glides on a little in the direction it was pulled */
+  const release = (e: PointerEvent) => {
+    if (!drag?.moved || !free()) return;
+    if (e.timeStamp - drag.at < 80) to.yaw += Math.max(-0.7, Math.min(0.7, drag.flick * 0.16));
+    turning = 0.13;
+    onTurn(to.yaw);
     wake();
   };
   const up = (e: PointerEvent) => {
-    const was = drag;
-    drag = null;
-    if (!was) return;
     canvas.style.cursor = '';
-    if (was.moved) {
-      if (!here.piece && here.room >= 0) onTurn(view.yaw);
-      return;
+    if (drag?.moved) release(e);
+    else if (drag && left() < 0.5) {
+      const what = pickAt(e);
+      if (what) onPick(what);
     }
-    const what = pickAt(e);
-    if (what) onPick(what);
+    drag = null;
   };
-  const cancel = () => {
-    if (drag?.moved && !here.piece && here.room >= 0) onTurn(view.yaw);
+  const cancel = (e: PointerEvent) => {
+    release(e);
     drag = null;
   };
   canvas.addEventListener('pointerdown', down);
@@ -610,8 +702,23 @@ export function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, on
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', cancel);
 
+  /** Fetches every picture, nearest room first, and draws the whole building once so nothing is new on the way */
+  const prepare = () => {
+    stops.forEach((s) => s.pieces.forEach((p) => works.get(p.id)?.()));
+    const culled: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      if (o.frustumCulled) culled.push(o);
+      o.frustumCulled = false;
+    });
+    renderer.render(scene, camera);
+    culled.forEach((o) => (o.frustumCulled = true));
+  };
+  prepare();
+
   return {
     go,
+    /** Nearly there, so a held arrow can carry on without breaking step */
+    near: () => left() < 5 && Math.abs(to.yaw - view.yaw) < 0.35,
     resize,
     /** The view after a drag, kept without moving */
     settle: (yaw: number) => (here = { ...here, yaw }),

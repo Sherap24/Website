@@ -8,6 +8,7 @@ import { pieceById, stops } from './plan';
 import type { Cover, MuseumScene, Pose } from './scene';
 
 const OUTSIDE: Pose = { room: -1, yaw: 0 };
+type Key = 'up' | 'left' | 'right' | 'down';
 const norm = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 function Arrow({ turn }: { turn: number }) {
@@ -157,12 +158,29 @@ export function Museum() {
     if (pose !== OUTSIDE && (!document.activeElement || document.activeElement === document.body)) stage.current?.focus({ preventScroll: true });
   }, [pose, asking]);
 
+  // Holding an arrow, on screen or on the keyboard, keeps you walking. It never steps up to a work by itself.
+  const hold = useRef<{ timer: number; held: boolean }>({ timer: 0, held: false });
+  const onward = useRef<(key: Key) => void>(() => {});
+  useEffect(() => {
+    onward.current = (key) => {
+      const move = moves[key];
+      if (move && !piece && !('piece' in move.to && move.to.piece) && !outside && move.to.room >= 0 && scene.current?.near()) press(move);
+    };
+  });
+  const letGo = () => {
+    window.clearInterval(hold.current.timer);
+    // The click that follows a hold is not another step
+    window.setTimeout(() => (hold.current.held = false));
+  };
+  useEffect(() => () => window.clearInterval(hold.current.timer), []);
+
   const press = (move?: { to: Pose }) => {
     if (!move) return;
     setAsking(false);
     go(move.to);
   };
 
+  const outside = pose.room < 0;
   const onKeyDown = (e: React.KeyboardEvent) => {
     if ((e.target as Element).closest('input, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Escape') {
@@ -171,20 +189,35 @@ export function Museum() {
       else if (piece) press(moves.down);
       return;
     }
-    const move = { ArrowUp: moves.up, ArrowLeft: moves.left, ArrowRight: moves.right, ArrowDown: moves.down }[e.key];
-    if (state !== 'ready' || !move) return;
+    const key = ({ ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down' } as Record<string, Key>)[e.key];
+    if (state !== 'ready' || !key || !moves[key]) return;
     e.preventDefault();
-    press(move);
+    if (e.repeat) onward.current(key);
+    else press(moves[key]);
   };
 
-  const outside = pose.room < 0;
-  const button = (key: 'up' | 'left' | 'right' | 'down', turn: number) => {
+  const button = (key: Key, turn: number) => {
     const move = moves[key];
     return (
       <button
         type="button"
         className={`step step-${key}`}
-        onClick={() => press(move)}
+        onClick={() => {
+          if (!hold.current.held) press(move);
+        }}
+        onPointerDown={() => {
+          window.clearInterval(hold.current.timer);
+          hold.current.held = false;
+          // On the window, because a button that switches off mid-hold hears nothing more
+          for (const over of ['pointerup', 'pointercancel']) window.addEventListener(over, letGo, { once: true });
+          const since = performance.now();
+          hold.current.timer = window.setInterval(() => {
+            if (performance.now() - since < 450) return;
+            hold.current.held = true;
+            onward.current(key);
+          }, 60);
+        }}
+        onContextMenu={(e) => e.preventDefault()}
         disabled={!move}
         aria-label={move?.label ?? { up: 'Forward', left: 'Left', right: 'Right', down: 'Back' }[key]}
       >
