@@ -8,7 +8,7 @@ import { CopyEmailButton } from './CopyEmailButton';
 const { contact, personal } = siteData;
 
 const fieldClass =
-  'w-full rounded-none border-2 border-pine bg-white px-4 py-3 text-pine placeholder:text-pine/70 focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-pine aria-[invalid=true]:border-red';
+  'w-full rounded-xl border-2 border-pine bg-white px-4 py-3 text-pine placeholder:text-pine/70 focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-pine aria-[invalid=true]:border-red';
 
 const labelClass = 'ui mb-1.5 block';
 

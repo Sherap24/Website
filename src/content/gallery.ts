@@ -103,7 +103,7 @@ export const rooms: Room[] = [
     id: 'projects',
     name: 'Projects',
     intro: 'Things that watch, predict and keep score. Please touch the exhibits.',
-    ground: 'navy',
+    ground: 'white',
     exhibits: [
       project(
         'basketball-all-net-ai',
@@ -129,7 +129,7 @@ export const rooms: Room[] = [
     id: 'work',
     name: 'Work and campus',
     intro: 'Jobs, keys and budgets.',
-    ground: 'plum',
+    ground: 'pink',
     exhibits: [
       {
         kind: 'plaque',
@@ -159,7 +159,7 @@ export const rooms: Room[] = [
     id: 'trophies',
     name: 'Trophies',
     intro: 'Mostly for arguing.',
-    ground: 'white',
+    ground: 'pine',
     exhibits: [
       {
         kind: 'picture',

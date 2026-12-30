@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { PageHeader } from '@/components/site/PageHeader';
 import { Shell } from '@/components/site/Shell';
 import { GrowingPicture } from '@/components/work/GrowingPicture';
 import { pageMetadata } from '@/content/pageMetadata';
@@ -15,13 +16,10 @@ export const metadata = pageMetadata({
 export default function ResearchPage() {
   return (
     <Shell current="/research">
-      <header className="wrap pb-10 pt-10 md:pb-14 md:pt-16">
-        <h1 className="wide size-title">Research</h1>
-        <p className="lead mt-6 max-w-[46ch]">
-          Three undergraduate posters in construction, physics and sleep science. All were presented at Mississippi
-          State; none is peer-reviewed.
-        </p>
-      </header>
+      <PageHeader title="Research" play="orbit">
+        Three undergraduate posters in construction, physics and sleep science. All were presented at Mississippi State;
+        none is peer-reviewed.
+      </PageHeader>
       <ol className="wrap pb-20 md:pb-28">
         {researchEntries.map((r) => (
           <li key={r.slug} className="grid gap-x-6 gap-y-6 border-t-[3px] border-pine py-10 md:grid-cols-12 md:py-14">
@@ -44,7 +42,7 @@ export default function ResearchPage() {
                     width={r.posterSize[0]}
                     height={r.posterSize[1]}
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    className="block h-auto w-full border border-pine/30"
+                    className="block h-auto w-full rounded-lg border border-pine/30"
                   />
                 </Link>
               </GrowingPicture>

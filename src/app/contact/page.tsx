@@ -1,3 +1,4 @@
+import { Playbook } from '@/components/site/Playbook';
 import { Shell } from '@/components/site/Shell';
 import { ContactForm } from '@/components/contact/ContactForm';
 import { CopyButton } from '@/components/contact/CopyButton';
@@ -17,9 +18,12 @@ export default function ContactPage() {
   return (
     <Shell ground="pink" current="/contact" compactFooter>
       <div className="on-pink">
-        <div className="wrap pb-20 pt-10 md:pb-28 md:pt-16">
-          <h1 className="wide size-title">{contact.title}</h1>
-          <div className="mt-10 grid gap-x-6 gap-y-12 md:mt-16 md:grid-cols-12">
+        <div className="wrap pb-20 md:pb-28">
+          <div className="page-header">
+            <h1 className="wide size-title">{contact.title}</h1>
+            <Playbook play="pitch" />
+          </div>
+          <div className="grid gap-x-6 gap-y-12 md:grid-cols-12">
             <div className="md:col-span-5 md:pr-8">
               <p className="lead">{contact.subtitle}</p>
               <p className="mt-5">{contact.responseNote}</p>

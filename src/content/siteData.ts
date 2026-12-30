@@ -1,7 +1,7 @@
 export const siteData = {
   personal: {
     name: "Asahi Lama Sherpa",
-    role: "ML & full-stack engineer",
+    role: "AI engineer",
     tagline: "I build AI products and measure whether they work.",
     seeking:
       "Computer science and math at Mississippi State, graduating May 2027. Looking for full-time AI engineer and forward deployed roles.",

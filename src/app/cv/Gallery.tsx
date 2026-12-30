@@ -46,6 +46,8 @@ export function Gallery() {
     if (!el) return;
     const end = el.scrollWidth - el.clientWidth;
     setWalked(end > 0 ? Math.min(el.scrollLeft / end, 1) : 0);
+    // At the door it's always the first room, even before the pictures have their widths
+    if (el.scrollLeft <= 2) return setRoom(0);
     const eye = el.scrollLeft + el.clientWidth / 2;
     const starts = [...el.querySelectorAll<HTMLElement>('[data-room]')].map((r) => r.offsetLeft);
     setRoom(el.scrollLeft >= end - 2 ? starts.length - 1 : Math.max(0, starts.filter((x) => x <= eye).length - 1));

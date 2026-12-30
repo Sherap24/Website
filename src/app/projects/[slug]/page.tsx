@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { Playbook } from '@/components/site/Playbook';
 import { Shell } from '@/components/site/Shell';
 import { CaseSection, SourceLinks, Stages, TextList } from '@/components/work/CaseParts';
 import { Clip } from '@/components/work/Clip';
-import { ProjectExhibit, ProjectMedia, projectGround } from '@/components/work/exhibits';
+import { ProjectExhibit, ProjectMedia, projectPlay } from '@/components/work/exhibits';
 import { pageMetadata } from '@/content/pageMetadata';
 import { getAllProjects, getProject } from '@/content/projects';
 import { getResearch } from '@/content/research';
@@ -31,17 +32,16 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
   const all = getAllProjects();
   const next = all[(all.findIndex((p) => p.slug === slug) + 1) % all.length];
-  const ground = projectGround(slug);
+  const play = projectPlay(slug);
   const related = (project.relatedResearch ?? []).map(getResearch).filter((r) => r !== undefined);
 
   return (
-    <Shell ground={ground} current="/projects">
+    <Shell current="/projects">
       <article>
-        <header className={`on-${ground} pb-16 pt-8 md:pb-24 md:pt-14`}>
-          {/* On phones the picture comes straight after the title, where it can be seen growing into place */}
-          <div className="wrap max-md:flex max-md:flex-col">
+        <header className="overflow-x-clip pt-8 md:pt-14">
+          <div className="wrap">
             <h1 className="wide size-title max-w-[11ch]">{project.title}</h1>
-            <div className="mt-8 grid gap-x-6 gap-y-6 max-md:order-1 md:mt-12 md:grid-cols-12">
+            <div className="mt-8 grid gap-x-6 gap-y-6 md:mt-12 md:grid-cols-12">
               <div className="md:col-span-6">
                 <p className="statement">{project.tagline}</p>
               </div>
@@ -56,11 +56,20 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                       {a.label}
                     </a>
                   ))}
-                  {project.repo && <a href={project.repo}>Code on GitHub</a>}
+                  {project.repo && <a href={project.repo}>{slug === 'jutsunami' ? 'Desktop code' : 'Code on GitHub'}</a>}
                 </p>
               </div>
             </div>
-            <div id="demo" className="mt-8 md:mt-16">
+            {project.glance && (
+              <CaseSection id="summary" title="In short">
+                <div className="space-y-4">
+                  <p>{project.glance.result}</p>
+                  <p>{project.glance.contribution}</p>
+                </div>
+              </CaseSection>
+            )}
+            <div id="demo" className={`on-play on-play-${play} on-play-wide`}>
+              <Playbook play={play} />
               <ProjectMedia project={project} sizes="(max-width: 1440px) 100vw, 1376px" />
             </div>
           </div>
@@ -79,15 +88,6 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               <figcaption className="caption mt-3">{project.demoClip.caption}</figcaption>
             </figure>
           )}
-          {project.glance && (
-            <CaseSection id="summary" title="In short">
-              <div className="space-y-4">
-                <p>{project.glance.result}</p>
-                <p>{project.glance.contribution}</p>
-              </div>
-            </CaseSection>
-          )}
-
           {project.why && (
             <CaseSection id="why" title="Why I built it">
               <div className="space-y-4">
@@ -123,7 +123,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                         width={g.size?.[0] ?? 960}
                         height={g.size?.[1] ?? 720}
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="block h-auto w-full"
+                        className="picture block h-auto w-full"
                       />
                     )}
                     <figcaption className="caption mt-3">{g.caption}</figcaption>
@@ -194,13 +194,14 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         </div>
       </article>
 
-      <nav aria-label="Next project" className={`on-${projectGround(next.slug)}`}>
-        <Link href={`/projects/${next.slug}`} className="wrap block py-12 no-underline md:py-16">
+      <nav aria-label="Next project" className="wrap next-up">
+        <Link href={`/projects/${next.slug}`} className="block no-underline">
           <span className="ui block">Next project</span>
-          <span className="wide mt-2 block text-[clamp(2.2rem,6vw,5.5rem)] underline decoration-[0.04em] underline-offset-[0.12em]">
+          <span className="wide mt-2 block text-[clamp(2rem,6.2vw,5.5rem)] underline decoration-[0.04em] underline-offset-[0.12em]">
             {next.title}
           </span>
         </Link>
+        <Playbook play={projectPlay(next.slug)} />
       </nav>
     </Shell>
   );

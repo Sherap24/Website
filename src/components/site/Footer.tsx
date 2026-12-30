@@ -6,8 +6,8 @@ const { personal, footer } = siteData;
 /** `compact` drops the large email line on the page that already has the contact form. */
 export function Footer({ compact = false }: { compact?: boolean }) {
   return (
-    <footer className="on-pink no-print" aria-label="Site footer">
-      <div className={`wrap pb-6 ${compact ? '' : 'pt-14 md:pt-20'}`}>
+    <footer className={`on-pink no-print ${compact ? '' : 'site-footer'}`} aria-label="Site footer">
+      <div className={`wrap pb-6 ${compact ? 'pt-10' : 'pt-20 md:pt-28'}`}>
         {!compact && (
           <>
             <p className="lead">{footer.line}</p>

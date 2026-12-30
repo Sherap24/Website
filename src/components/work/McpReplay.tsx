@@ -37,7 +37,7 @@ export function McpReplay({ steps }: { steps: ReplayStep[] }) {
           </li>
         ))}
       </ul>
-      <div className="replay on-pine lg:col-span-7">
+      <div className="replay picture on-pine lg:col-span-7">
         <p className="replay-call">{beat > 0 && (step.call ?? 'No tool called')}</p>
         <div className="replay-answer" aria-live="polite">
           {beat > 1 && (

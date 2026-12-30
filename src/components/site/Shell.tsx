@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { siteData } from '@/content/siteData';
 import { Footer } from './Footer';
+import { PhoneMenu } from './PhoneMenu';
 import { StickyHeader } from './StickyHeader';
 
 const { bookingUrl } = siteData.contact;
 
-export type Ground = 'white' | 'pink' | 'pine' | 'navy' | 'plum';
+export type Ground = 'white' | 'pink' | 'pine';
 
 /** Header, main and footer. `ground` is the colour the header shares with the top of the page. */
 export function Shell({
@@ -36,12 +37,12 @@ export function SiteNav({ current }: { current?: string }) {
   return (
     <nav
       aria-label="Primary"
-      className="site-nav ui wrap flex flex-wrap items-center justify-between gap-x-3 pb-1 md:gap-x-8 pt-2 md:py-3"
+      className="site-nav ui wrap flex items-center gap-x-3 py-2 md:gap-x-8 md:py-3"
     >
       <Link href="/" className="font-bold">
         {siteData.personal.name}
       </Link>
-      <ul className="flex flex-wrap gap-x-[clamp(0.8rem,3.6vw,1.75rem)] max-md:w-full max-md:justify-between">
+      <ul className="flex gap-x-7 max-md:hidden">
         {siteData.nav.map((item) => (
           <li key={item.href}>
             {item.href.endsWith('.pdf') ? (
@@ -59,6 +60,7 @@ export function SiteNav({ current }: { current?: string }) {
           Book 15 minutes
         </a>
       )}
+      <PhoneMenu items={siteData.nav} current={current} />
     </nav>
   );
 }

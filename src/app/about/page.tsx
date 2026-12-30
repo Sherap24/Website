@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Playbook } from '@/components/site/Playbook';
 import { Shell } from '@/components/site/Shell';
 import { pageMetadata } from '@/content/pageMetadata';
 import { siteData } from '@/content/siteData';
@@ -31,7 +32,7 @@ function Photo({
         width={width}
         height={height}
         sizes={sizes}
-        className="block h-auto w-full"
+        className="picture block h-auto w-full"
       />
       <figcaption className="caption mt-3">{photo.caption}</figcaption>
     </figure>
@@ -45,15 +46,18 @@ export default function AboutPage() {
         <h1 className="wide max-w-[17ch] text-[clamp(2.2rem,6.4vw,5.9rem)]">{about.title}</h1>
 
         <div className="mt-12 grid gap-x-6 gap-y-8 md:mt-20 md:grid-cols-12">
-          <Image
-            src={personal.headshot}
-            alt="Asahi Lama Sherpa in a dark suit and tie"
-            width={1152}
-            height={1630}
-            preload
-            sizes="(max-width: 768px) 70vw, 32vw"
-            className="block h-auto w-[70%] md:col-span-4 md:w-full"
-          />
+          <div className="on-play on-play-portrait self-start max-md:w-[70%] md:col-span-4">
+            <Playbook play="pitch" />
+            <Image
+              src={personal.headshot}
+              alt="Asahi Lama Sherpa in a dark suit and tie"
+              width={1152}
+              height={1630}
+              preload
+              sizes="(max-width: 768px) 70vw, 32vw"
+              className="picture block h-auto w-full"
+            />
+          </div>
           <div className="measure space-y-5 md:col-span-7 md:col-start-6">
             <p className="lead">{about.bio[0]}</p>
             {about.bio.slice(1).map((p) => (

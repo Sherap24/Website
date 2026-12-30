@@ -40,7 +40,7 @@ export function Clip({
         muted
         playsInline
         ref={(video) => video?.focus({ preventScroll: true })}
-        className={`block w-full bg-black ${className}`}
+        className={`picture block w-full bg-black ${className}`}
       />
     );
   }
@@ -57,13 +57,13 @@ export function Clip({
     </>
   );
   const playClass =
-    'ui absolute bottom-0 left-0 flex min-h-[3.5rem] items-center gap-3 bg-ink px-6 !font-bold text-ground';
+    'ui absolute bottom-4 right-4 flex min-h-[3rem] items-center gap-3 rounded-full bg-ink px-6 !font-bold text-ground';
   const play = { type: 'button', onClick: () => setPlaying(true), 'aria-label': `Play video: ${label}` } as const;
 
   return (
     <>
       {link ? (
-        <div className={`relative overflow-hidden bg-ground ${className}`}>
+        <div className={`picture relative bg-ground ${className}`}>
           {/* The text beside it has the same link, so the keyboard skips this one */}
           <Link href={link.href} aria-label={link.label} tabIndex={-1} className="absolute inset-0">
             {still}
@@ -73,7 +73,7 @@ export function Clip({
           </button>
         </div>
       ) : (
-        <button {...play} className={`relative block w-full cursor-pointer overflow-hidden bg-ground ${className}`}>
+        <button {...play} className={`relative block w-full cursor-pointer picture bg-ground ${className}`}>
           {still}
           <span className={playClass}>{playLabel}</span>
         </button>

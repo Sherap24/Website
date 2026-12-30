@@ -11,6 +11,8 @@ export function StickyHeader({ className, children }: { className: string; child
     const onScroll = () => {
       const y = window.scrollY;
       const el = header.current;
+      // An open phone menu stays put
+      if (el?.querySelector('details[open]')) return;
       // Small moves are ignored, so a resting finger doesn't make it flicker
       if (!el || (y > 8 && Math.abs(y - last) < 6)) return;
       el.dataset.scroll = y <= 8 ? 'top' : y > last ? 'down' : 'up';

@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import { PageHeader } from '@/components/site/PageHeader';
+import { Playbook } from '@/components/site/Playbook';
 import { Shell } from '@/components/site/Shell';
-import { ProjectMedia, projectGround } from '@/components/work/exhibits';
+import { ProjectMedia, projectPlay } from '@/components/work/exhibits';
 import { pageMetadata } from '@/content/pageMetadata';
 import { getAllProjects } from '@/content/projects';
 
@@ -14,15 +16,14 @@ export const metadata = pageMetadata({
 export default function ProjectsPage() {
   return (
     <Shell current="/projects">
-      <header className="wrap pb-12 pt-10 md:pb-16 md:pt-16">
-        <h1 className="wide size-title">Projects</h1>
-        <p className="lead mt-6 max-w-[42ch]">What each one does, how it was tested and what doesn&apos;t work yet.</p>
-      </header>
+      <PageHeader title="Projects">
+        What each one does, how it was tested and what doesn&apos;t work yet.
+      </PageHeader>
       {getAllProjects().map((p, i) => (
-        <section key={p.slug} aria-labelledby={p.slug} className={`on-${projectGround(p.slug)} band`}>
-          <div className="wrap grid gap-x-6 gap-y-8 lg:grid-cols-12">
-            <div className={i === 1 ? 'lg:order-2 lg:col-span-5 lg:pl-6' : 'lg:col-span-5 lg:pr-6'}>
-              <h2 id={p.slug} className="wide text-[clamp(2.2rem,4.4vw,4rem)]">
+        <section key={p.slug} aria-labelledby={p.slug} className="overflow-x-clip pb-20 md:pb-28">
+          <div className="wrap grid items-center gap-x-6 gap-y-8 lg:grid-cols-12">
+            <div className={i === 1 ? 'lg:order-2 lg:col-span-5 lg:pl-12' : 'lg:col-span-5 lg:pr-12'}>
+              <h2 id={p.slug} className="wide size-project">
                 <Link href={`/projects/${p.slug}`} className="no-underline hover:underline">
                   {p.title}
                 </Link>
@@ -37,10 +38,11 @@ export default function ProjectsPage() {
                     {a.label}
                   </a>
                 ))}
-                {p.repo && <a href={p.repo}>Code</a>}
+                {p.repo && <a href={p.repo}>{p.slug === 'jutsunami' ? 'Desktop code' : 'Code'}</a>}
               </p>
             </div>
-            <div className="reveal lg:col-span-7">
+            <div className={`on-play on-play-${projectPlay(p.slug)} lg:col-span-7`}>
+              <Playbook play={projectPlay(p.slug)} />
               <ProjectMedia project={p} sizes="(max-width: 1024px) 100vw, 58vw" linked />
             </div>
           </div>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Playbook } from '@/components/site/Playbook';
 import { Shell } from '@/components/site/Shell';
 import { CaseSection, SourceLinks, Stages, TextList } from '@/components/work/CaseParts';
 import { GrowingPicture } from '@/components/work/GrowingPicture';
@@ -102,7 +103,7 @@ export default async function ResearchDossier({ params }: Props) {
                 height={entry.posterSize[1]}
                 sizes="(max-width: 1440px) 100vw, 1376px"
                 loading="eager"
-                className="block h-auto w-full border border-pine/30"
+                className="block h-auto w-full rounded-lg border border-pine/30"
               />
             </a>
           </GrowingPicture>
@@ -170,11 +171,14 @@ export default async function ResearchDossier({ params }: Props) {
         )}
       </article>
 
-      <nav aria-label="Next poster" className="wrap border-t-[3px] border-pine py-12 md:py-16">
-        <span className="ui block">Next poster</span>
-        <Link href={`/research/${next.slug}`} className="statement mt-2 inline-block">
-          {next.shortTitle}
-        </Link>
+      <nav aria-label="Next poster" className="wrap next-up">
+        <div>
+          <span className="ui block">Next poster</span>
+          <Link href={`/research/${next.slug}`} className="statement mt-2 inline-block">
+            {next.shortTitle}
+          </Link>
+        </div>
+        <Playbook play="orbit" />
       </nav>
     </Shell>
   );
