@@ -77,7 +77,7 @@ export function Museum() {
         // A fallback face that is missing on this machine rejects, and that is fine
         await Promise.allSettled([document.fonts.load(`800 40px ${sans}`), document.fonts.load(`400 40px ${serif}`)]);
         if (off || !canvas.current) return;
-        made = createScene(canvas.current, {
+        const built = await createScene(canvas.current, {
           sans,
           serif,
           onPick: (what) => picked.current(what),
@@ -88,6 +88,9 @@ export function Museum() {
             setPose(next);
           },
         });
+        // Left while it was loading
+        if (off) return built.dispose();
+        made = built;
         scene.current = made;
         made.resize({ right: 0, bottom: 0 });
         await made.go(live.current, { right: 0, bottom: 0 }, true);
@@ -228,7 +231,7 @@ export function Museum() {
 
   return (
     <section ref={stage} tabIndex={-1} className="stage on-white" aria-label="Walk-through museum" onKeyDown={onKeyDown} data-state={state} data-room={pose.room}>
-      <Image src="/museum/entrance.jpg" alt="" fill preload sizes="100vw" className="object-cover object-[50%_40%]" />
+      <Image src="/museum/front.jpg" alt="" fill preload sizes="100vw" className="object-cover object-[50%_40%]" />
       <canvas ref={canvas} className="stage-canvas" aria-hidden onPointerDown={() => stage.current?.focus({ preventScroll: true })} />
       <div className="stage-dip" data-on={dip || undefined} />
 

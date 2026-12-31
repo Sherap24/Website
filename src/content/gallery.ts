@@ -6,7 +6,8 @@ import { stats } from './stats';
 
 /**
  * The museum: its rooms and what hangs in them. Dates, roles and results must agree with the
- * PDFs (/resume.pdf and /academic-cv.pdf).
+ * PDFs (/resume.pdf and /academic-cv.pdf). The frames and room names are baked into the building, so after
+ * adding, removing or reshaping an exhibit, or renaming a room, run scripts/museum/run.mjs.
  */
 type Label = { title: string; date?: string; text: string; href?: string };
 

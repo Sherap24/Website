@@ -909,13 +909,11 @@
 .door-leaf:nth-child(3) {
   transform-origin: 100% 50%;
 }
-.museum-door[aria-current='page'] .door-leaf,
-.museum-invite .door-leaf {
+.museum-door[aria-current='page'] .door-leaf {
   transform: scaleX(0.55);
 }
 @media (hover: hover) {
-  .museum-door:hover .door-leaf,
-  .museum-invite:hover .door-leaf {
+  .museum-door:hover .door-leaf {
     transform: scaleX(0.22);
   }
 }
@@ -937,21 +935,46 @@
   }
 }
 .museum-invite {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 46%);
   align-items: center;
-  gap: clamp(1.5rem, 5vw, 5rem);
+  gap: clamp(1.5rem, 4vw, 4rem);
   padding: clamp(1.75rem, 4.5vw, 4rem);
+  padding-bottom: 0;
   border-radius: calc(var(--round) * 1.5);
+  overflow: hidden;
   text-decoration: none;
 }
-@media (max-width: 559px) {
+.museum-words {
+  order: -1;
+  padding-bottom: clamp(1.75rem, 4.5vw, 4rem);
+}
+/* A doorway with the real lobby behind it */
+.museum-view {
+  align-self: end;
+  overflow: hidden;
+  border: solid var(--pink);
+  border-width: 0.6rem 0.6rem 0;
+  border-radius: 50% 50% 0 0 / 62% 62% 0 0;
+}
+.museum-view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (max-width: 767px) {
   .museum-invite {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-template-columns: 1fr;
+  }
+  .museum-words {
+    padding-bottom: 0;
   }
 }
-.museum-invite .door {
-  height: clamp(7rem, 17vw, 14rem);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .museum-invite:hover .museum-view img {
+    scale: 1.05;
+  }
 }
 @media (hover: hover) {
   .museum-invite:hover .wide {
