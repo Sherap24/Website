@@ -1,6 +1,8 @@
 """Cleans the grain out of baked light, by filming each picture flat on through Cycles' own denoiser."""
 import bpy, glob, os, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from edges import skirt
 
 raw = sys.argv[1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -18,9 +20,10 @@ for f in sorted(glob.glob(f'{raw}/*.npy')):
     clean = f[:-4] + '.clean.npz'
     if os.path.exists(clean) and os.path.getmtime(clean) > os.path.getmtime(f): continue
     a = np.load(f).astype(np.float32); h, w, _ = a.shape
+    if not f.endswith('floor.npy'): a = skirt(a, np.load(f[:-4] + '.npz'))
     im = bpy.data.images.new('i', w, h, float_buffer=True); im.colorspace_settings.name = 'Non-Color'
     im.pixels.foreach_set(np.dstack([a, np.ones((h, w, 1), np.float32)]).ravel()); im.update(); i.image = im
-    S.render.resolution_x = w; S.render.resolution_y = h; S.render.filepath = '/tmp/museum-denoise.exr'
+    S.render.resolution_x = w; S.render.resolution_y = h; S.render.filepath = f'/tmp/museum-denoise-{os.getpid()}.exr'
     bpy.ops.render.render(write_still=True)
     r = bpy.data.images.load(S.render.filepath); r.colorspace_settings.name = 'Non-Color'; b = np.empty(w * h * 4, np.float32); r.pixels.foreach_get(b); b = b.reshape(h, w, 4)[:, :, :3]
     np.savez(clean, a=b.astype(np.float16)); print(os.path.basename(f), float(a.mean()), float(b.mean()), flush=True)

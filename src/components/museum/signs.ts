@@ -78,8 +78,8 @@ export function hangSigns(kit: Kit, into: (set: string) => THREE.Object3D, targe
     return g;
   };
   const E = Math.PI / 2;
-  inArch('hall', 'door:hall:research', -5.6, 2.79, -10.2, 0, 1.42, 0.3, ['Research', 'up'], ['Hall', 'up'], 0.3);
-  inArch('hall', 'door:hall:projects', 5.6, 2.79, -10.2, 0, 1.42, 0.3, ['Projects', 'up'], ['Hall', 'up'], 0.3);
+  inArch('hall', 'door:hall:research', -5.6, 2.72, -10.08, 0, 1.3, 0.28, ['Research', 'up'], ['Hall', 'up'], 0.3);
+  inArch('hall', 'door:hall:projects', 5.6, 2.72, -10.08, 0, 1.3, 0.28, ['Projects', 'up'], ['Hall', 'up'], 0.3);
   inArch('hall', 'door:hall:trophies', 0, 4.95, -10.2, 0, 1.9, 0.42, ['Floor 2', 'stairs'], ['Floor 1', 'stairs'], 2.7);
   inArch('stairs', 'door:trophies:work', -3.6, UP + 2.36, -18.6, E, 1.36, 0.27, ['Work and campus', 'up'], ['Trophies', 'up'], 0.5);
   inArch('stairs', 'door:trophies:off', 3.6, UP + 2.36, -18.6, -E, 1.36, 0.27, ['Off hours', 'up'], ['Trophies', 'up'], 0.5);

@@ -1,7 +1,9 @@
 """Turns baked light into the files the site loads, and paints the oak and the lawn. See parts.ts for the reading side."""
 import glob, gzip, json, math, os, sys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from edges import pieces, thin
 
 raw, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
@@ -24,15 +26,6 @@ def curve(x, where):
     return y * (1 - t) + (lum * k)[..., None] * t
 srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.clip(x, .0031308, 1) ** (1 / 2.4) - .055)
 
-def pieces(d):
-    """Which corners belong to the same flat piece"""
-    label = np.arange(len(d['v'])); tri = d['tri']
-    while True:
-        low = label[tri].min(1); new = label.copy()
-        for k in range(3): np.minimum.at(new, tri[:, k], low)
-        if (new == label).all(): return [np.flatnonzero(label == n) for n in np.unique(label)]
-        label = new
-
 def tidy(a, d):
     """Skirting and frames are only a few dots wide, too thin for the denoiser. Smooths them along their length."""
     size = len(a); r = 14; kernel = np.exp(-.5 * (np.arange(-r, r + 1) / 6) ** 2); kernel /= kernel.sum()
@@ -49,7 +42,7 @@ def tidy(a, d):
 
 def picture(name, where, q):
     a = np.load(f'{raw}/{name}.clean.npz')['a'].astype(np.float32)
-    if not name.endswith('floor'): a = tidy(a, np.load(f'{raw}/{name}.npz'))
+    if not name.endswith('floor'): d = np.load(f'{raw}/{name}.npz'); a = thin(tidy(a, d), d)
     im = Image.fromarray((np.clip(srgb(curve(a, where)), 0, 1)[::-1] * 255 + .5).astype(np.uint8))
     im.save(f'{out}/{name}.webp', quality=q, method=6)
 

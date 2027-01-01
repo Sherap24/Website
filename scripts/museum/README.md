@@ -8,6 +8,7 @@ has to show them, which is why a phone can.
 | `plan.ts` | Prints the floor plan the site uses (`src/components/museum/plan.ts`) as JSON |
 | `bake.py` | Builds the rooms, sets the sun and saves the light |
 | `denoise.py` | Cleans the grain out of the light |
+| `edges.py` | Keeps grain off the cut edges and the thin faces of the arches, for the two scripts around it |
 | `encode.py` | Evens out the brightness and writes `public/museum/rooms`: shapes (`.bin`), light (`.webp`), the oak floor and the lawn |
 | `run.mjs` | Runs all four |
 
