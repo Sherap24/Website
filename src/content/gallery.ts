@@ -9,15 +9,49 @@ import { stats } from './stats';
  * PDFs (/resume.pdf and /academic-cv.pdf). The frames and room names are baked into the building, so after
  * adding, removing or reshaping an exhibit, or renaming a room, run scripts/museum/run.mjs.
  */
-type Label = { title: string; date?: string; text: string; href?: string };
+type Label = {
+  title: string;
+  date?: string;
+  text: string;
+  href?: string;
+  /** Hangs beside another work: you can click it, but turning round doesn't stop at it */
+  aside?: true;
+};
 
 export type Exhibit = Label &
   (
-    | { kind: 'picture'; src: string; alt: string; size: [width: number, height: number]; hang: 'large' | 'small' }
+    | {
+        kind: 'picture';
+        src: string;
+        alt: string;
+        size: [width: number, height: number];
+        hang: 'large' | 'small';
+        /** Comes to life when you step up to it: see src/components/museum/moving.ts */
+        moves?: 'shot' | 'match' | 'clones';
+      }
     | { kind: 'plaque'; words: string }
   );
 
-export type Room = { id: string; name: string; intro: string; ground: Ground; exhibits: Exhibit[] };
+export type Room = {
+  id: string;
+  name: string;
+  /** Short enough for the map */
+  short: string;
+  floor: 1 | 2;
+  intro: string;
+  ground: Ground;
+  exhibits: Exhibit[];
+};
+
+/** Asahi's own pictures, in public/museum/photos */
+const photo = (file: string, size: [number, number], alt: string, label: Label): Exhibit => ({
+  kind: 'picture',
+  hang: 'small',
+  src: `/museum/photos/${file}.jpg`,
+  alt,
+  size,
+  ...label,
+});
 
 const poster = (slug: string, date: string, text: string): Exhibit => {
   const r = getResearch(slug)!;
@@ -34,7 +68,7 @@ const poster = (slug: string, date: string, text: string): Exhibit => {
   };
 };
 
-const project = (slug: string, size: [number, number], text: string, alt: string): Exhibit => {
+const project = (slug: string, size: [number, number], moves: 'shot' | 'match' | 'clones', text: string, alt: string): Exhibit => {
   const p = getProject(slug)!;
   return {
     kind: 'picture',
@@ -45,16 +79,192 @@ const project = (slug: string, size: [number, number], text: string, alt: string
     title: p.title,
     date: p.year,
     text,
+    moves,
     href: `/projects/${slug}`,
   };
 };
 
 const { construction, x17, sleep, notadegen, basketball, jutsunami } = stats;
 
+/** In the order the ball goes round. Every photo of someone presenting follows the poster it belongs to. */
 export const rooms: Room[] = [
+  {
+    id: 'research',
+    name: 'Research',
+    short: 'Research',
+    floor: 1,
+    intro: 'Three posters, each presented at Mississippi State. That is me beside every one of them.',
+    ground: 'pine',
+    exhibits: [
+      poster(
+        'construction-worker-activity',
+        'Jun – Aug 2026',
+        `Reads a worker's activity from body pose. ${construction.accuracyPercent} accuracy on ${construction.testVideos} videos of people it had never seen.`,
+      ),
+      photo('poster-construction', [960, 1200], 'Asahi in a dark suit, smiling beside the construction poster', {
+        title: 'Presenting it',
+        date: 'July 2026',
+        text: 'At the Summer Undergraduate Research Showcase, Mississippi State.',
+        aside: true,
+      }),
+      poster(
+        'x17-boson',
+        'Nov 2024 – Aug 2025',
+        `3D tools for exploring ${x17.events} particle events from the University of Notre Dame's Nuclear Science Laboratory.`,
+      ),
+      photo('poster-x17', [568, 710], 'Asahi in a grey blazer beside the X-17 boson poster', {
+        title: 'Two posters, two days',
+        date: 'April 2025',
+        text: 'I presented my EEG work one day and this physics work the next, at the spring research symposium.',
+        aside: true,
+      }),
+      poster(
+        'adhd-sleep-biosignals',
+        'Sep 2024 – Aug 2025',
+        `Sleep EEG from ${sleep.recordings} people, with and without ADHD, compared band by band.`,
+      ),
+      photo('poster-sleep', [960, 1200], 'Asahi in a grey blazer beside the ADHD sleep poster', {
+        title: 'The other day',
+        date: 'April 2025',
+        text: 'The same symposium, with the sleep EEG poster.',
+        aside: true,
+      }),
+    ],
+  },
+  {
+    id: 'projects',
+    name: 'Projects',
+    short: 'Projects',
+    floor: 1,
+    intro: 'Things that watch, predict and keep score. Step up to one and it moves.',
+    ground: 'white',
+    exhibits: [
+      project(
+        'basketball-all-net-ai',
+        [1760, 990],
+        'shot',
+        `Formerly Basketball All Net AI. Finds the ball in a phone video. ${basketball.balls.found} of ${basketball.balls.total} spotted near the rim, up from ${basketball.balls.beforeTraining} before training. Photo: Ricardo Diaz, CC BY 2.0.`,
+        'A player on a rooftop court at sunset, the ball stopped just above the rim, with the words: Made? Missed? It won\'t guess.',
+      ),
+      project(
+        'notadegen',
+        [1590, 766],
+        'match',
+        `Football forecasts, scored after the match. Its team models beat the league average over ${notadegen.testMatches} Champions League games. Photo: Chris Eason, CC BY 2.0.`,
+        'A goalkeeper alone on the grass, with the words: It said Newcastle, 59%. Coventry won 4-1.',
+      ),
+      project(
+        'jutsunami',
+        [1760, 990],
+        'clones',
+        `Knows ${jutsunami.moves} anime moves, recognized from a webcam and drawn in code.`,
+        'Halftone print of Asahi and two shadow clones, each holding a glowing Rasengan',
+      ),
+    ],
+  },
+  {
+    id: 'trophies',
+    name: 'Trophies',
+    short: 'Trophies',
+    floor: 2,
+    intro: 'Mostly for arguing.',
+    ground: 'pine',
+    exhibits: [
+      {
+        kind: 'picture',
+        hang: 'large',
+        ...siteData.about.photos.debate,
+        size: [1024, 880],
+        title: 'National IPDA debate champions',
+        date: '2024 and 2025',
+        text: 'Two team titles, and best speaker in my division in 2025.',
+      },
+      photo('trophy', [1050, 1400], 'Asahi shouting with joy, holding up a tall gold and purple trophy', {
+        title: 'My indoor voice',
+        text: 'Me, a trophy, and no volume control.',
+      }),
+      {
+        kind: 'plaque',
+        words: 'Runner-up',
+        title: 'Datathon, twice',
+        date: '2024 and 2025',
+        text: 'First for a team project on how to allocate education money, then for a World Cup predictor.',
+      },
+    ],
+  },
+  {
+    id: 'work',
+    name: 'Work and campus',
+    short: 'Work',
+    floor: 2,
+    intro: 'Jobs, keys and a hundred pigeonholes.',
+    ground: 'pink',
+    exhibits: [
+      {
+        kind: 'plaque',
+        words: '100+ residents',
+        title: 'Resident Advisor, Mississippi State',
+        date: '2025 – Present',
+        text: 'Programming, mentoring and keeping the peace. One pigeonhole for each of the first hundred.',
+      },
+      {
+        kind: 'plaque',
+        words: 'Quant intern',
+        title: 'LonePine Investments, Kathmandu',
+        date: 'May – Aug 2024',
+        text: 'Monte Carlo stress tests for portfolios, automated market data and backtesting, and research dashboards.',
+      },
+      photo('habitat', [1296, 970], 'A selfie of Asahi and two volunteers with shovels on a building site', {
+        title: 'Habitat for Humanity',
+        date: '2023 – 2024',
+        text: 'With Freshman Reach. At first I focused on the digging. Looking back, I think about the people those homes would serve.',
+      }),
+      photo('food-fight', [1316, 1380], 'Volunteers on the floor painting a huge banner that says Food Fight', {
+        title: 'Food Fight',
+        text: 'Painting the banner for the Student Association\'s campaign. Later I became its Director of Service, 2024 to 2025.',
+      }),
+      photo('recycling', [960, 1280], 'Four volunteers in orange shirts at night, two of them sitting on a brick wall above bags of cans', {
+        title: 'After Bulldog Bash',
+        text: 'The recycling crew, in orange. Organizing service includes doing the work yourself.',
+      }),
+      {
+        kind: 'picture',
+        hang: 'small',
+        ...siteData.about.photos.lunch,
+        size: [653, 795],
+        title: 'Lunch on campus',
+        text: 'Also on the books: treasurer of the Data Science Club, 2026 to now, and secretary of Tau Beta Pi, 2025.',
+      },
+    ],
+  },
+  {
+    id: 'off',
+    name: 'Off hours',
+    short: 'Off hours',
+    floor: 2,
+    intro: 'From Nepal, with a guitar and a football. The guitar on the window seat works.',
+    ground: 'white',
+    exhibits: [
+      photo('guitar', [912, 1330], "Asahi on a stage with an acoustic guitar, under prayer flags and beside Nepal's flag", {
+        title: 'On stage',
+        text: "A guitar, a string of prayer flags and Nepal's flag behind me.",
+      }),
+      photo('stupa', [1039, 1400], 'Asahi in traditional dress at night in front of Boudha Stupa, hung with prayer flags', {
+        title: 'Boudha Stupa, Kathmandu',
+        text: 'Dressed up at the stupa, after dark. I came to Mississippi State from Nepal.',
+        href: '/about',
+      }),
+      photo('number-seven', [933, 1400], 'Asahi from behind on a football pitch, in a red number 7 shirt', {
+        title: 'Number 7',
+        text: 'The shirt says Ronaldo. I make no such claim.',
+      }),
+    ],
+  },
   {
     id: 'degrees',
     name: 'Two degrees',
+    short: 'Degrees',
+    floor: 2,
     intro: 'Mississippi State University, where one major turned out not to be enough.',
     ground: 'pink',
     exhibits: [
@@ -75,109 +285,11 @@ export const rooms: Room[] = [
         date: 'Expected May 2027',
         text: 'Shackouls Honors College. Overall GPA 3.86 out of 4.00.',
       },
-    ],
-  },
-  {
-    id: 'research',
-    name: 'Research',
-    intro: 'Three posters, each presented at Mississippi State.',
-    ground: 'pine',
-    exhibits: [
-      poster(
-        'construction-worker-activity',
-        'Jun – Aug 2026',
-        `Reads a worker's activity from body pose. ${construction.accuracyPercent} accuracy on ${construction.testVideos} videos of people it had never seen.`,
-      ),
-      poster(
-        'x17-boson',
-        'Nov 2024 – Aug 2025',
-        `3D tools for exploring ${x17.events} particle events from the University of Notre Dame's Nuclear Science Laboratory.`,
-      ),
-      poster(
-        'adhd-sleep-biosignals',
-        'Sep 2024 – Aug 2025',
-        `Sleep EEG from ${sleep.recordings} people, with and without ADHD, compared band by band.`,
-      ),
-    ],
-  },
-  {
-    id: 'projects',
-    name: 'Projects',
-    intro: 'Things that watch, predict and keep score. Please touch the exhibits.',
-    ground: 'white',
-    exhibits: [
-      project(
-        'basketball-all-net-ai',
-        [1760, 990],
-        `Formerly Basketball All Net AI. Finds the ball in a phone video. ${basketball.balls.found} of ${basketball.balls.total} spotted near the rim, up from ${basketball.balls.beforeTraining} before training. Photo: Ricardo Diaz, CC BY 2.0.`,
-        'A player on a rooftop court at sunset, the ball stopped just above the rim, with the words: Made? Missed? It won\'t guess.',
-      ),
-      project(
-        'notadegen',
-        [1590, 766],
-        `Football forecasts, scored after the match. Its team models beat the league average over ${notadegen.testMatches} Champions League games. Photo: Chris Eason, CC BY 2.0.`,
-        'A goalkeeper alone on the grass, with the words: It said Newcastle, 59%. Coventry won 4-1.',
-      ),
-      project(
-        'jutsunami',
-        [1760, 990],
-        `Knows ${jutsunami.moves} anime moves, recognized from a webcam and drawn in code.`,
-        'Halftone print of Asahi and two shadow clones, each holding a glowing Rasengan',
-      ),
-    ],
-  },
-  {
-    id: 'work',
-    name: 'Work and campus',
-    intro: 'Jobs, keys and budgets.',
-    ground: 'pink',
-    exhibits: [
-      {
-        kind: 'plaque',
-        words: 'Quant intern',
-        title: 'LonePine Investments, Kathmandu',
-        date: 'May – Aug 2024',
-        text: 'Monte Carlo stress tests for portfolios, automated market data and backtesting, and research dashboards.',
-      },
-      {
-        kind: 'plaque',
-        words: '100+ residents',
-        title: 'Resident Advisor, Mississippi State',
-        date: '2025 – Present',
-        text: 'Programming, mentoring and keeping the peace.',
-      },
-      {
-        kind: 'picture',
-        hang: 'small',
-        ...siteData.about.photos.lunch,
-        size: [653, 795],
-        title: 'Lunch on campus',
-        text: 'Also on the books: treasurer of the Data Science Club, 2026 to now, and secretary of Tau Beta Pi, 2025.',
-      },
-    ],
-  },
-  {
-    id: 'trophies',
-    name: 'Trophies',
-    intro: 'Mostly for arguing.',
-    ground: 'pine',
-    exhibits: [
-      {
-        kind: 'picture',
-        hang: 'large',
-        ...siteData.about.photos.debate,
-        size: [1024, 880],
-        title: 'National IPDA debate champions',
-        date: '2024 and 2025',
-        text: 'Two team titles, and best speaker in my division in 2025.',
-      },
-      {
-        kind: 'plaque',
-        words: 'Runner-up',
-        title: 'Datathon, twice',
-        date: '2024 and 2025',
-        text: 'First for a team project on how to allocate education money, then for a World Cup predictor.',
-      },
+      photo('campus', [933, 1400], 'Asahi in a dark suit and tie on the brick plaza in front of a campus building', {
+        title: 'On campus',
+        date: 'Starkville, MS',
+        text: 'The same kind of suit as at the front desk, with better weather.',
+      }),
     ],
   },
 ];

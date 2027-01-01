@@ -1,25 +1,56 @@
 import * as THREE from 'three';
+import { createBall, type Side } from './ball';
+import { INK, createKit } from './kit';
+import { bringToLife, type Moving } from './moving';
 import { bitmap, light, part, type Part } from './parts';
-import { EYE, ROOM, stops, type Piece } from './plan';
+import { EYE, GOAL, UP, areas, lanterns, oak, stops, type Piece, type Point, type Stop } from './plan';
+import { hangSigns } from './signs';
+import { Path, chase, corners } from './walk';
 
-const INK = { pine: '#0f4a38', pink: '#f4b6cd', paper: '#fff7f4', orange: '#ff6a3d' };
-const TEXT = { white: INK.pine, pink: INK.pine, pine: '#f6c3d5' };
-const WALLS = { white: INK.paper, pink: INK.pink, pine: INK.pine };
-
-export type Pose = { room: number; yaw: number; piece?: string };
-/** How much of the stage the information panel covers, so the work can be centred in the rest */
+export type Pose = { at: string; yaw: number; piece?: string };
+/** How much of the stage the panels cover, so the work can be centred in the rest */
 export type Cover = { right: number; bottom: number };
+/** `back` walks away from a room without turning round first */
+export type Gait = 'walk' | 'back' | 'cut';
 
 type Options = {
   sans: string;
   serif: string;
-  /** A work, a doorway or the guide was clicked */
+  /** A work, a doorway, a sign, the ball or the guide was clicked */
   onPick: (what: string) => void;
   /** Someone dragged the view round to this yaw */
   onTurn: (yaw: number) => void;
+  /** Where the visitor is, every frame, for the map */
+  onMove: (x: number, y: number, z: number, yaw: number) => void;
+  onStep: () => void;
 };
 
 const nearest = (to: number, from: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Which parts of the building can be seen from each stop, the one you stand in first */
+const SEES: Record<string, string[]> = {
+  front: ['front', 'hall', 'stairs', 'research', 'projects'],
+  garden: ['front', 'hall', 'stairs', 'research', 'projects'],
+  hall: ['hall', 'stairs', 'research', 'projects', 'degrees', 'front'],
+  research: ['research', 'hall', 'stairs', 'projects', 'work', 'front'],
+  projects: ['projects', 'hall', 'stairs', 'research', 'off', 'front'],
+  trophies: ['stairs', 'hall', 'degrees', 'work', 'off', 'front', 'research', 'projects'],
+  work: ['work', 'stairs', 'off', 'hall', 'research', 'degrees', 'front'],
+  off: ['off', 'stairs', 'work', 'hall', 'projects', 'degrees', 'front'],
+  degrees: ['degrees', 'stairs', 'hall', 'work', 'off', 'front'],
+};
+const setOf = (stop: string) => (stop === 'trophies' ? 'stairs' : stop === 'garden' ? 'front' : stop);
+/** What the front door needs, and what can follow while you look at it */
+const FIRST = ['front', 'hall', 'stairs', 'research', 'projects'];
+const SECOND = ['degrees', 'work', 'off'];
+const LOW = ['front', 'hall', 'stairs', 'research', 'projects'];
+const HIGH = ['stairs', 'work', 'off', 'degrees'];
+/** Panelling dark enough to need light lettering */
+const DARK = new Set(['research', 'trophies']);
 
 const FLOOR = {
   vertexShader: /* glsl */ `
@@ -42,12 +73,13 @@ const FLOOR = {
     uniform float gloss;
     uniform vec3 haze;
     uniform float far;
+    uniform float sun;
     varying vec3 spot;
     varying vec2 lit;
     void main() {
       vec4 base = texture2D(paint, (spot.xz - tile.xy) / tile.zw);
       if (base.a < 0.02) discard;
-      vec3 color = base.rgb * texture2D(light, lit).rgb;
+      vec3 color = base.rgb * texture2D(light, lit).rgb * sun;
       vec3 look = cameraPosition - spot;
       float away = length(look);
       if (gloss > 0.0) {
@@ -88,86 +120,55 @@ const SHAFT = {
 };
 
 /** Draws the museum and moves through it. Frames are only drawn when something changes. */
-export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, onTurn }: Options) {
+export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, onTurn, onMove, onStep }: Options) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  const names = [...stops.map((_, i) => `room-${i}`), 'front'];
   const small = window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) < 700;
-  let loaded: [Part[], THREE.Texture[], THREE.Texture[], THREE.Texture, THREE.Texture];
+  type Loaded = { name: string; shape: Part; lit: THREE.Texture; under: THREE.Texture };
+  const fetchSet = async (name: string): Promise<Loaded> => {
+    const [shape, lit, under] = await Promise.all([part(name), light(name, small), light(`${name}-floor`)]);
+    return { name, shape, lit, under };
+  };
+  let first: Loaded[];
+  let boards: THREE.Texture;
+  let grass: THREE.Texture;
   try {
-    loaded = await Promise.all([
-      Promise.all(names.map(part)),
-      Promise.all(names.map((n) => light(n, small))),
-      Promise.all(names.map((n) => light(`${n}-floor`))),
-      light('oak'),
-      light('grass'),
-    ]);
+    [first, boards, grass] = await Promise.all([Promise.all(FIRST.map(fetchSet)), light('oak'), light('grass')]);
   } catch (e) {
     renderer.dispose();
     throw e;
   }
-  const [parts, lights, floorLights, oak, grass] = loaded;
 
+  const kit = createKit({ sans, serif });
+  const { trash, keep, draw, flat, mesh, plane, over, ghost, wide, plain, wrap } = kit;
   const scene = new THREE.Scene();
   /** Everything the floor mirrors */
   const world = new THREE.Group();
   scene.add(world);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 160);
   camera.rotation.order = 'YXZ';
-
-  const trash: { dispose: () => void }[] = [];
-  const keep = <T extends { dispose: () => void }>(x: T) => (trash.push(x), x);
   const targets: THREE.Object3D[] = [];
-  [...lights, ...floorLights, oak, grass].forEach(keep);
-  for (const t of [oak, grass]) {
+
+  /** One group for each part of the building, so what can't be seen isn't drawn */
+  const sets = new Map<string, { stands: THREE.Group; lies: THREE.Group }>();
+  const set = (name: string) => {
+    let s = sets.get(name);
+    if (!s) {
+      s = { stands: new THREE.Group(), lies: new THREE.Group() };
+      world.add(s.stands);
+      scene.add(s.lies);
+      sets.set(name, s);
+    }
+    return s;
+  };
+  const into = (name: string) => set(name).stands;
+
+  for (const t of [boards, grass]) {
+    keep(t);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   }
-  oak.anisotropy = grass.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-
-  /* ── Drawing helpers ── */
-
-  const draw = (w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) => {
-    const el = document.createElement('canvas');
-    el.width = w;
-    el.height = h;
-    paint(el.getContext('2d')!);
-    const t = keep(new THREE.CanvasTexture(el));
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    return t;
-  };
-  const flat = (color: string, map?: THREE.Texture, extra: THREE.MeshBasicMaterialParameters = {}) =>
-    keep(new THREE.MeshBasicMaterial({ color, map: map ?? null, ...extra }));
-  const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, turn = 0, into: THREE.Object3D = world) => {
-    const o = new THREE.Mesh(keep(g), m);
-    o.position.set(x, y, z);
-    o.rotation.y = turn;
-    into.add(o);
-    return o;
-  };
-  const plane = (w: number, h: number) => new THREE.PlaneGeometry(w, h);
-  /** Laid over a blank canvas that Blender lit, so a picture takes the light and shade of its spot on the wall */
-  const over = (map: THREE.Texture) =>
-    flat('#fff', map, { blending: THREE.MultiplyBlending, premultipliedAlpha: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-
-  const wide = (c: CanvasRenderingContext2D, px: number, weight = 800) => {
-    c.font = `${weight} ${px}px ${sans}`;
-    if ('fontStretch' in c) c.fontStretch = 'expanded';
-    if ('letterSpacing' in c) c.letterSpacing = `${-0.04 * px}px`;
-  };
-  const wrap = (c: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, line: number) => {
-    let row = '';
-    for (const word of text.split(' ')) {
-      if (row && c.measureText(`${row} ${word}`).width > max) {
-        c.fillText(row, x, y);
-        y += line;
-        row = word;
-      } else row = row ? `${row} ${word}` : word;
-    }
-    c.fillText(row, x, y);
-    return y + line;
-  };
 
   /** The Playbook's pitch, as paint */
   const pitchOn = (corners: string | null) =>
@@ -201,20 +202,22 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
 
   /* ── The building ── */
 
-  const { width: W, depth: D, door } = ROOM;
+  const sun = { value: 1 };
+  const breeze = { value: 0 };
+  const sunlit: THREE.MeshBasicMaterial[] = [];
   const mirror = keep(new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
-  const shared = { mirror: { value: mirror.texture }, screen: { value: new THREE.Vector2(1, 1) }, gloss: { value: 0 }, haze: { value: new THREE.Color('#dfe9e4') } };
-  const none = { value: 0 };
+  const shared = { mirror: { value: mirror.texture }, screen: { value: new THREE.Vector2(1, 1) }, haze: { value: new THREE.Color('#dfe9e4') }, sun };
+  const gloss = { low: { value: 0 }, high: { value: 0 }, none: { value: 0 } };
   /** `bounds` is the ground the light picture covers, `tile` one repeat of the paint. Both are x, z, width, depth. */
-  const floor = (paint: THREE.Texture, lit: THREE.Texture, bounds: number[], tile: number[], inside: boolean, extra: THREE.ShaderMaterialParameters = {}) =>
+  const floor = (paint: THREE.Texture, lit: THREE.Texture, bounds: number[], tile: number[], shine: keyof typeof gloss, extra: THREE.ShaderMaterialParameters = {}) =>
     keep(
       new THREE.ShaderMaterial({
         ...FLOOR,
         ...extra,
         uniforms: {
           ...shared,
-          gloss: inside ? shared.gloss : none,
-          far: { value: inside ? 0 : 0.9 },
+          gloss: gloss[shine],
+          far: { value: shine === 'none' ? 0.9 : 0 },
           paint: { value: paint },
           light: { value: lit },
           bounds: { value: new THREE.Vector4(...bounds) },
@@ -222,77 +225,161 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
         },
       }),
     );
-  const ground = (m: THREE.Material, w: number, d: number, x: number, y: number, z: number, round = false) => {
-    const o = mesh(round ? new THREE.CircleGeometry(w / 2, 72) : plane(w, d), m, x, y, z, 0, scene);
+  const ground = (name: string, m: THREE.Material, w: number, d: number, x: number, y: number, z: number, round = false) => {
+    const o = mesh(set(name).lies, round ? new THREE.CircleGeometry(w / 2, 72) : plane(w, d), m, x, y, z);
     o.rotation.x = -Math.PI / 2;
     return o;
   };
-
-  parts.forEach(({ z, step, groups }, i) => {
-    const lit = keep(new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: lights[i], lightMapIntensity: Math.PI, dithering: true }));
+  const extent = (name: string) => {
+    const { parts } = oak[name];
+    const [x0, x1] = [Math.min(...parts.map((p) => p[0])), Math.max(...parts.map((p) => p[1]))];
+    const [z0, z1] = [Math.max(...parts.map((p) => p[2])), Math.min(...parts.map((p) => p[3]))];
+    return [x0, z0, x1 - x0, z1 - z0];
+  };
+  const sways = (m: THREE.MeshBasicMaterial) => {
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.breeze = breeze;
+      shader.vertexShader = `uniform float breeze;\n${shader.vertexShader}`.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec3 at = position * 0.002;
+        transformed += 500.0 * vec3(sin(breeze * 1.1 + at.y * 2.0 + at.z), 0.5 * sin(breeze * 1.7 + at.x * 3.0), cos(breeze * 0.9 + at.x * 2.0)) * 0.016;`,
+      );
+    };
+    return m;
+  };
+  let doorLight: THREE.Texture;
+  const build = ({ name, shape, lit, under }: Loaded) => {
+    keep(lit);
+    keep(under);
+    const inside = name !== 'front';
+    const walls = keep(new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: lit, lightMapIntensity: Math.PI, dithering: true }));
     // Canvases get a little more than the wall, the way a picture light would do it
-    const canvasLit = keep(new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: lights[i], lightMapIntensity: Math.PI * (i < stops.length ? 1.22 : 1) }));
+    const canvases = keep(new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: lit, lightMapIntensity: Math.PI * (inside ? 1.22 : 1) }));
     const props = keep(new THREE.MeshBasicMaterial({ vertexColors: true }));
-    for (const [key, geo] of Object.entries(groups)) {
+    const leaves = sways(keep(new THREE.MeshBasicMaterial({ vertexColors: true })));
+    sunlit.push(walls, canvases, props, leaves);
+    for (const [key, geo] of Object.entries(shape.groups)) {
       if (key.startsWith('door')) continue;
-      const o = mesh(geo, key === 'props' ? props : key === 'canvas' ? canvasLit : lit, 0, 0, z);
-      o.scale.setScalar(step);
+      const o = mesh(into(name), geo, { props, leaves, canvas: canvases }[key] ?? walls, 0, 0, shape.z);
+      o.scale.setScalar(shape.step);
     }
-  });
-  stops.forEach((s, i) => {
-    const middle = -(i + 0.5) * D;
-    ground(floor(oak, floorLights[i], [-W / 2, -i * D, W, -D], [0, 0, 2.8, 2.8], true), W, D, 0, 0, middle);
-    if (i < stops.length - 1) {
-      // The doorway can be clicked
-      const way = mesh(plane(door, ROOM.spring + door / 2), flat('#fff', undefined, { visible: false }), 0, (ROOM.spring + door / 2) / 2, -(i + 1) * D);
-      way.userData.pick = 'on';
-      targets.push(way);
-    }
-    if (!i) return;
-    // Under the room's name, on the wall to your left
-    const words = draw(1400, 400, (c) => {
-      c.fillStyle = TEXT[s.ground];
-      c.textBaseline = 'top';
-      c.textAlign = 'center';
-      c.font = `400 74px ${serif}`;
-      wrap(c, s.says, 700, 10, 1360, 96);
-    });
-    mesh(plane(4.6, 1.314), flat('#fff', words, { transparent: true, depthWrite: false }), -W / 2 + 0.02, 1.72, middle, Math.PI / 2);
-  });
+    if (!inside) return void (doorLight = lit);
+    const { y, parts } = oak[name];
+    const m = floor(boards, under, extent(name), [0, 0, 2.8, 2.8], y ? 'high' : 'low');
+    for (const [x0, x1, z0, z1] of parts) ground(name, m, x1 - x0, z0 - z1, (x0 + x1) / 2, y, (z0 + z1) / 2);
+  };
+  first.forEach(build);
+  const of = (name: string) => first.find((l) => l.name === name)!;
+
+  /* ── Doorways you can click ── */
+
+  const gate = (name: string, door: string, w: number, h: number, x: number, y: number, z: number, turn = 0) => {
+    const o = mesh(into(name), plane(w, h), ghost(), x, y + h / 2, z, turn);
+    o.userData.pick = `door:${door}`;
+    targets.push(o);
+  };
+  gate('hall', 'hall:research', 2.2, 3.2, -5.6, 0, -10.2);
+  gate('hall', 'hall:projects', 2.2, 3.2, 5.6, 0, -10.2);
+  gate('research', 'research:projects', 1.6, 2.4, -2.2, 0, -17.5, Math.PI / 2);
+  gate('projects', 'research:projects', 1.6, 2.4, 2.2, 0, -17.5, Math.PI / 2);
+  gate('stairs', 'trophies:work', 1.8, 2.9, -3.6, UP, -18.6, Math.PI / 2);
+  gate('stairs', 'trophies:off', 1.8, 2.9, 3.6, UP, -18.6, Math.PI / 2);
+  gate('stairs', 'trophies:degrees', 2, 3.1, 0, UP, -21.2);
+  gate('front', 'hall:garden', 3, 3.6, 0, 0, 0.3);
+  // The stairs, going up and looking down
+  const climb = mesh(into('stairs'), plane(3.2, 9.8), ghost(), 0, UP / 2, -11.6);
+  climb.rotation.x = -Math.PI / 2 + Math.atan2(UP, 8.8);
+  climb.userData.pick = 'door:hall:trophies';
+  targets.push(climb);
+
+  const signs = hangSigns(kit, into, targets);
+
+  /* ── Sunbeams ── */
 
   // The sun comes in from behind you and a little to the left: this far along and across for each metre it falls
   const [ALONG, ACROSS] = [0.878, 0.306];
   const beam = keep(
     new THREE.ShaderMaterial({ ...SHAFT, uniforms: { strength: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
   );
-  stops.forEach((_, i) => {
-    const top = 7.5;
+  for (const [name, { x: [x0, x1], z: [z0, z1], top, floor: low, wall }] of Object.entries(lanterns)) {
     const spots: number[] = [];
     const uvs: number[] = [];
-    for (let n = 1; n <= 9; n++) {
-      const z = (n * (D - 0.8)) / 9;
-      const low = Math.max(0, top - z / ALONG);
-      const shift = (top - low) * ACROSS;
-      const [a, b, c, d] = [[-0.72, top, 0, 1], [0.72, top, 1, 1], [0.72 + shift, low, 1, 0], [-0.72 + shift, low, 0, 0]];
-      for (const [x, y, u, v] of [a, d, c, a, c, b]) (spots.push(x, y, -i * D - z), uvs.push(u, v));
+    const end = Math.max(wall + 0.1, z1 - (top - low) * ALONG);
+    const n = Math.round((z0 - end) / 0.9);
+    for (let k = 1; k < n; k++) {
+      const z = z0 + ((end - z0) * k) / n;
+      const lo = Math.max(low, top - (z0 - z) / ALONG);
+      const hi = top - Math.max(0, z1 - z) / ALONG;
+      if (hi - lo < 0.2) continue;
+      const at = (y: number, u: number) => [x0 + (x1 - x0) * u + (top - y) * ACROSS, y, z, u, (y - low) / (top - low)];
+      const [a, b, c, d] = [at(hi, 0), at(hi, 1), at(lo, 1), at(lo, 0)];
+      for (const [x, y, zz, u, v] of [a, d, c, a, c, b]) (spots.push(x, y, zz), uvs.push(u, v));
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(spots, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    const o = mesh(g, beam);
+    const o = mesh(into(setOf(name)), g, beam);
     o.raycast = () => {};
     o.renderOrder = 5;
-  });
+  }
 
-  /* ── The lobby: a pitch on the floor, and the guide behind the front desk ── */
+  /** Dust, turning in the beam of the room you are in */
+  const dust = (() => {
+    const g = keep(new THREE.BufferGeometry());
+    const n = small ? 60 : 110;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: n * 3 }, () => Math.random()), 3));
+    const m = keep(
+      new THREE.ShaderMaterial({
+        uniforms: { time: breeze, from: { value: new THREE.Vector3() }, size: { value: new THREE.Vector3() }, top: { value: 0 }, px: { value: 1 }, sun },
+        vertexShader: /* glsl */ `
+          uniform float time; uniform vec3 from; uniform vec3 size; uniform float top; uniform float px;
+          varying float a;
+          void main() {
+            vec3 p = fract(position + vec3(0.011, -0.009, 0.007) * time * (0.5 + position.zxy) + 0.02 * sin(time * 0.35 + position.yzx * 20.0));
+            vec3 at = from + p * size;
+            float fall = top - at.y;
+            at.x += fall * ${ACROSS};
+            at.z -= fall * ${ALONG};
+            vec4 v = modelViewMatrix * vec4(at, 1.0);
+            a = smoothstep(0.0, 0.1, p.y) * smoothstep(1.0, 0.9, p.y) * (0.5 + 0.5 * sin(time * 0.8 + position.x * 40.0)) * smoothstep(0.7, 1.8, -v.z);
+            gl_PointSize = px * (0.5 + position.x) * 9.0 / max(1.0, -v.z);
+            gl_Position = projectionMatrix * v;
+          }`,
+        fragmentShader: 'varying float a; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.95, 0.85) * a * smoothstep(0.5, 0.1, d) * 0.55, 1.0); }',
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const o = new THREE.Points(g, m);
+    o.frustumCulled = false;
+    o.raycast = () => {};
+    o.renderOrder = 6;
+    scene.add(o);
+    return {
+      goTo: (stop: string) => {
+        const l = lanterns[stop];
+        o.visible = Boolean(l);
+        if (!l) return;
+        const [x0, x1] = l.x;
+        const [z0, z1] = l.z;
+        m.uniforms.from.value.set(x0, l.floor, z1);
+        m.uniforms.size.value.set(x1 - x0, l.top - l.floor, z0 - z1);
+        m.uniforms.top.value = l.top;
+      },
+      scale: (px: number) => (m.uniforms.px.value = px),
+    };
+  })();
 
-  ground(floor(pitchOn(null), floorLights[0], [-W / 2, 0, W, -D], [-2.3, -8.2, 4.6, 4.6], true, { transparent: true }), 4.56, 4.56, 0, 0.006, -5.9, true);
-  const deskAt: [number, number] = [-2.6, -8.3];
+  /* ── The hall: a pitch on the floor, and the guide behind the front desk ── */
+
+  ground('hall', floor(pitchOn(null), of('hall').under, extent('hall'), [-2.1, -6.3, 4.2, 4.2], 'low', { transparent: true }), 4.16, 4.16, 0, 0.006, -4.2, true);
 
   // Pictures are decoded off the main thread, then handed to the graphics card one at a time while you stand
   // still, so none of that work lands in the middle of a walk.
   const ready: (() => void)[] = [];
-  const photo = (src: string, width: number, then: (t: THREE.Texture) => void) =>
+  const photo = (src: string, width: number, then: (t: THREE.Texture) => void) => {
     bitmap(width ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src).then(
       (image) => {
         if (gone) return image.close();
@@ -310,9 +397,11 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       },
       () => {}, // The frame stays blank, and its panel still opens
     );
+  };
 
   // Half as large again as life, so the face carries across the room
-  const guide = mesh(plane(0.93, 1.16), flat('#fff', undefined, { transparent: true, opacity: 0 }), deskAt[0], 1.7, deskAt[1] - 0.15, 0.55);
+  const [deskX, deskZ, deskTurn] = [-3.1, -8.5, 0.32];
+  const guide = mesh(into('hall'), plane(0.98, 1.22), flat('#fff', undefined, { transparent: true, opacity: 0 }), deskX, 1.72, deskZ - 0.1, deskTurn);
   const sign = draw(640, 260, (c) => {
     c.fillStyle = INK.pink;
     c.fillRect(0, 0, 640, 260);
@@ -322,9 +411,9 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     c.textBaseline = 'middle';
     c.fillText('Ask me', 320, 138);
   });
-  const card = mesh(plane(0.64, 0.26), flat('#fff', sign, { side: THREE.DoubleSide }), deskAt[0] + 0.98, 1.31, deskAt[1] + 0.72, 0.5);
+  const card = mesh(into('hall'), plane(0.6, 0.245), flat('#fff', sign, { side: THREE.DoubleSide }), deskX + 0.85, 1.3, deskZ + 0.55, 0.4);
   card.rotation.x = -0.12;
-  const desk = mesh(new THREE.CylinderGeometry(1.4, 1.3, 1.2, 24), flat('#fff', undefined, { visible: false }), deskAt[0], 0.6, deskAt[1]);
+  const desk = mesh(into('hall'), new THREE.CylinderGeometry(1.13, 1.05, 1.2, 24), ghost(), deskX, 0.6, deskZ);
   for (const o of [guide, card, desk]) {
     o.userData.pick = 'guide';
     targets.push(o);
@@ -335,49 +424,116 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
 
   /* ── The works. Their frames are part of the building. ── */
 
-  const buildPiece = (p: Piece, on: 'white' | 'pink' | 'pine') => {
+  /** The picture on a wall, for the ones that move */
+  const pictures = new Map<string, { o: THREE.Mesh; still: THREE.Material }>();
+  const hang = (p: Piece, stop: Stop) => {
     const [w, h] = p.size;
     const g = new THREE.Group();
     g.position.set(...p.at);
     g.rotation.y = p.faces;
     g.userData.pick = p.id;
-    world.add(g);
+    into(setOf(stop.id)).add(g);
     targets.push(g);
     const { exhibit: e } = p;
+    if (p.id === 'guitar') return void mesh(g, plane(w, h), ghost(), 0, 0, 0.3);
     if (p.id === 'striker') {
       // A statue on a plinth, in front of its own pitch
-      mesh(new THREE.CircleGeometry(1.5, 72), over(pitch), 0, 0.5, -0.548, 0, g);
-      const figure = mesh(plane(w, h), flat('#fff', undefined, { transparent: true, opacity: 0 }), 0, 0, 0, 0, g);
-      mesh(plane(1.6, 0.6), flat('#fff', undefined, { visible: false }), 0, -1.35, 0.48, 0, g);
+      mesh(g, new THREE.CircleGeometry(1.2, 72), over(pitch), 0, 0.35, -0.498);
+      const figure = mesh(g, plane(w, h), flat('#fff', undefined, { transparent: true, opacity: 0 }));
+      mesh(g, plane(1.5, 0.6), ghost(), 0, -1.35, 0.44);
       photo('/asahi-striker.webp', 0, (t) => (figure.material = flat('#f6efe9', t, { transparent: true, alphaTest: 0.05 })));
       return;
     }
     if (e.kind === 'plaque') {
       const words = draw(1024, Math.round((1024 * h) / w), (c) => {
         const { width: cw, height: ch } = c.canvas;
-        c.fillStyle = WALLS[on];
+        c.fillStyle = INK.paper;
         c.textBaseline = 'middle';
+        c.textAlign = 'center';
         let px = 200;
         do wide(c, (px -= 6));
         while (c.measureText(e.words).width > cw - 130);
-        c.fillText(e.words, 62, ch / 2 + 6);
+        c.fillText(e.words, cw / 2, ch / 2 + 6);
       });
-      mesh(plane(w, h), flat('#fff', words, { transparent: true, depthWrite: false }), 0, 0, 0.09, 0, g);
+      mesh(g, plane(w, h), flat('#fff', words, { transparent: true, depthWrite: false }), 0, 0, 0.09);
     } else {
-      const blank = mesh(plane(w, h), flat('#fff', undefined, { visible: false }), 0, 0, 0.074, 0, g);
-      photo(e.src, 1200, (t) => (blank.material = over(t)));
+      const o = mesh(g, plane(w, h), ghost(), 0, 0, 0.074);
+      photo(e.src, 1200, (t) => {
+        o.material = over(t);
+        pictures.set(p.id, { o, still: o.material });
+      });
     }
-    // The label under it
-    const label = draw(900, 170, (c) => {
-      c.fillStyle = TEXT[on];
+    // Words go on the panelling, pictures above it
+    const lw = Math.max(1.15, Math.min(w, 2.4));
+    const label = draw(Math.round(lw * 420), 176, (c) => {
+      const max = c.canvas.width - 12;
+      c.fillStyle = DARK.has(stop.id) ? INK.pink : INK.pine;
       c.textAlign = 'center';
-      c.font = `700 52px ${sans}`;
-      c.fillText(e.title, 450, 62, 880);
-      c.font = `500 44px ${sans}`;
-      if (e.date) c.fillText(e.date, 450, 124, 880);
+      let px = 62;
+      do plain(c, (px -= 2));
+      while (px > 34 && c.measureText(e.title).width > max);
+      c.fillText(e.title, c.canvas.width / 2, 74, max);
+      plain(c, Math.min(px, 48), 500);
+      if (e.date) c.fillText(e.date, c.canvas.width / 2, 138, max);
     });
-    mesh(plane(2.5, 0.47), flat('#fff', label, { transparent: true, depthWrite: false }), 0, -h / 2 - 0.4, 0.02, 0, g);
+    const low = stop.at[1] - p.at[1] + (stop.id === 'hall' ? 0.95 : 0.5);
+    const deep = p.id === 'projects-0' ? -0.18 : 0.05;
+    mesh(g, plane(lw, (lw * 176) / (lw * 420)), flat('#fff', label, { transparent: true, depthWrite: false }), 0, low, deep);
   };
+
+  /* ── Prayer flags: strung high, plain cloth, in the order they always hang ── */
+
+  const flags = (() => {
+    const colors = ['#2f6db5', '#f7f4ee', '#d8392f', '#2f8f5b', '#f2c230'].map((c) => new THREE.Color(c));
+    const spots: number[] = [];
+    const paint: number[] = [];
+    const loose: number[] = [];
+    const [W, H] = [0.26, 0.3];
+    const line: number[] = [];
+    for (const [a, b] of [[[3.85, UP + 3.86, -20.6], [10.15, UP + 3.86, -22.1]], [[3.85, UP + 3.86, -22.1], [10.15, UP + 3.86, -20.9]]]) {
+      const n = 21;
+      const at = (t: number) => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t - (k === 1 ? 0.42 * 4 * t * (1 - t) : 0));
+      for (let k = 0; k < 40; k++) line.push(...at(k / 40), ...at((k + 1) / 40));
+      for (let i = 0; i < n; i++) {
+        const [l, r] = [at((i + 0.5) / n - W / 2 / 6.5), at((i + 0.5) / n + W / 2 / 6.5)];
+        const c = colors[i % 5];
+        for (let row = 0; row < 3; row++) {
+          const v = (q: number[], d: number) => [q[0], q[1] - (H * d) / 3, q[2], d / 3];
+          for (const [x, y, z, f] of [v(l, row), v(l, row + 1), v(r, row + 1), v(l, row), v(r, row + 1), v(r, row)]) {
+            spots.push(x, y, z);
+            loose.push(f);
+            const k = 0.94 - 0.1 * f;
+            paint.push(c.r * k, c.g * k, c.b * k);
+          }
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(spots, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(paint, 3));
+    g.setAttribute('loose', new THREE.Float32BufferAttribute(loose, 1));
+    const m = keep(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.breeze = breeze;
+      shader.vertexShader = `uniform float breeze;\nattribute float loose;\n${shader.vertexShader}`.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        transformed.z += loose * (0.07 * sin(breeze * 1.9 + position.x * 2.4) + 0.03 * sin(breeze * 3.7 + position.x * 7.0));
+        transformed.y += loose * loose * 0.03 * (1.0 + sin(breeze * 1.9 + position.x * 2.4));`,
+      );
+    };
+    sunlit.push(m);
+    const s = new THREE.BufferGeometry();
+    s.setAttribute('position', new THREE.Float32BufferAttribute(line, 3));
+    return () => {
+      const o = mesh(into('off'), g, m);
+      o.raycast = () => {};
+      const string = new THREE.LineSegments(keep(s), keep(new THREE.LineBasicMaterial({ color: '#8a7f78' })));
+      string.raycast = () => {};
+      into('off').add(string);
+    };
+  })();
+  flags();
 
   /* ── Outside ── */
 
@@ -427,12 +583,13 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       c.fill();
     }
   });
-  const dome = mesh(new THREE.SphereGeometry(120, 64, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), flat('#fff', sky, { side: THREE.BackSide, depthWrite: false }));
+  const dome = mesh(world, new THREE.SphereGeometry(120, 64, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), flat('#fff', sky, { side: THREE.BackSide, depthWrite: false }));
   dome.renderOrder = -1;
+  dome.raycast = () => {};
 
-  const yard = floorLights[floorLights.length - 1];
+  const yard = of('front').under;
   const garden = [-26, 18, 52, -30];
-  ground(floor(grass, yard, garden, [0, 0, 5, 5], false), 200, 100, 0, -0.03, -8);
+  ground('front', floor(grass, yard, garden, [0, 0, 5, 5], 'none'), 200, 100, 0, -0.03, -8);
   const stone = draw(512, 512, (c) => {
     c.fillStyle = '#cdbfb2';
     c.fillRect(0, 0, 512, 512);
@@ -444,74 +601,94 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       }
   });
   stone.wrapS = stone.wrapT = THREE.RepeatWrapping;
-  ground(floor(stone, yard, garden, [0, 0, 1.8, 1.8], false), 3.6, 40, 0, -0.012, 22.6);
+  ground('front', floor(stone, yard, garden, [0, 0, 1.8, 1.8], 'none'), 3.6, 40, 0, -0.012, 22.6);
 
-  mesh(new THREE.CircleGeometry(0.8, 72), over(pitch), 0, 8.2, 1.525);
+  mesh(into('front'), new THREE.CircleGeometry(0.8, 72), over(pitch), 0, 8.2, 1.525);
 
   /** Two leaves that swing in, from the inner side of the wall */
+  const DOOR = 3;
   const SHUT = -0.17;
   const leaf = (dir: 1 | -1) => {
-    const front = parts[parts.length - 1];
+    const { shape } = of('front');
     const g = new THREE.Group();
-    const hinge = (-dir * door) / 2;
+    const hinge = (-dir * DOOR) / 2;
     g.position.set(hinge, 0, SHUT);
     const slab = mesh(
-      front.groups[dir > 0 ? 'door-left' : 'door-right'],
-      keep(new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: lights[lights.length - 1], lightMapIntensity: Math.PI, side: THREE.DoubleSide })),
-      -hinge, 0, -SHUT, 0, g,
+      g,
+      shape.groups[dir > 0 ? 'door-left' : 'door-right'],
+      keep(new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: doorLight, lightMapIntensity: Math.PI, side: THREE.DoubleSide })),
+      -hinge, 0, -SHUT,
     );
-    slab.scale.setScalar(front.step);
-    mesh(new THREE.SphereGeometry(0.06, 20, 14), flat('#fff1e2'), dir * (door / 2 - 0.1), 1.1, 0.12, 0, g);
-    g.userData.pick = 'on';
-    world.add(g);
+    slab.scale.setScalar(shape.step);
+    mesh(g, new THREE.SphereGeometry(0.06, 20, 14), flat('#fff1e2'), dir * (DOOR / 2 - 0.1), 1.1, 0.12);
+    g.userData.pick = 'door:hall:garden';
+    into('front').add(g);
     targets.push(g);
     return g;
   };
   const leaves = [leaf(1), leaf(-1)];
 
-  /* ── Arrows on the floor ── */
+  const ball = createBall(kit, into, targets, photo);
+  targets.push(...ball.thirds);
 
-  const chevron = new THREE.Shape([
-    new THREE.Vector2(0, 0.34),
-    new THREE.Vector2(0.4, -0.02),
-    new THREE.Vector2(0.4, -0.26),
-    new THREE.Vector2(0, 0.1),
-    new THREE.Vector2(-0.4, -0.26),
-    new THREE.Vector2(-0.4, -0.02),
-  ]);
+  /* ── Arrows on the floor, one for every way out of where you stand ── */
+
+  const chevron = new THREE.Shape([[0, 0.34], [0.4, -0.02], [0.4, -0.26], [0, 0.1], [-0.4, -0.26], [-0.4, -0.02]].map(([x, y]) => new THREE.Vector2(x, y)));
   const chevronGeo = keep(new THREE.ShapeGeometry(chevron));
-  const arrow = (pick: 'on' | 'back') => {
+  const discGeo = keep(new THREE.CircleGeometry(0.62, 40));
+  const arrows = Array.from({ length: 4 }, () => {
     const g = new THREE.Group();
     const face = new THREE.Mesh(chevronGeo, flat(INK.paper));
-    const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(0.62, 40)), flat(INK.pine));
+    const disc = new THREE.Mesh(discGeo, flat(INK.pine));
     face.position.set(0, -0.04, 0.012);
-    g.add(ground, face);
-    g.rotation.set(-Math.PI / 2, 0, pick === 'back' ? Math.PI : 0);
-    g.userData.pick = pick;
+    g.add(disc, face);
+    g.rotation.order = 'YXZ';
     scene.add(g);
     targets.push(g);
     return g;
+  });
+  const pointWays = (id: string) => {
+    const stop = stops[id];
+    const at = stand(stop);
+    const ways = stop.views.flatMap((v) => (v.way ? [v.way] : []));
+    arrows.forEach((g, i) => {
+      const way = id === 'front' ? undefined : ways[i];
+      g.visible = Boolean(way);
+      if (!way) return;
+      const to = way.path[0] ?? stops[way.to].at;
+      const [dx, dz] = [to[0] - at[0], to[2] - at[2]];
+      const d = Math.hypot(dx, dz);
+      const far = Math.min(d, way.to === 'trophies' && id === 'hall' ? d - 0.95 : size.w < size.h ? 2.7 : 2.9);
+      g.position.set(at[0] + (dx / d) * far, at[1] + 0.02, at[2] + (dz / d) * far);
+      g.rotation.set(-Math.PI / 2, Math.atan2(-dx, -dz), 0);
+      g.userData.pick = `go:${way.to}`;
+    });
   };
-  const arrows = { on: arrow('on'), back: arrow('back') };
 
   /* ── Moving ── */
 
-  // Every part of the view chases a goal, and the goal chases where you are headed. Speed carries over from one
-  // press to the next, so a new direction bends the walk instead of stopping and starting it.
-  const view = { x: 0, y: EYE, z: 13, yaw: 0, pitch: 0.12, right: 0, bottom: 0, doors: 0, marks: 0 };
-  type View = typeof view;
-  const keys = Object.keys(view) as (keyof View)[];
-  const still = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, right: 0, bottom: 0, doors: 0, marks: 0 });
-  const pace: View = { x: 0.3, y: 0.3, z: 0.3, yaw: 0.24, pitch: 0.24, right: 0.24, bottom: 0.24, doors: 0.26, marks: 0.12 };
+  // You are a distance along a path. That distance, like every other part of the view, chases a goal, and the goal
+  // chases where you are headed. Speed carries over from one press to the next, so a new direction bends the walk.
+  const view = { s: 0, yaw: 0, pitch: 0.12, right: 0, bottom: 0, doors: 0, marks: 0 };
+  type Now = typeof view;
+  const keys = Object.keys(view) as (keyof Now)[];
+  const still = (): Now => ({ s: 0, yaw: 0, pitch: 0, right: 0, bottom: 0, doors: 0, marks: 0 });
+  const pace: Now = { s: 0.3, yaw: 0.24, pitch: 0.24, right: 0.24, bottom: 0.24, doors: 0.26, marks: 0.12 };
   /** Close enough to call it done. The covers are in pixels. */
-  const close: View = { x: 0.002, y: 0.002, z: 0.002, yaw: 0.0005, pitch: 0.0005, right: 0.5, bottom: 0.5, doors: 0.002, marks: 0.01 };
+  const close: Now = { s: 0.002, yaw: 0.0005, pitch: 0.0005, right: 0.5, bottom: 0.5, doors: 0.002, marks: 0.01 };
   const WALK = 8; // metres a second at most
   const goal = { ...view };
   const speed = still();
   const goalSpeed = still();
-  let to: View = { ...view };
-  /** A place to pass through first, so nobody walks through a wall */
-  let via: View | null = null;
+  let to: Now = { ...view };
+  let path = new Path([stops.front.at]);
+  /** What is left of a sideways push when the path changes under your feet */
+  const drift = { x: 0, y: 0, z: 0 };
+  const driftSpeed = { x: 0, y: 0, z: 0 };
+  /** Between stops you look where you are going, until this close to the end */
+  let lookAhead = 0;
+  let between = false;
+  let feet: Point = [...stops.front.at];
   let arrived: (() => void) | null = null;
   let turning = pace.yaw;
   let moving = false;
@@ -519,39 +696,44 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   let frame = 0;
   let gone = false;
   let size = { w: 1, h: 1 };
+  let here: Pose = { at: 'front', yaw: 0 };
+  const tall = () => size.w < size.h;
+  const stand = (s: Stop) => (tall() && s.tall) || s.at;
 
-  /** One step of a critically damped spring */
-  const chase = (now: View, v: View, key: keyof View, target: number, time: number, dt: number, top = Infinity) => {
-    const w = 2 / time;
-    const most = top * time;
-    const off = Math.max(-most, Math.min(most, now[key] - target));
-    const aim = now[key] - off;
-    const push = v[key] + w * off;
-    const fade = Math.exp(-w * dt);
-    now[key] = aim + (off + push * dt) * fade;
-    v[key] = (v[key] - w * push * dt) * fade;
-  };
   const step = (dt: number) => {
-    if (via && Math.abs(view.x) < 0.9) via = null;
-    const aim = via ?? to;
-    const far = Math.hypot(aim.x - goal.x, aim.z - goal.z) || 1;
-    let busy = Boolean(via);
+    let busy = false;
+    const ahead = path.length - goal.s;
+    const walking = between && ahead > 0.02;
+    const top = Math.min(11, Math.max(WALK, path.length / 3));
     for (const key of keys) {
-      // The front doors stay open until you are clear of them
-      const target = key === 'doors' && view.z < 2 ? 1 : aim[key];
+      let target = to[key];
+      if (key === 'yaw' && walking && lookAhead && ahead > lookAhead) {
+        const [x, , z] = path.heading(goal.s + 1.1);
+        if (x || z) target = nearest(Math.atan2(-x, -z), view.yaw);
+      }
+      if (key === 'pitch' && walking) target += path.heading(goal.s + 0.5)[1] * (lookAhead ? 0.4 : -0.3);
+      if (key === 'marks' && between && ahead > 1.5) target = 0;
       const time = key === 'yaw' || key === 'pitch' ? turning : pace[key];
-      const top = key === 'x' || key === 'z' ? Math.max(0.5, (WALK * Math.abs(aim[key] - goal[key])) / far) : Infinity;
-      chase(goal, goalSpeed, key, target, time, dt, top);
+      chase(goal, goalSpeed, key, target, time, dt, key === 's' ? top : Infinity);
       chase(view, speed, key, goal[key], time, dt);
       if (Math.abs(view[key] - target) < close[key] && Math.abs(speed[key]) < close[key] * 8) {
         view[key] = goal[key] = target;
         speed[key] = goalSpeed[key] = 0;
+        if (target !== to[key]) busy = true;
       } else busy = true;
     }
+    for (const k of ['x', 'y', 'z'] as const) {
+      chase(drift, driftSpeed, k, 0, 0.3, dt);
+      if (Math.abs(drift[k]) + Math.abs(driftSpeed[k]) > 0.002) busy = true;
+      else drift[k] = driftSpeed[k] = 0;
+    }
+    const [x, y, z] = path.at(view.s);
+    feet = [x + drift.x, y + drift.y, z + drift.z];
+    if (!busy) between = false;
     return busy;
   };
   /** How far there is still to walk, in metres */
-  const left = () => Math.hypot(to.x - view.x, to.z - view.z);
+  const left = () => path.length - view.s;
 
   // A slower machine gets fewer pixels rather than fewer frames
   let ratio = Math.min(window.devicePixelRatio, 2);
@@ -565,102 +747,221 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     fit();
   };
 
+  /* ── Life: what goes on by itself while someone is there to see it ── */
+
+  let alive = false;
+  let onScreen = true;
+  let touched = 0;
+  let calm = 0; // 0 to 1, how much of the life there is
+  let drawn = 0;
+  let clock = 0;
+  const REST = 25_000;
+  const playing: { piece: string; film: Moving }[] = [];
+  const live = (dt: number, now: number) => {
+    const want = alive && onScreen && now - touched < REST ? 1 : 0;
+    calm += Math.max(-dt / 1.5, Math.min(dt / 1.5, want - calm));
+    clock += dt * calm;
+    breeze.value = clock;
+    // A cloud goes over every forty seconds or so
+    const cloud = smooth(0.35, 0.85, Math.sin(clock * 0.157 - 1.2));
+    sun.value = 1 - 0.1 * cloud;
+    for (const m of sunlit) m.color.setScalar(sun.value);
+    return calm > 0;
+  };
+
   const wake = () => {
     if (!frame && !gone) frame = requestAnimationFrame(tick);
   };
+  const stir = () => {
+    touched = performance.now();
+    wake();
+  };
+  let stride = 0;
   const tick = (now: number) => {
     frame = 0;
-    const ms = moving ? now - last : 1000 / 60;
+    const since = now - last;
+    const ms = moving ? since : 1000 / 60;
+    // Left to itself the building is drawn at half the rate
+    if (!moving && calm > 0 && since < 30 && !ready.length) return wake();
     last = now;
     if (moving) watchPace(ms);
-    moving = step(Math.min(ms, 50) / 1000);
+    const dt = Math.min(moving ? ms : since, 50) / 1000;
+    const was = feet;
+    const walking = step(dt);
+    const rolling = ball.tick(dt);
+    for (const p of [...playing]) {
+      if (p.film.tick(dt)) continue;
+      endFilm(p.piece);
+    }
+    const living = live(dt, now);
+    moving = walking || rolling || playing.length > 0;
+    stride += Math.hypot(feet[0] - was[0], feet[2] - was[2]);
+    if (stride > 1.5) {
+      stride = 0;
+      if (between) onStep();
+    }
     if (ready.length && left() < 0.05) ready.shift()!();
-    camera.position.set(view.x, view.y, view.z);
+    signs.tell();
+    camera.position.set(feet[0], feet[1] + EYE + lift, feet[2]);
     camera.rotation.set(view.pitch, view.yaw, 0);
     camera.setViewOffset(size.w, size.h, view.right / 2, view.bottom / 2, size.w, size.h);
     leaves[0].rotation.y = view.doors * 1.75;
     leaves[1].rotation.y = -view.doors * 1.75;
-    for (const a of [arrows.on, arrows.back]) a.scale.setScalar(Math.max(0.001, view.marks));
+    signs.wayOut.visible = view.doors > 0.9;
+    for (const a of arrows) a.scale.setScalar(Math.max(0.001, view.marks) * 0.85);
+    onMove(feet[0], feet[1], feet[2], view.yaw);
     paint();
-    if (hover && !moving) {
-      canvas.style.cursor = pickAt(hover) ? 'pointer' : here.room >= 0 && !here.piece ? 'grab' : '';
+    if (hover && !walking) {
+      const what = pickAt(hover);
+      canvas.style.cursor = what ? 'pointer' : free() ? 'grab' : '';
       hover = null;
     }
-    if (!moving && arrived) {
-      arrived();
+    if (!walking && arrived) {
+      const done = arrived;
       arrived = null;
+      done();
     }
-    if (moving || ready.length) wake();
+    if (moving || ready.length || living) wake();
   };
+  /** Eye height above or below the usual, to stand square to a work */
+  let lift = 0;
 
+  const show = (names: Iterable<string>) => {
+    const want = new Set(names);
+    for (const [name, s] of sets) if (name !== 'ball') s.stands.visible = s.lies.visible = want.has(name);
+  };
+  let seen: string[] = [];
   const paint = (all = false) => {
-    dome.position.set(view.x, 0, view.z);
-    // The floor shines once you are near the door, and the beams fade as you turn side on to them
-    shared.gloss.value = Math.max(0, Math.min(1, (3 - view.z) / 4));
-    beam.uniforms.strength.value = 0.035 * Math.cos(view.yaw) ** 2;
-    if (shared.gloss.value || all) {
+    dome.position.set(feet[0], 0, feet[2]);
+    // The beams fade as you turn side on to them
+    beam.uniforms.strength.value = 0.03 * Math.cos(view.yaw) ** 2 * (sun.value * 5 - 4);
+    drawn++;
+    const levels = all ? [0, UP] : [feet[1] > UP / 2 ? UP : 0];
+    for (const level of levels) {
+      // A floor shines while you stand on it, and not on the stairs or out in the garden
+      const near = (1 - smooth(0.1, 1.2, Math.abs(feet[1] - level))) * Math.max(0, Math.min(1, (3 - feet[2]) / 4));
+      gloss.low.value = level ? 0 : near;
+      gloss.high.value = level ? near : 0;
+      if (!near && !all) continue;
+      // Nothing much moves when you stand still, so the mirror can rest too
+      if (!moving && !all && drawn % 4) continue;
+      const lying = scene.children.filter((o) => o !== world && o.visible);
+      const standing = all ? [...sets.keys()] : seen;
+      show(standing.filter((n) => (level ? HIGH : LOW).includes(n)));
+      lying.forEach((o) => (o.visible = false));
       world.scale.y = -1;
-      for (const o of scene.children) if (o !== world) o.visible = false;
+      world.position.y = 2 * level;
       renderer.setRenderTarget(mirror);
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
       world.scale.y = 1;
-      for (const o of scene.children) o.visible = true;
-      arrows.on.visible = here.room >= 0 && here.room < stops.length - 1;
-      arrows.back.visible = here.room >= 0;
+      world.position.y = 0;
+      lying.forEach((o) => (o.visible = true));
+      show(standing);
     }
     renderer.render(scene, camera);
   };
   const fit = () => {
     renderer.getDrawingBufferSize(shared.screen.value);
     mirror.setSize(Math.ceil(shared.screen.value.x / 3), Math.ceil(shared.screen.value.y / 3));
+    dust.scale(shared.screen.value.y / 700);
   };
 
-  const place = ({ room, yaw, piece }: Pose, cover: Cover): View => {
-    const work = piece ? stops[room]?.pieces.find((p) => p.id === piece) : undefined;
+  /** Where a pose puts you, and how you look from there */
+  const place = ({ at, yaw, piece }: Pose, cover: Cover): { spot: Point; lift: number; now: Now } => {
+    const stop = stops[at];
+    const work = piece ? stop.pieces.find((p) => p.id === piece) : undefined;
     if (work) {
       const [w, h] = work.size;
       const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const freeH = Math.max(0.3, 1 - cover.bottom / size.h);
       const freeW = Math.max(0.3, 1 - cover.right / size.w);
-      const away = Math.min(7.5, 1.14 * Math.max((h + 0.7) / (2 * half * freeH), (w + 0.3) / (2 * half * (size.w / size.h) * freeW)));
+      const room = areas[at];
+      const deep = Math.abs(Math.sin(work.faces)) > 0.5 ? room.x[1] - room.x[0] : room.z[0] - room.z[1];
+      const away = Math.min(7, deep - 0.5, 1.14 * Math.max((h + 0.7) / (2 * half * freeH), (w + 0.3) / (2 * half * (size.w / size.h) * freeW)));
       const [x, y, z] = work.at;
-      return { x: x + Math.sin(work.faces) * away, y: y - 0.15, z: z + Math.cos(work.faces) * away, yaw: work.faces, pitch: 0, ...cover, doors: 1, marks: 0 };
+      return {
+        spot: [x + Math.sin(work.faces) * away, stop.at[1], z + Math.cos(work.faces) * away],
+        lift: y - 0.12 - stop.at[1] - EYE,
+        now: { s: 0, yaw: work.faces, pitch: 0, ...cover, doors: 1, marks: 0 },
+      };
     }
-    if (room < 0) return { x: 0, y: EYE, z: size.w < size.h ? 17 : 12.5, yaw: 0, pitch: 0.13, right: size.w >= 900 ? size.w * -0.3 : 0, bottom: 0, doors: 0, marks: 0 };
-    const [x, z] = stops[room].at;
-    // Upright screens see a lot of floor, and the guide's words take the top
-    return { x, y: EYE, z, yaw, pitch: size.w < size.h ? 0.15 : 0, right: 0, bottom: 0, doors: 1, marks: 1 };
+    const front = at === 'front';
+    return {
+      spot: stand(stop),
+      lift: 0,
+      now: { s: 0, yaw, pitch: front ? 0.13 : 0, right: front && size.w >= 900 ? size.w * -0.3 : 0, bottom: front ? 0 : tall() ? size.h * 0.4 : size.h < 480 ? size.h * 0.3 : 0, doors: front ? 0 : 1, marks: front ? 0 : 1 },
+    };
   };
 
-  let here: Pose = { room: -1, yaw: 0 };
-  /** Goes there: on foot, or straight away when `cut`. */
-  const go = (pose: Pose, cover: Cover, cut: boolean) =>
-    new Promise<void>((done) => {
-      const next = place(pose, cover);
-      next.yaw = nearest(next.yaw, view.yaw);
-      const leaving = pose.room !== here.room;
-      via = !cut && leaving && here.room >= 0 && Math.abs(view.x) > 0.9 ? { ...place({ room: here.room, yaw: 0 }, cover), yaw: next.yaw, marks: 0 } : null;
-      if (leaving) view.marks = goal.marks = 0;
-      if (pose.room >= 0) {
-        const z = stops[pose.room].at[1];
-        arrows.on.position.set(0, 0.02, z - 4.4);
-        arrows.back.position.set(0, 0.02, z + 3.5);
-      }
-      here = pose;
-      arrows.on.visible = pose.room >= 0 && pose.room < stops.length - 1;
-      arrows.back.visible = pose.room >= 0;
-      to = next;
-      turning = pace.yaw;
-      if (cut) jump();
-      arrived = done;
-      wake();
+  let liftTo = 0;
+  const settleLift = (v: number) => {
+    // Folded into the drift, so the eye rises and falls with everything else
+    drift.y += lift - v;
+    lift = liftTo = v;
+  };
+
+  /** Goes there: on foot, backwards, or straight away. Done when you have arrived. */
+  const go = async (pose: Pose, cover: Cover, gait: Gait) => {
+    if (SECOND.some((n) => SEES[pose.at].includes(n) && setOf(pose.at) === n)) await rest;
+    if (gone) return;
+    const next = place(pose, cover);
+    const leaving = pose.at !== here.at;
+    const old = path;
+    const [hx, hy, hz] = old.heading(view.s);
+    const pull = speed.s;
+    const velocity = [hx * pull + driftSpeed.x, hy * pull + driftSpeed.y, hz * pull + driftSpeed.z];
+    let way: Point[];
+    if (leaving && gait !== 'cut') {
+      const turnings = corners(here.at, pose.at);
+      const full = new Path([stand(stops[here.at]), ...turnings, next.spot]);
+      const on = full.find(feet);
+      if (on !== null) way = [feet, ...full.after(on + 0.2)];
+      else if (between && left() > 0.5) way = [feet, ...old.after(view.s).slice(0, -2), ...turnings, next.spot];
+      else way = [feet, ...turnings, next.spot];
+    } else way = gait === 'cut' ? [next.spot] : [feet, next.spot];
+    path = new Path(way);
+    between = leaving && gait !== 'cut';
+    // Whatever speed the new path can use carries on along it, and the rest dies away
+    const [dx, dy, dz] = path.heading(0);
+    const along = Math.max(0, velocity[0] * dx + velocity[1] * dy + velocity[2] * dz);
+    view.s = goal.s = 0;
+    speed.s = goalSpeed.s = along;
+    Object.assign(driftSpeed, { x: velocity[0] - dx * along, y: velocity[1] - dy * along, z: velocity[2] - dz * along });
+    drift.x = drift.y = drift.z = 0;
+    settleLift(next.lift);
+    to = { ...next.now, s: path.length, yaw: nearest(next.now.yaw, view.yaw) };
+    const only = stops[here.at].views.find((v) => v.way?.to === pose.at)?.way;
+    lookAhead = gait === 'back' || !between ? 0 : only?.early ? 5 : 2.6;
+    if (gait === 'back') lookAhead = 0;
+    seen = [...new Set([...SEES[pose.at], ...(gait === 'cut' ? [] : [...SEES[here.at], ...between ? SEES.trophies : []])])];
+    if (leaving) {
+      view.marks = goal.marks = 0;
+      dust.goTo(pose.at);
+    }
+    here = pose;
+    pointWays(pose.at);
+    ball.thirds.forEach((t) => (t.userData.pick = pose.at === 'garden' ? t.userData.aim : ''));
+    show(seen);
+    turning = pace.yaw;
+    if (gait === 'cut') jump();
+    arrived?.();
+    return new Promise<void>((done) => {
+      arrived = () => {
+        seen = SEES[here.at];
+        show(seen);
+        done();
+      };
+      stir();
     });
+  };
   const jump = () => {
     Object.assign(view, to);
     Object.assign(goal, to);
     Object.assign(speed, still());
     Object.assign(goalSpeed, still());
+    for (const k of ['x', 'y', 'z'] as const) drift[k] = driftSpeed[k] = 0;
+    feet = path.at(path.length);
   };
 
   const resize = (cover: Cover) => {
@@ -673,11 +974,42 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     camera.aspect = w / h;
     camera.fov = w < h ? 76 : 60;
     camera.updateProjectionMatrix();
-    const { yaw } = to;
-    to = place(here, cover);
-    to.yaw = here.piece ? nearest(to.yaw, view.yaw) : yaw;
-    if (!moving) jump();
+    const next = place(here, cover);
+    const yaw = here.piece ? nearest(next.now.yaw, view.yaw) : to.yaw;
+    pointWays(here.at);
+    if (between) Object.assign(to, { ...next.now, s: to.s, yaw });
+    else {
+      path = new Path([next.spot]);
+      to = { ...next.now, s: 0, yaw };
+      lift = liftTo = next.lift;
+      jump();
+    }
     wake();
+  };
+
+  /* ── Pictures that move ── */
+
+  const endFilm = (piece: string) => {
+    const i = playing.findIndex((p) => p.piece === piece);
+    if (i < 0) return;
+    playing[i].film.stop();
+    playing.splice(i, 1);
+    const p = pictures.get(piece);
+    if (p) p.o.material = p.still;
+  };
+  const animate = async (piece: string) => {
+    const work = stops[here.at].pieces.find((p) => p.id === piece)?.exhibit;
+    if (work?.kind !== 'picture' || !work.moves || playing.some((p) => p.piece === piece)) return;
+    try {
+      const film = await bringToLife(work.moves, work.src, kit);
+      const p = pictures.get(piece);
+      if (gone || !p || here.piece !== piece) return film.stop();
+      p.o.material = over(film.texture);
+      playing.push({ piece, film });
+      wake();
+    } catch {
+      // The still is the picture
+    }
   };
 
   /* ── Pointer: drag to look round, click to choose ── */
@@ -686,26 +1018,35 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   const pickAt = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+    const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent));
     const hits = ray.intersectObjects(scene.children, true).filter((h) => {
-      const m = (h.object as THREE.Mesh).material as THREE.Material | THREE.Material[];
-      return Array.isArray(m) || m.visible || targets.includes(h.object);
+      const m = (h.object as THREE.Mesh).material as THREE.Material;
+      return (m.visible || targets.includes(h.object) || targets.includes(h.object.parent!)) && shown(h.object);
     });
-    for (let o: THREE.Object3D | null = hits[0]?.object ?? null; o; o = o.parent) if (o.userData.pick) return o.userData.pick as string;
+    for (let o: THREE.Object3D | null = hits[0]?.object ?? null; o; o = o.parent) {
+      const what = o.userData.pick as string | undefined;
+      if (!what) continue;
+      if (!what.startsWith('door:')) return what;
+      // A doorway leads to whichever side you are not on
+      const [, a, b] = what.split(':');
+      return `go:${here.at === a || (a === 'hall' && here.at === 'front') ? (here.at === 'front' ? 'hall' : b) : a}`;
+    }
     return null;
   };
   /** `flick` is how fast the view was being pulled round, in radians a second */
   let drag: { x: number; y: number; yaw: number; pitch: number; at: number; flick: number; moved: boolean } | null = null;
   let hover: PointerEvent | null = null;
-  const free = () => here.room >= 0 && !here.piece;
+  const free = () => here.at !== 'front' && !here.piece;
   const down = (e: PointerEvent) => {
     if (e.button) return;
+    stir();
     drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, at: e.timeStamp, flick: 0, moved: false };
   };
   const move = (e: PointerEvent) => {
     if (!drag) {
       if (e.pointerType !== 'mouse') return;
       hover = e;
-      return wake();
+      return stir();
     }
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
@@ -750,31 +1091,74 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', cancel);
+  const watch = new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    if (onScreen) wake();
+  });
+  watch.observe(canvas);
 
-  /** Hangs every picture, nearest room first, and draws the whole building once so nothing is new on the way */
-  const prepare = () => {
-    stops.forEach((s) => s.pieces.forEach((p) => buildPiece(p, s.ground)));
+  /** Draws the whole building once, so nothing is new on the way */
+  const warm = () => {
     const culled: THREE.Object3D[] = [];
     scene.traverse((o) => {
       if (o.frustumCulled) culled.push(o);
       o.frustumCulled = false;
     });
     fit();
+    show(sets.keys());
     paint(true);
     culled.forEach((o) => (o.frustumCulled = true));
+    show(seen);
   };
-  prepare();
+  const hangIn = (names: string[]) => Object.values(stops).forEach((s) => names.includes(setOf(s.id)) && s.pieces.forEach((p) => hang(p, s)));
+  ball.thirds.forEach((t) => (t.userData.aim = t.userData.pick));
+  hangIn(FIRST);
+  seen = SEES.front;
+  warm();
+  /** The far rooms arrive while you are still at the door */
+  const rest = Promise.all(SECOND.map(fetchSet)).then((more) => {
+    if (gone) return more.forEach((m) => (m.lit.dispose(), m.under.dispose()));
+    more.forEach(build);
+    hangIn(SECOND);
+    if (!between) warm();
+    wake();
+  });
+  rest.catch(() => {});
 
   return {
     go,
     /** Nearly there, so a held arrow can carry on without breaking step */
-    near: () => left() < 5 && Math.abs(to.yaw - view.yaw) < 0.35,
+    near: () => left() < 5 && Math.abs(to.yaw - view.yaw) < 0.5,
     resize,
     /** The view after a drag, kept without moving */
     settle: (yaw: number) => (here = { ...here, yaw }),
+    /** The far rooms failed to load if this rejects */
+    rest,
+    animate,
+    live: (on: boolean) => {
+      alive = on;
+      stir();
+    },
+    ball: {
+      rest: (id: string) => (ball.rest(id), wake()),
+      kick: (from: string, next: string, piece: string | undefined, hit: () => void) => {
+        const done = ball.kick(from, next, piece ? stops[from].pieces.find((p) => p.id === piece) : undefined, hit);
+        stir();
+        return done;
+      },
+      shoot: (side: Side, quick: boolean) => {
+        const done = ball.shoot(side, quick);
+        stir();
+        return done;
+      },
+      play: (on: boolean, kicks: number) => (ball.play(on, kicks), stir()),
+      colour: (n: number) => (ball.colour(n), wake()),
+    },
     dispose: () => {
       gone = true;
       cancelAnimationFrame(frame);
+      watch.disconnect();
+      playing.forEach((p) => p.film.stop());
       canvas.removeEventListener('pointerdown', down);
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up);

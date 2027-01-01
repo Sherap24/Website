@@ -7,7 +7,7 @@ import { pageMetadata } from '@/content/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Museum',
   description:
-    'Walk through a small museum of my degrees, research, projects, work and trophies, and ask the guide a question. Résumé and academic CV at the end.',
+    'Walk round two floors of my research, projects, trophies and life off the clock. Ask the guide, or just follow the ball. Résumé and academic CV at the end.',
   path: '/museum',
 });
 

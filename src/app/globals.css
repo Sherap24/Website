@@ -1029,93 +1029,337 @@
   padding: clamp(1.5rem, 2.6vw, 2.5rem);
   border-radius: calc(var(--round) * 1.25);
 }
-.stage-map {
-  position: absolute;
-  z-index: 3;
-  top: var(--bar);
-  left: var(--bar);
-}
-.stage-map > ul {
-  margin-top: 0.5rem;
-  padding: 0.6rem 1.5rem;
-  border-radius: var(--round);
-}
-.stage-map .btn {
-  border-color: var(--paper);
-}
-.stage-map .btn:hover {
-  background: var(--paper);
-}
-.stage-map li button {
-  min-height: 2.75rem;
-}
+/* Everything you can press stands along the floor: the guide on the left, the map and the arrows on the right */
 .guide {
   position: absolute;
+  z-index: 3;
   left: var(--bar);
-  bottom: 0;
+  bottom: var(--bar);
   display: flex;
-  align-items: flex-end;
-  max-width: calc(100% - 2 * var(--bar));
-  pointer-events: none;
+  gap: 1rem;
+  width: min(28.5rem, calc(100% - 34rem));
+  padding: 0.9rem 2.6rem 0.6rem 1.1rem;
+  border: 2px solid var(--paper);
+  border-radius: var(--round);
 }
-.guide > * {
-  pointer-events: auto;
+.guide[data-quiet] {
+  width: auto;
+  padding: 0;
+  border-radius: 50%;
 }
 .guide-face {
   flex: none;
-  width: clamp(5.5rem, 11vw, 9.5rem);
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: 50%;
   cursor: pointer;
 }
-/* In the lobby the guide is standing right there, at the desk */
-.stage[data-room='0'] .guide-face {
-  display: none;
+.guide-face img {
+  width: 105%;
+  max-width: none;
+  margin: 4% 0 0 6%;
+}
+/* In the corner, out of the way of what Asahi says */
+.guide-hide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  cursor: pointer;
+}
+.guide-hide svg {
+  width: 1.25rem;
 }
 .guide-says {
-  max-width: 24rem;
-  margin: 0 0 var(--bar) 0.75rem;
-  padding: 0.9rem 1.4rem 0.5rem;
-  border-radius: var(--round);
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
 }
-.stage[data-room='0'] .guide-says {
-  margin-left: 0;
+.guide-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 1.1rem;
+  margin-top: 0.35rem;
 }
-.guide:not(:has(.guide-face:focus-visible)) .guide-says {
-  border-bottom-left-radius: 0.3rem;
+.guide-aim {
+  column-gap: 0.5rem;
 }
-.guide-says button {
+.guide-do .text-button,
+.plan-extras .text-button {
   min-height: 2.75rem;
+  font-size: 0.9375rem;
 }
-.steps {
+.btn-small {
+  min-height: 2.5rem;
+  margin: 0.2rem 0;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.9375rem;
+}
+.dock {
   position: absolute;
   z-index: 5;
   right: var(--bar);
   bottom: var(--bar);
-  display: grid;
-  grid-template: '. up .' 'left down right' / 3.5rem 3.5rem 3.5rem;
-  gap: 0.4rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  pointer-events: none;
 }
-.step {
-  display: grid;
-  place-items: center;
-  height: 3.5rem;
-  border: 2px solid var(--paper);
+.dock > * {
+  pointer-events: auto;
+}
+.dock-map {
+  --u: 7.6px;
+  position: relative;
+  padding: 0.6rem 0.8rem 0.7rem;
+  border: 2px solid var(--pine);
   border-radius: 1.1rem;
-  background: var(--pine);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--pine);
+}
+/* In the free corner above the smaller floor */
+.dock-map > .text-button {
+  position: absolute;
+  top: 0;
+  right: 0.9rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+.dock-mini {
+  display: none;
+}
+
+/* ── The map ── */
+.plans {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+}
+.plan-name {
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.plan {
+  position: relative;
+}
+.plan-room,
+.plan-stairs,
+.plan-door {
+  position: absolute;
+}
+.plan-room {
+  display: block;
+  padding: 0;
+  border: 2px solid var(--pine);
+  background: var(--paper);
+  color: var(--pine);
+  text-align: center;
+  transition: background-color 240ms linear, color 240ms linear;
+}
+button.plan-room {
   cursor: pointer;
 }
-.step:focus-visible {
-  outline-color: var(--orange);
+.plan-room span {
+  position: absolute;
+  inset: 0.2rem 0 auto;
+  font: 650 0.72rem/1 var(--font-archivo), Arial, sans-serif;
+  font-stretch: 82%;
+  letter-spacing: -0.01em;
 }
+.plan-room[data-room='garden'] {
+  border-style: dashed;
+  border-top-style: solid;
+}
+.plan-room[data-seen] {
+  background: var(--pink);
+}
+.plan-room[data-here] {
+  background: var(--pine);
+  color: var(--paper);
+}
+.plan-room[data-ahead]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--orange);
+}
+@media (hover: hover) {
+  button.plan-room:hover:not([data-here]) {
+    box-shadow: inset 0 0 0 3px var(--pine);
+  }
+}
+button.plan-room:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--pine);
+  outline-offset: 2px;
+}
+/* The ball has been round this one */
+.plan-hit {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--pine);
+  border-radius: 50%;
+  background: var(--orange);
+}
+.plan-room[data-here] .plan-hit {
+  border-color: var(--paper);
+}
+.plan-stairs {
+  border: 1.5px solid var(--pine);
+  background: repeating-linear-gradient(var(--paper) 0 3px, var(--pine) 3px 4.5px);
+  pointer-events: none;
+}
+.plan-door {
+  background: var(--paper);
+  pointer-events: none;
+}
+.plan-ball {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  margin: -19px 0 0 -19px;
+  color: var(--pine);
+  pointer-events: none;
+}
+.plan-you {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--u) * (var(--you-x, 0) - var(--x0)));
+  top: calc(var(--u) * (var(--you-z, 0) - var(--z0)));
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: -0.625rem;
+  rotate: var(--you-turn, 0deg);
+  pointer-events: none;
+}
+.stage[data-floor='1'] .plan-you[data-floor='2'],
+.stage[data-floor='2'] .plan-you[data-floor='1'] {
+  display: none;
+}
+.plan-you path {
+  fill: var(--orange);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.plan-extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+.plan-full {
+  --u: min(4.1vw, (100svh - 13.5rem) / 44);
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 0;
+}
+.plan-full header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.plan-full .plans {
+  flex-direction: column-reverse;
+  align-items: center;
+}
+.plan-full .plan-name {
+  font-size: 1rem;
+}
+.plan-full .plan-room span {
+  font-size: 1rem;
+}
+
+/* ── The arrows ── */
+.steps {
+  display: grid;
+  grid-template: 'to to to' auto 'ball up sound' 3.25rem 'left down right' 3.25rem / 3.25rem 3.25rem 3.25rem;
+  gap: 0.4rem;
+}
+.steps-to {
+  grid-area: to;
+  justify-self: center;
+  max-width: 100%;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--paper);
+  border-radius: 0.9rem;
+  background: var(--pine);
+  color: var(--paper);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.step,
+.steps-sound,
+.steps-ball {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--paper);
+  border-radius: 1.05rem;
+  background: var(--pine);
+  color: var(--paper);
+}
+.steps-ball,
+.steps-sound {
+  border-color: var(--pine);
+  background: var(--paper);
+  color: var(--pine);
+}
+.steps-ball {
+  grid-area: ball;
+  align-content: center;
+  gap: 1px;
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+.steps-ball svg {
+  width: 1.15rem;
+}
+.steps-sound {
+  grid-area: sound;
+  cursor: pointer;
+}
+.steps-sound[aria-pressed='true'] {
+  background: var(--pink);
+}
+.steps-sound svg,
 .step svg {
-  width: 1.6rem;
+  width: 1.5rem;
 }
-.step:active {
+.step {
+  cursor: pointer;
+  transition: background-color 120ms linear, color 120ms linear, transform 160ms var(--ease-out);
+}
+.step:focus-visible,
+.steps-sound:focus-visible {
+  outline: 3px solid var(--pine);
+  outline-offset: 2px;
+}
+.step:active:not([aria-disabled]) {
+  background: var(--pink);
+  color: var(--pine);
   transform: scale(0.94);
 }
-/* No way to go: no arrow */
-.step:disabled {
-  visibility: hidden;
+.step[aria-disabled] {
+  background: #dfe5dd;
+  color: #6f8279;
+  cursor: default;
 }
 .step-up {
   grid-area: up;
@@ -1130,11 +1374,56 @@
   grid-area: right;
 }
 @media (hover: hover) {
-  .step:hover:not(:disabled) {
+  .step:hover:not([aria-disabled]) {
     background: var(--paper);
     color: var(--pine);
+    border-color: var(--pine);
   }
 }
+.report {
+  margin-top: 0.5rem;
+}
+.report li + li {
+  margin-top: 0.35rem;
+}
+.report a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* Six strings, thick to thin */
+.guitar {
+  display: grid;
+  margin-top: 1rem;
+}
+.guitar > button:not(.btn) {
+  position: relative;
+  min-height: 2.75rem;
+  padding-left: 0.25rem;
+  text-align: left;
+  font: 650 0.9375rem/1 var(--font-archivo), Arial, sans-serif;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .guitar > button:not(.btn) {
+    min-height: 2.1rem;
+  }
+}
+.guitar > button:not(.btn)::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto 1.9rem;
+  height: var(--thick);
+  border-radius: 9px;
+  background: var(--pine);
+}
+.guitar > button:not(.btn):active::after {
+  background: var(--orange);
+}
+.guitar .btn {
+  justify-self: start;
+  margin-top: 0.75rem;
+}
+
 /* The information panel: beside the work on a laptop, under it on a phone */
 .sheet {
   position: absolute;
@@ -1148,9 +1437,14 @@
   border-radius: calc(var(--round) * 1.25);
   transform: translateY(-50%);
 }
+/* Right above the map */
 .sheet:not(.guide-ask) {
-  top: calc((100% - 8.5rem - var(--bar)) / 2);
-  max-height: calc(100% - 10rem - 2 * var(--bar));
+  top: auto;
+  bottom: calc(var(--bar) + 15.6rem);
+  width: 26rem;
+  max-height: calc(100% - 15.6rem - 2 * var(--bar));
+  padding: 1.4rem 1.6rem;
+  transform: none;
 }
 .guide-ask {
   top: var(--bar);
@@ -1187,52 +1481,135 @@
   .stage {
     height: calc(100svh - 3.75rem);
   }
-  .sheet {
-    inset: auto 0 0;
-    width: 100%;
-    max-height: 44%;
-    border-radius: var(--round) var(--round) 0 0;
-    transform: none;
+}
+/* No room for the map beside the arrows: a small one stands there, and opens the real one */
+@media (max-width: 1099px) {
+  .guide {
+    right: var(--bar);
+    bottom: calc(var(--bar) + 10.4rem);
+    width: auto;
+    max-width: 30rem;
+    gap: 0.8rem;
+    padding: 0.7rem 2.4rem 0.3rem 0.9rem;
+  }
+  .guide[data-quiet] {
+    right: auto;
+  }
+  .guide-face {
+    width: 3rem;
+    height: 3rem;
+  }
+  .dock {
+    left: var(--bar);
+    justify-content: space-between;
+  }
+  .dock-map {
+    display: none;
+  }
+  .dock-mini {
+    --u: 3px;
+    display: block;
+    padding: 0.5rem 0.6rem 0.6rem;
+    border: 2px solid var(--pine);
+    border-radius: 1.05rem;
+    background: var(--paper);
+    color: var(--pine);
+    text-align: left;
+    cursor: pointer;
+  }
+  .dock-mini > span {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+  .dock-mini .plans {
+    gap: 6px;
+  }
+  .dock-mini .plan-room {
+    border-width: 1.5px;
+  }
+  .dock-mini .plan-ball,
+  .dock-mini .plan-hit,
+  .dock-mini .plan-room::after {
+    display: none;
+  }
+  .dock-mini .plan-you {
+    width: 0.95rem;
+    height: 0.95rem;
+    margin: -0.475rem;
+  }
+  .steps {
+    grid-template: 'to to to' auto 'ball up sound' 3rem 'left down right' 3rem / 3rem 3rem 3rem;
+  }
+  .steps-to {
+    justify-self: end;
+    width: max-content;
+    max-width: 13rem;
   }
   .sheet:not(.guide-ask) {
-    top: auto;
-    height: 44%;
+    inset: auto 0 0;
+    width: 100%;
+    height: 50%;
     max-height: none;
-    /* The arrows keep their corner */
-    padding-bottom: 7.5rem;
+    /* Keeps what scrolls clear of the arrows, which stand on it */
+    border-bottom: 4.1rem solid var(--paper);
+    border-radius: var(--round) var(--round) 0 0;
   }
   .guide-ask {
     top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
     max-height: none;
     border-radius: 0;
   }
-  .steps {
-    grid-template-columns: repeat(3, 3rem);
+  /* The sheet needs the width. Its own arrows stay in their corner, and the map waits outside. */
+  .stage[data-piece] .dock-mini {
+    display: none;
   }
-  .step {
-    height: 3rem;
+  .stage[data-piece] .dock {
+    inset: auto 0 0;
+    z-index: 7;
+    justify-content: center;
+    padding: 0.55rem var(--bar);
   }
-  /* The guide stands in one corner, the arrows in the other, and the words go up on the ceiling */
+  .stage[data-piece] .steps {
+    grid-template: 'left down right' 3rem / 4rem 4rem 4rem;
+    gap: 1rem;
+  }
+  .stage[data-piece] .steps > :not(.step-left, .step-down, .step-right) {
+    display: none;
+  }
+}
+/* A phone on its side: what you read goes beside the picture, and the guide is brief */
+@media (max-width: 1099px) and (max-height: 540px) {
+  .stage {
+    min-height: 22rem;
+  }
+  .sheet:not(.guide-ask) {
+    inset: 0 0 0 auto;
+    width: 50%;
+    height: auto;
+    border-radius: var(--round) 0 0 var(--round);
+  }
+  .stage[data-piece] .dock {
+    left: 50%;
+  }
   .guide {
-    display: contents;
+    line-height: 1.2;
   }
-  .stage[data-room] .guide-face {
-    position: absolute;
-    bottom: 0;
-    left: var(--bar);
-    display: block;
-    width: 6.5rem;
+}
+/* A tablet has room for the guide between the map and the arrows */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .guide {
+    right: calc(var(--bar) + 10.6rem);
+    bottom: var(--bar);
+    left: calc(var(--bar) + 9.9rem);
+    max-width: none;
   }
-  .stage[data-room] .guide-says {
-    position: absolute;
-    top: calc(var(--bar) + 3.85rem);
-    left: var(--bar);
-    max-width: calc(100% - 2 * var(--bar));
-    margin: 0;
-    padding: 0.7rem 1.1rem 0.2rem;
-    border-radius: var(--round);
-    font-size: 1.0625rem;
-    line-height: 1.35;
+  .guide[data-quiet] {
+    right: auto;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

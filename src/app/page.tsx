@@ -79,7 +79,7 @@ export default function HomePage() {
               <span className="museum-words">
                 <span className="wide size-project block">Walk through my museum</span>
                 <span className="lead mt-3 block max-w-[36ch]">
-                  Five rooms you explore with arrows, and a guide in a suit who answers questions.
+                  Two floors to explore, a football to follow, and a guide in a suit who answers questions.
                 </span>
               </span>
             </Link>

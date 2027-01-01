@@ -5,10 +5,10 @@ from PIL import Image, ImageFilter
 
 raw, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-EXPOSURE = {'in': 1.14, 'pine': 1.8, 'out': .62}
-SOFT = {'in': 2.2, 'pine': 2.2, 'out': 2.6}
-PINE = json.load(open(sys.argv[3]))['stops']
-where_is = lambda n: 'out' if n.startswith('front') else 'pine' if PINE[int(n[5])]['ground'] == 'pine' else 'in'
+EXPOSURE = {'in': 1.14, 'out': .62}
+SOFT = {'in': 2.2, 'out': 2.6}
+AREAS = json.load(open(sys.argv[3]))['areas']
+where_is = lambda n: 'out' if n.startswith('front') else 'in'
 
 def curve(x, where):
     """Exposes, then rolls the sun off gently so nothing clips. 1 is as bright as paint gets."""
@@ -64,7 +64,7 @@ def part(f):
     for p in pieces(d):
         lo, hi = uv[p].min(0), uv[p].max(0); span = np.maximum(hi - lo, 1e-9); by = np.minimum(1.2 / size, span * .3)
         uv[p] = lo + by + (uv[p] - lo) * (span - 2 * by) / span
-    z = 0 if name == 'front' else -(int(name.split('-')[1]) + .5) * 11
+    z = 0 if name in ('front', 'stairs') else sum(AREAS[name]['z']) / 2
     head = {'z': z, 'step': STEP, 'groups': {}}; blobs = []; at = 0
     def add(a, dtype):
         nonlocal at
@@ -76,8 +76,12 @@ def part(f):
         tri = d['tri'][d['tags'][d['tri'][:, 0]] == tag]; used, idx = np.unique(tri, return_inverse=True)
         head['groups'][str(tag)] = {'position': add(pos(v[used]), 'i2'), 'uv': add(np.round(uv[used] * 65535), 'u2'), 'color': add(col(d['col'][used]), 'u1'), 'index': add(idx.reshape(-1), 'u2')}
     light = curve(d['plight'].astype(np.float32), where) * d['pcol']
-    assert len(pv) < 65536, 'too many corners to count in 16 bits'
-    head['groups']['props'] = {'position': add(pos(pv), 'i2'), 'color': add(col(light), 'u1'), 'index': add(d['ptri'].reshape(-1), 'u2')}
+    # Leaves are apart from the rest, because the site moves them
+    still = int(d['still']); tri = d['ptri']; loose = tri[:, 0] >= still
+    for key, lo, hi, t in (('props', 0, still, tri[~loose]), ('leaves', still, len(pv), tri[loose] - still)):
+        if not len(t): continue
+        assert hi - lo < 65536, f'{name} {key}: too many corners to count in 16 bits'
+        head['groups'][key] = {'position': add(pos(pv[lo:hi]), 'i2'), 'color': add(col(light[lo:hi]), 'u1'), 'index': add(t.reshape(-1), 'u2')}
     h = json.dumps(head).encode(); h += b' ' * (-(len(h) + 4) % 4)
     open(f'{out}/{name}.bin', 'wb').write(gzip.compress(len(h).to_bytes(4, 'little') + h + b''.join(blobs), 9, mtime=0))
 
@@ -105,7 +109,8 @@ def grass(size=1024):
     u = np.arange(size) / size; stripe = 1 / (1 + np.exp(-np.sin(2 * math.pi * u) * 30)); tone = (.93 + .15 * stripe)[None, :] * (1 + .10 * n + .03 * big)
     Image.fromarray(np.clip(np.array([128, 172, 92.]) * tone[..., None], 0, 255).astype(np.uint8)).save(f'{out}/grass.webp', quality=74, method=6)
 
-for f in sorted(glob.glob(f'{raw}/room-?.npz') + glob.glob(f'{raw}/front.npz')): part(f)
+for f in sorted(glob.glob(f'{raw}/*.npz')):
+    if not f.endswith('.clean.npz'): part(f)
 for f in sorted(glob.glob(f'{raw}/*.clean.npz')):
     n = os.path.basename(f)[:-10]; picture(n, where_is(n), 90)
 oak(); grass()

@@ -214,6 +214,20 @@ const written: Note[] = [
     about: 'basketball-all-net-ai',
   },
   {
+    id: 'museum',
+    asks: 'how do I get around | where is the map | what is in this museum | which rooms are there | how many floors | where do I find research | where are the trophies | I am lost',
+    answer:
+      "Research and projects are through the arches on floor 1. Trophies, work, off hours and my two degrees are up the stairs on floor 2, and there is a goal in the garden. Pick any room on the map to go straight there.",
+    links: [],
+  },
+  {
+    id: 'ball',
+    asks: 'what does the ball do | how do I play | the football game | penalty | kick the ball | goalkeeper | what is the point of the ball',
+    answer:
+      'Kick it and it rolls to the next room. Follow it round all six, then take three penalties against a cardboard me in the garden.',
+    links: [],
+  },
+  {
     id: 'site',
     asks: 'how did you make this website | how was this site built | this museum | three.js | next.js | who designed this site',
     answer:
