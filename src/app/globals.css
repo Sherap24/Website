@@ -1421,6 +1421,58 @@ button.plan-room:focus-visible {
   bottom: var(--bar);
   max-height: calc(100% - 2 * var(--bar));
 }
+.lock {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+.lock li {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  line-height: 1.3;
+}
+.lock-dial {
+  display: grid;
+  height: 3rem;
+  place-items: center;
+  border: 2px solid var(--pine);
+  border-radius: 0.8rem;
+  font-size: 1.4rem;
+}
+.lock li[data-done] .lock-dial {
+  background: #f0b63c;
+}
+.lock-dial input {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.65rem;
+  background: none;
+  color: var(--pine);
+  text-align: center;
+}
+.lock-dial input::placeholder {
+  color: var(--pine);
+  opacity: 0.7;
+}
+.lock-dial input[aria-invalid] {
+  background: var(--pink);
+}
+.lock-says {
+  font-weight: 700;
+}
+.lock-show {
+  min-height: 1.75rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.lock-hint {
+  margin-top: 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.8rem;
+  background: #f7dfa4;
+}
 /* Six strings, thick to thin */
 .guitar {
   display: grid;

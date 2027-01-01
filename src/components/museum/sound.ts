@@ -1,12 +1,88 @@
+import { shout, tune } from './music';
+
 /**
- * Every sound in the museum is made here, out of nothing, the moment it is needed. Nothing plays until a visitor
- * turns sound on or picks up the guitar.
+ * Every sound in the museum is made here, out of nothing. Nothing plays until a visitor walks in with music, turns
+ * sound on, picks up the guitar or steps up to the number 7 shirt.
  */
 let context: AudioContext | null = null;
 const audio = () => {
-  context ??= new AudioContext();
-  if (context.state === 'suspended') void context.resume();
+  if (!context) {
+    const made = (context = new AudioContext());
+    // Another tab, another room
+    document.addEventListener('visibilitychange', () => void (document.hidden ? made.suspend() : made.resume()).catch(() => {}));
+  }
+  if (context.state === 'suspended' && !document.hidden) void context.resume();
   return context;
+};
+
+/* ── The tune ── */
+
+const LOUD = 0.24;
+let band: GainNode | null = null;
+let wanted = false;
+const volume = (to: number, over: number) => {
+  if (!band || !context) return;
+  const now = context.currentTime;
+  band.gain.cancelScheduledValues(now);
+  band.gain.setValueAtTime(band.gain.value, now);
+  band.gain.linearRampToValueAtTime(to, now + over);
+};
+const music = (on: boolean) => {
+  wanted = on;
+  if (!on) return volume(0, 0.4);
+  const a = audio();
+  if (band) return volume(LOUD, 1.2);
+  const g = (band = a.createGain());
+  g.gain.value = 0;
+  g.connect(a.destination);
+  tune(a)
+    .then((buffer) => {
+      const from = a.createBufferSource();
+      from.buffer = buffer;
+      from.loop = true;
+      from.connect(g);
+      from.start();
+      if (wanted) volume(LOUD, 1.5);
+    })
+    .catch(() => (band = null));
+};
+/** Steps back for a moment, so something else can be heard */
+let back = 0;
+const duck = (seconds: number) => {
+  if (!band || !wanted) return;
+  volume(LOUD * 0.2, 0.12);
+  window.clearTimeout(back);
+  back = window.setTimeout(() => wanted && volume(LOUD, 1.2), seconds * 1000);
+};
+
+let crowd: Promise<AudioBuffer> | null = null;
+const siu = async () => {
+  const a = audio();
+  const buffer = await (crowd ??= shout(a));
+  duck(2);
+  const from = a.createBufferSource();
+  from.buffer = buffer;
+  const g = a.createGain();
+  g.gain.value = 0.55;
+  from.connect(g).connect(a.destination);
+  from.start();
+};
+/** A few notes in the tune's own voice */
+const chime = (notes: number[], gap: number) => {
+  const a = audio();
+  notes.forEach((f, i) => {
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = 'triangle';
+    o.frequency.value = f;
+    const at = a.currentTime + i * gap;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(0.22, at + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.5);
+    o.connect(g).connect(a.destination);
+    o.start(at);
+    o.stop(at + 0.55);
+  });
 };
 
 const hiss = (seconds: number) => {
@@ -80,14 +156,21 @@ const pluck = (hz: number, after = 0) => {
 
 export const sound = {
   on: false,
+  /** The visitor asked for quiet, which is not the same as not having said */
+  hushed: false,
+  music,
+  /** Stepping up to the shirt is asking for it. The button under the picture works even after asking for quiet. */
+  siu: (asked = false) => void ((asked || !sound.hushed) && siu().catch(() => {})),
+  right: () => sound.on && chime([587.33, 880], 0.09),
+  opened: () => sound.on && (duck(1.6), chime([587.33, 739.99, 880, 1174.66, 1479.98], 0.11)),
   step: () => sound.on && puff(0.09, 420, 0.05),
   kick: () => sound.on && (thump(170, 0.5), puff(0.05, 1400, 0.12)),
   wall: () => sound.on && thump(120, 0.4),
   net: () => sound.on && puff(0.35, 2600, 0.14, 'bandpass'),
   saved: () => sound.on && thump(220, 0.45),
   /** The guitar asks for itself, so it plays whether or not the rest is on */
-  string: (i: number) => pluck(STRINGS[i].hz),
-  strum: (frets: number[]) => frets.forEach((f, i) => f >= 0 && pluck(STRINGS[i].hz * 2 ** (f / 12), i * 0.045)),
+  string: (i: number) => (duck(2.5), pluck(STRINGS[i].hz)),
+  strum: (frets: number[]) => (duck(3), frets.forEach((f, i) => f >= 0 && pluck(STRINGS[i].hz * 2 ** (f / 12), i * 0.045))),
 };
 /** G, D, Em, C: most of the songs anyone knows */
 export const CHORDS = [

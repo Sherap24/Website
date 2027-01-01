@@ -46,6 +46,14 @@ def picture(name, where, q):
     im = Image.fromarray((np.clip(srgb(curve(a, where)), 0, 1)[::-1] * 255 + .5).astype(np.uint8))
     im.save(f'{out}/{name}.webp', quality=q, method=6)
 
+def unbury(light, at, reach=1.5):
+    """A short moulding can have both its ends inside other walls, so its visible face bakes black. Those corners take the light of the nearest lit ones."""
+    lum = light.mean(1); dark = lum < .01 * np.median(lum); lit = np.flatnonzero(~dark); light = light.copy()
+    for i in np.flatnonzero(dark):
+        far = np.linalg.norm(at[lit] - at[i], axis=1); near = np.argsort(far)[:6]
+        if far[near[0]] < reach: light[i] = light[lit[near]].mean(0)
+    return light
+
 STEP = 1 / 500  # metres
 def part(f):
     name = os.path.basename(f)[:-4]; where = where_is(name)
@@ -68,7 +76,8 @@ def part(f):
     for tag in dict.fromkeys(d['tags']):
         tri = d['tri'][d['tags'][d['tri'][:, 0]] == tag]; used, idx = np.unique(tri, return_inverse=True)
         head['groups'][str(tag)] = {'position': add(pos(v[used]), 'i2'), 'uv': add(np.round(uv[used] * 65535), 'u2'), 'color': add(col(d['col'][used]), 'u1'), 'index': add(idx.reshape(-1), 'u2')}
-    light = curve(d['plight'].astype(np.float32), where) * d['pcol']
+    light = d['plight'].astype(np.float32)
+    light = curve(unbury(light, pv) if where == 'in' else light, where) * d['pcol']
     # Leaves are apart from the rest, because the site moves them
     still = int(d['still']); tri = d['ptri']; loose = tri[:, 0] >= still
     for key, lo, hi, t in (('props', 0, still, tri[~loose]), ('leaves', still, len(pv), tri[loose] - still)):

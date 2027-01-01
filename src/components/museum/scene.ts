@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { createBall, type Side } from './ball';
+import { createBall, softShade, type Side } from './ball';
 import { INK, createKit } from './kit';
 import { bringToLife, type Moving } from './moving';
 import { bitmap, light, part, type Part } from './parts';
 import { EYE, GOAL, UP, areas, lanterns, oak, stops, type Piece, type Point, type Stop } from './plan';
+import { createShowcase } from './showcase';
 import { hangSigns } from './signs';
 import { Path, chase, corners } from './walk';
 
@@ -426,6 +427,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
 
   /** The picture on a wall, for the ones that move */
   const pictures = new Map<string, { o: THREE.Mesh; still: THREE.Material }>();
+  let showcase: ReturnType<typeof createShowcase> | undefined;
   const hang = (p: Piece, stop: Stop) => {
     const [w, h] = p.size;
     const g = new THREE.Group();
@@ -435,6 +437,11 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     into(setOf(stop.id)).add(g);
     targets.push(g);
     const { exhibit: e } = p;
+    if (p.id === 'case') {
+      mesh(g, new THREE.BoxGeometry(0.5, 0.52, 0.5), ghost());
+      showcase = createShowcase(kit, g, p.at[1], softShade(kit));
+      return;
+    }
     if (p.id === 'guitar') return void mesh(g, plane(w, h), ghost(), 0, 0, 0.3);
     if (p.id === 'striker') {
       // A statue on a plinth, in front of its own pitch
@@ -803,7 +810,8 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       endFilm(p.piece);
     }
     const living = live(dt, now);
-    moving = walking || rolling || playing.length > 0;
+    const opening = showcase?.tick(dt, clock) ?? false;
+    moving = walking || rolling || opening || playing.length > 0;
     stride += Math.hypot(feet[0] - was[0], feet[2] - was[2]);
     if (stride > 1.5) {
       stride = 0;
@@ -1148,7 +1156,13 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       alive = on;
       stir();
     },
+    /** The glass case: how far you are with its numbers, and opening it */
+    showcase: {
+      numbers: (got: string[]) => (showcase?.numbers(got), wake()),
+      open: (quick: boolean) => (showcase?.open(quick), stir()),
+    },
     ball: {
+      gold: (on: boolean) => (ball.gold(on), wake()),
       rest: (id: string) => (ball.rest(id), wake()),
       drop: () => (wake(), ball.drop()),
       kick: (from: string, next: string, piece: string | undefined, hit: () => void) => {

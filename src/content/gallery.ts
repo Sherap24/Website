@@ -27,7 +27,7 @@ export type Exhibit = Label &
         size: [width: number, height: number];
         hang: 'large' | 'small';
         /** Comes to life when you step up to it: see src/components/museum/moving.ts */
-        moves?: 'shot' | 'match' | 'clones';
+        moves?: 'shot' | 'match' | 'clones' | 'paths';
       }
     | { kind: 'plaque'; words: string }
   );
@@ -129,6 +129,11 @@ export const rooms: Room[] = [
         text: 'The first of my two days at the spring research symposium.',
         aside: true,
       }),
+      photo('eeg-team', [1400, 872], 'Asahi, a professor and four teammates around a restaurant table, mid-lunch', {
+        title: 'The EEG research team',
+        text: 'Lunch with my professor and the team. Nobody is wearing electrodes.',
+        aside: true,
+      }),
     ],
   },
   {
@@ -183,13 +188,11 @@ export const rooms: Room[] = [
         title: 'Best speaker in my division',
         text: 'The debate trophy I won for talking. This is my indoor voice.',
       }),
-      {
-        kind: 'plaque',
-        words: 'Runner-up',
-        title: 'Datathon, twice',
+      photo('datathon-award', [1079, 809], 'Asahi holding a maroon prize bag in a row of eight people, in front of a slide that says Data for Mississippi', {
+        title: 'Datathon runner-up, twice',
         date: '2024 and 2025',
         text: 'First for a team project on how to allocate education money, then for a World Cup predictor.',
-      },
+      }),
     ],
   },
   {
@@ -200,19 +203,21 @@ export const rooms: Room[] = [
     intro: 'Jobs, keys and a hundred pigeonholes.',
     ground: 'pink',
     exhibits: [
-      {
-        kind: 'plaque',
-        words: '100+ residents',
+      photo('residents', [1400, 1050], 'A selfie of Asahi with five residents, one of them eating pizza, in front of a bulldog mural', {
         title: 'Resident Advisor, Mississippi State',
         date: '2025 – Present',
-        text: 'Programming, mentoring and keeping the peace. One pigeonhole for each of the first hundred.',
-      },
+        text: 'Programming, mentoring and keeping the peace for 100+ residents. There is a pigeonhole for each of the first hundred.',
+      }),
       {
-        kind: 'plaque',
-        words: 'Quant intern',
+        kind: 'picture',
+        hang: 'large',
+        src: '/museum/photos/index-paths.png',
+        alt: 'A made-up index chart: one line that splits into many possible futures, with the middle one in orange',
+        size: [1800, 900],
         title: 'LonePine Investments, Kathmandu',
         date: 'May – Aug 2024',
-        text: 'Monte Carlo stress tests for portfolios, automated market data and backtesting, and research dashboards.',
+        text: 'Quant intern: Monte Carlo stress tests for portfolios, automated market data and backtesting, and research dashboards. This index is made up. Each line is one way its year could go.',
+        moves: 'paths',
       },
       photo('habitat', [1296, 970], 'A selfie of Asahi and two volunteers with shovels on a building site', {
         title: 'Habitat for Humanity',
@@ -235,6 +240,17 @@ export const rooms: Room[] = [
         title: 'Lunch on campus',
         text: 'Also on the books: treasurer of the Data Science Club, 2026 to now, and secretary of Tau Beta Pi, 2025.',
       },
+      photo('vsa-shirt', [782, 504], 'Asahi and a friend holding up a maroon MSU VSA T-shirt with a bird on it', {
+        title: 'Unofficial member',
+        date: '2026',
+        text: 'I won this T-shirt at a Vietnamese Student Association meeting. Membership pending.',
+      }),
+      photo('global-night', [650, 470], 'Asahi in traditional dress with an arm out, beside a friend, at a busy campus party', {
+        title: 'Global Night',
+        date: '2026',
+        text: 'International night on campus. I came dressed for it.',
+        aside: true,
+      }),
     ],
   },
   {
@@ -258,6 +274,20 @@ export const rooms: Room[] = [
         title: 'Number 7',
         text: 'SIUUU!!!',
       }),
+      photo('tetons', [933, 1400], 'Asahi in sunglasses in a meadow, with an old wooden barn and snowy mountains behind', {
+        title: 'The Tetons',
+        text: 'An old barn, a row of snowy peaks, and me in sunglasses.',
+      }),
+      photo('yellowstone', [900, 1350], 'Asahi sitting on a boardwalk railing beside an orange hot spring under a blue sky', {
+        title: 'Yellowstone',
+        text: 'The orange behind me is the hot spring itself, not a filter.',
+        aside: true,
+      }),
+      photo('bison', [900, 1350], 'Asahi in a green valley, with a herd of bison grazing far behind', {
+        title: 'A safe distance',
+        text: 'Those dots behind me are bison.',
+        aside: true,
+      }),
     ],
   },
   {
@@ -278,13 +308,11 @@ export const rooms: Room[] = [
         date: 'Starkville, MS',
         text: 'Resident Advisor, Data Science Club treasurer and debate champion.',
       },
-      {
-        kind: 'plaque',
-        words: 'CS + Math',
+      photo('datathon-talk', [1400, 887], 'Asahi at a lectern in a classroom, pointing at two charts on the screen', {
         title: 'B.S. Computer Science (AI) and B.S. Mathematics',
         date: 'Expected May 2027',
-        text: 'Shackouls Honors College. Overall GPA 3.86 out of 4.00.',
-      },
+        text: 'Shackouls Honors College. Overall GPA 3.86 out of 4.00. Here both are at work: my charts on where teachers should go, at the 2024 datathon.',
+      }),
       photo('campus', [933, 1400], 'Asahi in a dark suit and tie on the brick plaza in front of a campus building', {
         title: 'On campus',
         date: 'Starkville, MS',

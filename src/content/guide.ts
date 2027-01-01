@@ -228,6 +228,20 @@ const written: Note[] = [
     links: [],
   },
   {
+    id: 'case',
+    asks: 'how do I open the case | the locked case | gold ball | glass box on the desk | what are the numbers | the code | puzzle',
+    answer:
+      'It takes four of my numbers, and the first one is done. The other three are written beside the works on the walls. Step up to the case and press Show me next to a number, and I will take you to it.',
+    links: [],
+  },
+  {
+    id: 'music',
+    asks: 'what song is playing | what is this music | background music | turn off the sound | mute | soundtrack',
+    answer:
+      "It opens with Satie's Gymnopédie No. 1 from 1888, on the voices of an old handheld console, and goes on into a tune written for this museum. The speaker button beside the arrows turns it off.",
+    links: [],
+  },
+  {
     id: 'site',
     asks: 'how did you make this website | how was this site built | this museum | three.js | next.js | who designed this site',
     answer:

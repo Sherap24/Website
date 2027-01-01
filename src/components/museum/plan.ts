@@ -92,6 +92,9 @@ export const oak: Record<string, { y: number; parts: [number, number, number, nu
 /** The goal on the lawn: its middle, on the grass, and how big it is. It faces -x. */
 export const GOAL = { at: [15, 0, 8] as Point, width: 5, height: 2.1, spot: [9, 0, 8] as Point };
 
+/** Where the glass case stands on the front desk: the middle of it */
+export const CASE: Point = [-3.85, 1.42, -8.15];
+
 const deg = (d: number) => (d * Math.PI) / 180;
 const [NORTH, WEST, EAST, SOUTH] = [0, deg(90), deg(-90), Math.PI];
 
@@ -113,6 +116,15 @@ const guitar: Exhibit = {
   words: '',
   title: 'The house guitar',
   text: 'Six strings, all in tune. Touch one and it plays out loud.',
+};
+
+/** Glass, on the front desk, with a gold ball in it: see Case.tsx */
+const showcase: Exhibit = {
+  kind: 'plaque',
+  words: '',
+  title: 'The locked case',
+  text: 'Four of my numbers open it. They are all written on the walls.',
+  aside: true,
 };
 
 const farewell: Exhibit = {
@@ -137,6 +149,7 @@ const spots: Record<string, Spot[]> = {
     spot(-9, 2.12, -11.75, WEST, 1.4, 1.65),
     spot(-2.2, 2.12, -14, EAST, 2.7, 2.1),
     spot(-2.2, 2.12, -11.75, EAST, 1.4, 1.65),
+    spot(-3.25, 2.12, -10.4, SOUTH, 1.45, 1.2),
   ],
   projects: [
     spot(5.6, 1.98, -19.2 + 0.24, NORTH, 3, 2),
@@ -146,20 +159,25 @@ const spots: Record<string, Spot[]> = {
   trophies: [
     spot(-2.24, UP + 2.05, -21, NORTH, 1.8, 1.8),
     spot(-3.4, UP + 2.0, -20.25, WEST, 1.05, 1.45),
-    spot(3.4, UP + 2.0, -20.25, EAST, 1.2, 0.85),
+    spot(3.4, UP + 2.0, -20.25, EAST, 1.2, 1.2),
   ],
   work: [
-    spot(-10.2, UP + 1.75, -16.85, WEST, 0.95, 0.72),
+    spot(-10.2, UP + 1.8, -16.87, WEST, 0.95, 0.72),
     spot(-10.2, UP + 1.75, -20.95, WEST, 1.9, 0.95),
     spot(-9.1, UP + 2.02, -22.6, NORTH, 1.75, 1.7),
     spot(-7, UP + 2.02, -22.6, NORTH, 1.55, 1.7),
     spot(-5, UP + 2.02, -22.6, NORTH, 1.4, 1.7),
-    spot(-3.8, UP + 2.02, -21.15, EAST, 1.3, 1.5),
+    spot(-3.8, UP + 2.02, -21.8, EAST, 1.1, 1.5),
+    spot(-3.8, UP + 2.02, -20.42, EAST, 1.08, 1.5),
+    spot(-9.3, UP + 2.02, -16.2, SOUTH, 1.4, 1.4),
   ],
   off: [
     spot(5, UP + 2.05, -22.6, NORTH, 1.5, 1.9),
     spot(7, UP + 2.05, -22.6, NORTH, 1.5, 1.9),
     spot(9, UP + 2.05, -22.6, NORTH, 1.5, 1.9),
+    spot(3.8, UP + 2.05, -20.42, WEST, 1.06, 1.65),
+    spot(3.8, UP + 2.05, -21.8, WEST, 1.1, 1.65),
+    spot(4.75, UP + 2.05, -16.2, SOUTH, 1.2, 1.75),
   ],
   degrees: [
     spot(0, UP + 2.12, -27.4, NORTH, 1.45, 2.05),
@@ -211,12 +229,13 @@ const bases: Base[] = [
     name: 'Hall',
     short: 'Hall',
     floor: 1,
-    says: "Welcome in, I'm Asahi. Research is left, Projects right, and the rest of me is up the stairs.",
+    says: "Welcome in, I'm Asahi. See the gold ball on my desk? Four of my numbers open its case.",
     at: [0, 0, -3.4],
     tall: [0, 0, -1],
     front: NORTH,
     pieces: [
       { id: 'striker', exhibit: striker, at: [3.1, 1.65, -9], faces: NORTH, size: [1.55, 2.1], name: 'the striker' },
+      { id: 'case', exhibit: showcase, at: CASE, faces: deg(8), size: [0.62, 0.62], name: 'the locked case' },
       { id: 'farewell', exhibit: farewell, at: [4.5, 2.05, 0], faces: SOUTH, size: [2.8, 1.6], name: "Let's talk" },
     ],
   },

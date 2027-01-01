@@ -348,7 +348,7 @@ for side in 'WE':
     for z in (-2.5, -5, -7.5): R.pilaster(side, z)
 for x in (-5, 5): beam(hall, .25, .3, 10, WHITE, place(x, 8.45, -5), skip='t')
 for z in (-1, -8.4): beam(hall, 15, .3, .25, WHITE, place(0, 8.45, z), 12, 't')
-hang(hall, 'hall', 8.6, ('striker',))
+hang(hall, 'hall', 8.6, ('striker', 'case'))
 
 # Stairs: two flights in one line, with a landing between them
 RISE, TREAD = UP / 26, .3

@@ -28,22 +28,31 @@ export const KICKS = 3;
 const KEEPER = { width: 0.9, height: 1.6, reach: 0.62, slide: 1.75, speeds: [1.6, 2.2, 2.8] };
 const FLIGHT = 0.6;
 
-export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targets: THREE.Object3D[], photo: (src: string, width: number, then: (t: THREE.Texture) => void) => void) {
-  const { keep, flat, mesh, plane, ghost, draw } = kit;
+/** The soft shadow under something that stands on a floor or a table */
+export const softShade = (kit: Kit) =>
+  kit.draw(128, 128, (c) => {
+    const s = c.createRadialGradient(64, 64, 4, 64, 64, 62);
+    s.addColorStop(0, 'rgba(40,24,12,0.55)');
+    s.addColorStop(1, 'rgba(40,24,12,0)');
+    c.fillStyle = s;
+    c.fillRect(0, 0, 128, 128);
+  });
 
-  /* ── The ball: white, with twelve patches that fill with colour as it goes round ── */
-
+/** A football: white, with twelve patches that can each take a colour. `gold` makes it the one from the case. */
+export function ballSkin(kit: Kit) {
   const patches: THREE.Vector3[] = [];
   const g = (1 + Math.sqrt(5)) / 2;
   for (const a of [-1, 1]) for (const b of [-g, g]) patches.push(new THREE.Vector3(0, a, b), new THREE.Vector3(a, b, 0), new THREE.Vector3(b, 0, a));
   patches.forEach((p) => p.normalize());
-  const skin = keep(
+  return kit.keep(
     new THREE.ShaderMaterial({
-      uniforms: { spots: { value: patches }, paint: { value: patches.map(() => new THREE.Color(INK.pine)) }, turn: { value: new THREE.Matrix3() } },
+      uniforms: { spots: { value: patches }, paint: { value: patches.map(() => new THREE.Color(INK.pine)) }, turn: { value: new THREE.Matrix3() }, leather: { value: new THREE.Color().setRGB(0.95, 0.92, 0.89) }, shine: { value: 0 } },
       vertexShader: 'uniform mat3 turn; varying vec3 n; varying vec3 up; void main() { n = normal; up = turn * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: /* glsl */ `
         uniform vec3 spots[12];
         uniform vec3 paint[12];
+        uniform vec3 leather;
+        uniform float shine;
         varying vec3 n;
         varying vec3 up;
         void main() {
@@ -58,22 +67,30 @@ export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targ
           float e = fwidth(near) * 1.2;
           float patch_ = smoothstep(0.925 - e, 0.925 + e, near);
           float seam = smoothstep(0.03, 0.018, near - next) * (1.0 - patch_);
-          vec3 c = mix(vec3(0.95, 0.92, 0.89), color, patch_);
+          vec3 c = mix(leather, color, patch_);
           c = mix(c, vec3(0.45, 0.45, 0.42), seam * 0.6);
           c *= 0.62 + 0.38 * smoothstep(-0.7, 0.8, normalize(up).y);
+          // Polished gold catches the skylight
+          vec3 u = normalize(up);
+          c += shine * (vec3(0.9, 0.75, 0.45) * pow(max(dot(u, normalize(vec3(-0.35, 0.8, 0.5))), 0.0), 28.0) + vec3(0.25, 0.14, 0.02) * smoothstep(0.1, -0.7, u.y));
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`,
     }),
   );
+}
+export const gild = (skin: THREE.ShaderMaterial, on: boolean) => {
+  if (on) skin.uniforms.leather.value.set('#f0b63c');
+  else skin.uniforms.leather.value.setRGB(0.95, 0.92, 0.89);
+  skin.uniforms.shine.value = on ? 1 : 0;
+};
+
+export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targets: THREE.Object3D[], photo: (src: string, width: number, then: (t: THREE.Texture) => void) => void) {
+  const { keep, flat, mesh, plane, ghost, draw } = kit;
+
+  const skin = ballSkin(kit);
   const ball = new THREE.Mesh(keep(new THREE.SphereGeometry(R, 40, 28)), skin);
-  const shade = draw(128, 128, (c) => {
-    const s = c.createRadialGradient(64, 64, 4, 64, 64, 62);
-    s.addColorStop(0, 'rgba(40,24,12,0.55)');
-    s.addColorStop(1, 'rgba(40,24,12,0)');
-    c.fillStyle = s;
-    c.fillRect(0, 0, 128, 128);
-  });
+  const shade = softShade(kit);
   const shadow = new THREE.Mesh(keep(plane(R * 3.2, R * 3.2)), flat('#fff', shade, { transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2;
   // Easier to hit than it looks
@@ -341,6 +358,7 @@ export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targ
       round = kicks;
     },
     /** One pair of patches for every room it has been through */
+    gold: (on: boolean) => gild(skin, on),
     colour: (passed: number) => {
       const tones = [INK.orange, INK.pink, INK.gold, '#3f8652', '#4a86a8', INK.orange];
       skin.uniforms.paint.value.forEach((c: THREE.Color, i: number) => c.set((i >> 1) < passed ? tones[i >> 1] : INK.pine));
