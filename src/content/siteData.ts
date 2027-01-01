@@ -1,7 +1,7 @@
 export const siteData = {
   personal: {
     name: "Asahi Lama Sherpa",
-    role: "ML & full-stack engineer",
+    role: "AI engineer",
     tagline: "I build AI products and measure whether they work.",
     seeking:
       "Computer science and math at Mississippi State, graduating May 2027. Looking for full-time AI engineer and forward deployed roles.",
@@ -85,6 +85,13 @@ export const siteData = {
       "Read https://www.asahilamasherpa.com/llms.txt and the pages it links to. Then tell me whether Asahi Lama Sherpa fits the role I'm hiring for, which claims you could check, and what I should ask in an interview.",
     /** A free booking page. While this is empty, no booking button is shown anywhere. */
     bookingUrl: "",
+    /** One tap that gives the message its first line and its subject. */
+    starters: [
+      { label: "I'm hiring", subject: "Hiring", text: "Hi Asahi, I'm hiring for " },
+      { label: "I have a project", subject: "A project", text: "Hi Asahi, I'm building " },
+      { label: "I have a question", subject: "A question", text: "Hi Asahi, how did you " },
+      { label: "Premier League take", subject: "Worst Premier League take", text: "Hi Asahi, my worst Premier League take is " },
+    ],
     successMessage:
       "Thanks for reaching out. I typically respond within 24 hours.",
     responseNote: "I typically respond within 24 hours.",

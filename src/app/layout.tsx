@@ -16,7 +16,7 @@ const stix = STIX_Two_Text({
 const SITE_URL = 'https://www.asahilamasherpa.com';
 const TITLE = `${siteData.personal.name} | ${siteData.personal.role}`;
 const DESCRIPTION =
-  'Computer science and math student at Mississippi State who builds and tests machine learning systems: football forecasting, basketball shot tracking, a webcam gesture demo and three research posters.';
+  'Asahi Lama Sherpa builds AI tools, real-time web apps and computer vision systems. Computer science and math at Mississippi State, graduating May 2027. Looking for full-time AI engineer and forward deployed roles.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f4b6cd',
+  themeColor: '#fff7f4',
   colorScheme: 'light',
 };
 
@@ -69,7 +69,6 @@ const personJsonLd = {
   email: `mailto:${siteData.personal.email}`,
   jobTitle: siteData.personal.role,
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Mississippi State University' },
   knowsAbout: [
     'Machine learning',
     'Computer vision',

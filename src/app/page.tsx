@@ -4,39 +4,16 @@ import { SiteNav } from '@/components/site/Shell';
 import { StickyHeader } from '@/components/site/StickyHeader';
 import { Footer } from '@/components/site/Footer';
 import { ChargeRasengan } from '@/components/fx/ChargeRasengan';
-import { Agents } from '@/components/home/Agents';
-import { ForecastGame } from '@/components/home/ForecastGame';
-import { ProofTiles } from '@/components/home/ProofTiles';
+import { CopyEmailButton } from '@/components/contact/CopyEmailButton';
+import { AgentTest } from '@/components/home/AgentTest';
 import { StretchName } from '@/components/home/StretchName';
-import { getProject, JUTSUNAMI_DEMO } from '@/content/projects';
+import { Work } from '@/components/home/Work';
+import { Playbook } from '@/components/site/Playbook';
 import { siteData } from '@/content/siteData';
 
 const { personal, contact } = siteData;
 
-const DOORS = [
-  {
-    href: '/projects',
-    title: 'Projects',
-    text: 'The full story of each one: how it was built, how it was tested and what still fails.',
-    ground: 'navy',
-  },
-  {
-    href: '/research',
-    title: 'Research',
-    text: 'Three posters: construction sites, particle physics and sleep.',
-    ground: 'pine',
-  },
-  {
-    href: '/cv',
-    title: 'The museum',
-    text: 'My degrees, jobs and trophies, hung on a wall you can walk along.',
-    ground: 'plum',
-  },
-];
-
 export default function HomePage() {
-  const notadegen = getProject('notadegen')!;
-
   return (
     <>
       <StickyHeader className="cover-header">
@@ -53,22 +30,20 @@ export default function HomePage() {
               <p className="ui !text-[clamp(1.125rem,1.7vw,1.5rem)] !font-bold !leading-[1.2]">{personal.tagline}</p>
               <p className="lead mt-3">{personal.seeking}</p>
               <div className="cover-actions ui">
-                <a href={JUTSUNAMI_DEMO} className="btn">
-                  Watch the game demo
-                </a>
-                {contact.bookingUrl ? (
+                {contact.bookingUrl && (
                   <a href={contact.bookingUrl} className="btn">
                     Book 15 minutes
                   </a>
-                ) : (
-                  <Link href="/contact" className="btn">
-                    Get in touch
-                  </Link>
                 )}
+                <a href={`mailto:${personal.email}`} className="btn">
+                  {personal.email}
+                </a>
+                <CopyEmailButton className="text-button min-h-[2.75rem]" />
                 <a href={personal.resumePath}>Résumé (PDF)</a>
               </div>
             </div>
             <div className="cover-ground" aria-hidden />
+            <Playbook play="pitch" className="cover-play" />
             <div className="cover-figure">
               <Image
                 src="/asahi-striker.webp"
@@ -92,48 +67,27 @@ export default function HomePage() {
           </div>
         </section>
 
-        <ProofTiles />
-        <Agents />
+        <Work />
+        <AgentTest />
 
-        <section className="on-pine band overflow-x-clip !pt-14" aria-labelledby="beat-my-model">
-          <div className="wrap">
-            <div className="mb-12 grid gap-x-6 gap-y-5 md:mb-14 md:grid-cols-12">
-              <h2 id="beat-my-model" className="reveal wide size-section md:col-span-7">
-                Beat my model
-              </h2>
-              <div className="md:col-span-5 md:col-start-8">
-                <p className="lead">
-                  NotADegen gives every result a chance, then gets scored. It got this October match badly wrong, so
-                  you have a real shot. This is a look back that uses only earlier results, not a live forecast.
-                </p>
-                <p className="links ui mt-3">
-                  <Link href="/projects/notadegen">NotADegen case study</Link>
-                  <a href="/notadegen">Call more matches</a>
-                  <a href={notadegen.repo}>Code</a>
-                </p>
-              </div>
-            </div>
-            <ForecastGame />
+        <nav aria-label="More about me" className="on-white">
+          <div className="wrap pb-20 md:pb-28">
+            <Link href="/museum" className="museum-invite on-pine">
+              <span className="museum-view">
+                <Image src="/museum/lobby.jpg" alt="" width={1800} height={1120} sizes="(max-width: 767px) 90vw, 46vw" />
+              </span>
+              <span className="museum-words">
+                <span className="wide size-project block">Walk through my museum</span>
+                <span className="lead mt-3 block max-w-[36ch]">
+                  Two floors to explore, a football to follow, and a guide in a suit who answers questions.
+                </span>
+              </span>
+            </Link>
+            <p className="statement mt-14 max-w-[30ch] md:mt-20">
+              There&apos;s also <Link href="/research">three research posters</Link> and{' '}
+              <Link href="/about">a page about me</Link>.
+            </p>
           </div>
-        </section>
-
-        <nav aria-labelledby="more">
-          <h2 id="more" className="sr-only">
-            Where to next
-          </h2>
-          <ul>
-            {DOORS.map((d) => (
-              <li key={d.href} className={`door on-${d.ground}`}>
-                <Link
-                  href={d.href}
-                  className="wrap grid items-baseline gap-x-6 gap-y-3 py-9 no-underline md:grid-cols-12 md:py-12"
-                >
-                  <span className="wide size-section md:col-span-7">{d.title}</span>
-                  <span className="lead md:col-span-5 md:col-start-8">{d.text}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </nav>
       </main>
       <Footer />

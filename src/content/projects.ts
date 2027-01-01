@@ -129,7 +129,7 @@ export const projects: ProjectEntry[] = [
   {
     slug: 'notadegen',
     title: 'NotADegen',
-    tagline: 'Football forecasts you can check against the result',
+    tagline: 'Soccer forecasts with a read-only MCP server for AI assistants',
     summary:
       'A forecasting lab for the Premier League and Champions League. It shows the chance of a home win, draw or away win from several models, records live forecasts before kickoff, and scores them after the match. A scheduled job keeps a public record and a live page up to date, an MCP server lets AI assistants look forecasts up, and all of it says where the models fail.',
     status: 'in-progress',
@@ -215,6 +215,7 @@ export const projects: ProjectEntry[] = [
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
     actions: [
+      { label: 'MCP evaluation', href: blob('NotADegen', 'docs/mcp_server.md#test-questions') },
       { label: 'Live forecasts', href: '/notadegen/live' },
       { label: 'Play the forecast games', href: '/notadegen' },
     ],
@@ -226,7 +227,7 @@ export const projects: ProjectEntry[] = [
       'Statistical research only. Not financial or betting advice. My lawyer told me to say that.',
     relatedResearch: [],
     featured: true,
-    order: 1,
+    order: 0,
   },
   {
     slug: 'jutsunami',
@@ -307,7 +308,7 @@ export const projects: ProjectEntry[] = [
     ],
     relatedResearch: ['construction-worker-activity'],
     featured: true,
-    order: 0,
+    order: 1,
   },
   {
     slug: 'whos-that',

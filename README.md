@@ -24,7 +24,7 @@ npm run build    # production build
 | `/projects`, `/projects/[slug]` | Project list and case studies |
 | `/research`, `/research/[slug]` | Research posters, methods and limits |
 | `/about` | About me |
-| `/cv` | The museum: degrees, research, work and trophies, with PDFs to preview or download (`/resume` redirects here) |
+| `/museum` | A museum on two floors that you walk through with arrows or a map: research, projects, trophies, work and off hours, a ball to follow round, a guide who answers questions, and both PDFs (`/cv` redirects here, `/resume` to the PDF) |
 | `/contact` | Contact form |
 | `/llms.txt` | A plain-text guide for AI assistants, built from the same content |
 
@@ -33,12 +33,13 @@ npm run build    # production build
 | File | Content |
 |---|---|
 | `src/content/stats.ts` | Every result shown on the site. Change a number here and it updates everywhere |
-| `src/content/gallery.ts` | Rooms and exhibits on the résumé page |
+| `src/content/gallery.ts` | Rooms and exhibits in the museum. After adding, removing or reshaping one, rebuild the rooms: `scripts/museum/README.md` |
+| `src/content/guide.ts` | What the museum guide can answer. Add a note here to teach it something new |
 | `src/content/projects.ts` | Project case studies, order and visibility |
 | `src/content/research.ts` | Research entries |
 | `src/content/siteData.ts` | Profile, navigation, about and contact text |
-| `src/content/forecast.ts` | The Coventry v Newcastle forecast visitors play on the homepage |
-| `src/content/mcpReplay.ts` | The real Claude session replayed on the homepage, copied word for word from NotADegen's `docs/mcp_server.md` |
+| `src/content/forecast.ts` | The Coventry v Newcastle forecast visitors play on the NotADegen page |
+| `src/content/mcpReplay.ts` | The real Claude session replayed on the NotADegen page, copied word for word from NotADegen's `docs/mcp_server.md` |
 | `src/content/types.ts` | Types for projects and research |
 | `public/` | Images, demo clips, posters and CV PDFs |
 

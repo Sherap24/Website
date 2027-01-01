@@ -1,22 +1,35 @@
+import type { ComponentType } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { stats } from '@/content/stats';
 import type { ProjectEntry } from '@/content/types';
-import type { Ground } from '@/components/site/Shell';
+import type { Play } from '@/components/site/Playbook';
+import { AskClaude } from './AskClaude';
 import { Clip } from './Clip';
+import { ClonePicture } from './ClonePicture';
+import { ForecastGame } from './ForecastGame';
 import { GrowingPicture } from './GrowingPicture';
+import { MatchPicture } from './MatchPicture';
+import type { Still } from './MovingPicture';
 import { ShotPicture } from './ShotPicture';
 import { ShotLog } from './ShotLog';
 import { SignStrip } from './SignStrip';
 
-const GROUNDS: Record<string, Ground> = {
-  notadegen: 'pine',
-  'basketball-all-net-ai': 'navy',
-  jutsunami: 'plum',
+const PLAYS: Record<string, Play> = {
+  notadegen: 'pitch',
+  'basketball-all-net-ai': 'court',
+  jutsunami: 'swirl',
 };
 
-/** Each project owns one colour wherever it appears. */
-export const projectGround = (slug: string): Ground => GROUNDS[slug] ?? 'pink';
+/** The projects whose picture moves. */
+const PICTURES: Record<string, ComponentType<Still>> = {
+  notadegen: MatchPicture,
+  'basketball-all-net-ai': ShotPicture,
+  jutsunami: ClonePicture,
+};
+
+/** Each project owns one play wherever it appears. */
+export const projectPlay = (slug: string): Play => PLAYS[slug] ?? 'pitch';
 
 /**
  * The main picture or clip for a project, with its caption. With `linked`, the picture opens the case study
@@ -33,9 +46,11 @@ export function ProjectMedia({
 }) {
   const path = `/projects/${project.slug}`;
   const link = linked ? { href: path, label: `${project.title} case study` } : undefined;
-  const picture = project.slug === 'basketball-all-net-ai' ? (
-    <span className="relative block aspect-video overflow-hidden">
-      <ShotPicture poster={project.image} sizes={sizes} eager={!linked} />
+  const Moving = PICTURES[project.slug];
+  const still = Moving && <Moving poster={project.image} sizes={sizes} eager={!linked} />;
+  const picture = still ? (
+    <span className={`picture relative block ${project.slug === 'notadegen' ? 'aspect-[1590/766]' : 'aspect-video'}`}>
+      {still}
     </span>
   ) : (
     <Image
@@ -45,7 +60,7 @@ export function ProjectMedia({
       height={766}
       sizes={sizes}
       loading={linked ? 'lazy' : 'eager'}
-      className="block w-full"
+      className="picture block w-full"
     />
   );
   return (
@@ -61,6 +76,7 @@ export function ProjectMedia({
               className="aspect-video"
               link={link}
               eager={!linked}
+              picture={still}
             />
           ) : link ? (
             // The text beside it has the same link, so the keyboard skips this one
@@ -111,9 +127,22 @@ function LossTable() {
 export function ProjectExhibit({ slug }: { slug: string }) {
   if (slug === 'notadegen')
     return (
-      <div className="grid gap-x-6 md:grid-cols-12">
-        <div className="md:col-span-7 md:col-start-6">
-          <LossTable />
+      <div className="space-y-16 md:space-y-24">
+        <AskClaude />
+        <section aria-labelledby="beat-my-model" className="panel on-pine">
+          <h2 id="beat-my-model" className="wide size-project">
+            Beat my model
+          </h2>
+          <p className="lead mb-10 mt-4 max-w-[52ch]">
+            It got this October match badly wrong, so you have a real shot. This is a look back that uses only earlier
+            results, not a live forecast. <a href="/notadegen">Call more matches</a>
+          </p>
+          <ForecastGame />
+        </section>
+        <div className="grid gap-x-6 md:grid-cols-12">
+          <div className="md:col-span-7 md:col-start-6">
+            <LossTable />
+          </div>
         </div>
       </div>
     );

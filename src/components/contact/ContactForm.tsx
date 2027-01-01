@@ -3,18 +3,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
 import { siteData } from '@/content/siteData';
+import { Doodle } from '@/components/site/Doodle';
 import { CopyEmailButton } from './CopyEmailButton';
 
 const { contact, personal } = siteData;
 
 const fieldClass =
-  'w-full rounded-none border-2 border-pine bg-white px-4 py-3 text-pine placeholder:text-pine/70 focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-pine aria-[invalid=true]:border-red';
+  'w-full rounded-xl border-2 border-pine bg-white px-4 py-3 text-pine placeholder:text-pine/70 focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-pine aria-[invalid=true]:border-red';
 
 const labelClass = 'ui mb-1.5 block';
 
-const errorClass = 'ui block bg-white px-4 py-2 text-red';
+const errorClass = 'ui mt-2 block rounded-xl bg-white px-4 py-2 text-red';
 
-const REQUIRED = ['name', 'email', 'message'] as const;
+const REQUIRED = ['message', 'name', 'email'] as const;
 type Field = (typeof REQUIRED)[number];
 type FieldErrors = Partial<Record<Field, string>>;
 
@@ -34,6 +35,8 @@ export function ContactForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const outcomeRef = useRef<HTMLDivElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const [starter, setStarter] = useState(-1);
   const failed = !state.submitting && Boolean(state.errors);
 
   // The submit button is gone or no longer the point, so move focus to what happened.
@@ -41,9 +44,28 @@ export function ContactForm() {
     if (state.succeeded || failed) outcomeRef.current?.focus();
   }, [state.succeeded, failed]);
 
+  // The museum guide sends questions it can't answer here, as ?ask=
+  useEffect(() => {
+    const ask = new URLSearchParams(window.location.search).get('ask');
+    if (ask && messageRef.current && !messageRef.current.value) messageRef.current.value = ask.slice(0, 500);
+  }, []);
+
+  /** Swaps the opening line, unless someone has already written their own. */
+  const start = (index: number) => {
+    const box = messageRef.current;
+    if (!box) return;
+    const untouched = !box.value.trim() || contact.starters.some((s) => s.text.trim() === box.value.trim());
+    if (untouched) box.value = contact.starters[index].text;
+    setStarter(index);
+    setErrors((current) => ({ ...current, message: undefined }));
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  };
+
   if (state.succeeded) {
     return (
-      <div className="on-pine p-6 md:p-8" role="status" ref={outcomeRef} tabIndex={-1}>
+      <div className="sent focus:outline-none" role="status" ref={outcomeRef} tabIndex={-1}>
+        <Doodle of="bird" className="mb-6 w-48" />
         <p className="statement">Message sent</p>
         <p className="mt-3">{contact.successMessage}</p>
       </div>
@@ -63,7 +85,6 @@ export function ContactForm() {
       return;
     }
 
-    if (!String(data.get('_subject') ?? '').trim()) data.delete('_subject');
     await submit(data);
   };
 
@@ -98,55 +119,63 @@ export function ContactForm() {
       className="space-y-5"
       noValidate
     >
+      {starter >= 0 && <input type="hidden" name="_subject" value={contact.starters[starter].subject} />}
       {/* Honeypot: hidden from users, catches bots */}
       <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
 
       <div>
-        <label htmlFor="contact-name" className={labelClass}>
-          Name
-        </label>
-        <input {...fieldProps('name')} type="text" autoComplete="name" className={fieldClass} />
-        {fieldError('name')}
-      </div>
-
-      <div>
-        <label htmlFor="contact-email" className={labelClass}>
-          Email
-        </label>
-        <input
-          {...fieldProps('email')}
-          type="email"
-          autoComplete="email"
-          className={fieldClass}
-          placeholder="name@example.com"
-        />
-        {fieldError('email')}
-      </div>
-
-      <div>
-        <label htmlFor="contact-subject" className={labelClass}>
-          Subject <span className="font-normal">(optional)</span>
-        </label>
-        <input
-          id="contact-subject"
-          type="text"
-          name="_subject"
-          className={fieldClass}
-          placeholder="A project, an idea, a dad joke"
-        />
+        <p id="starters" className={labelClass}>
+          What brings you here?
+        </p>
+        <div role="group" aria-labelledby="starters" className="ui flex flex-wrap gap-2.5">
+          {contact.starters.map((s, i) => (
+            <button key={s.label} type="button" className="starter" aria-pressed={i === starter} onClick={() => start(i)}>
+              {s.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div>
         <label htmlFor="contact-message" className={labelClass}>
-          Message
+          Your message
         </label>
-        <textarea {...fieldProps('message')} rows={5} className={`${fieldClass} min-h-[120px] resize-y`} />
+        <textarea
+          {...fieldProps('message')}
+          ref={messageRef}
+          rows={5}
+          className={`${fieldClass} min-h-[120px] resize-y`}
+          placeholder="One line is plenty."
+        />
         {fieldError('message')}
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="contact-name" className={labelClass}>
+            Your name
+          </label>
+          <input {...fieldProps('name')} type="text" autoComplete="name" className={fieldClass} />
+          {fieldError('name')}
+        </div>
+        <div>
+          <label htmlFor="contact-email" className={labelClass}>
+            Your email
+          </label>
+          <input
+            {...fieldProps('email')}
+            type="email"
+            autoComplete="email"
+            className={fieldClass}
+            placeholder="name@example.com"
+          />
+          {fieldError('email')}
+        </div>
       </div>
 
       <div role="alert" ref={outcomeRef} tabIndex={-1}>
         {(invalid || sendFailed) && (
-          <div className="border-2 border-red bg-white p-4">
+          <div className="rounded-xl border-2 border-red bg-white p-4">
             <p className="ui text-red">
               {invalid
                 ? 'Not sent yet. Please fix the fields marked above.'
@@ -164,7 +193,7 @@ export function ContactForm() {
       {sendFailed && <CopyEmailButton className="text-button ui" />}
 
       <button type="submit" disabled={state.submitting} className="btn w-full">
-        {state.submitting ? 'Sending…' : 'Send message'}
+        {state.submitting ? 'Sending…' : 'Send it to Asahi'}
       </button>
     </form>
   );
