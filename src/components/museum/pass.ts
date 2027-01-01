@@ -13,7 +13,7 @@ export const LINES: Record<string, { work: string; line: string }> = {
   projects: { work: 'projects-0', line: `It spotted ${basketball.balls.found} of ${basketball.balls.total} balls near the rim.` },
   trophies: { work: 'trophies-0', line: 'Our debate team won nationals in 2024 and 2025.' },
   work: { work: 'work-1', line: 'Quant intern in Kathmandu, May to August 2024.' },
-  off: { work: 'off-2', line: 'The shirt says Ronaldo. The kick was all yours.' },
+  off: { work: 'off-2', line: 'SIUUU!!!' },
   degrees: { work: 'degrees-1', line: 'Two majors, one graduation. Expected May 2027.' },
 };
 

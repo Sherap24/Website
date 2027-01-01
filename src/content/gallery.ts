@@ -180,8 +180,8 @@ export const rooms: Room[] = [
         text: 'Two team titles, and best speaker in my division in 2025.',
       },
       photo('trophy', [1050, 1400], 'Asahi shouting with joy, holding up a tall gold and purple trophy', {
-        title: 'My indoor voice',
-        text: 'Me, a trophy, and no volume control.',
+        title: 'Best speaker in my division',
+        text: 'The debate trophy I won for talking. This is my indoor voice.',
       }),
       {
         kind: 'plaque',
@@ -246,8 +246,8 @@ export const rooms: Room[] = [
     ground: 'white',
     exhibits: [
       photo('guitar', [912, 1330], "Asahi on a stage with an acoustic guitar, under prayer flags and beside Nepal's flag", {
-        title: 'On stage',
-        text: "No rebuttals, just a guitar, with prayer flags above me and Nepal's flag behind.",
+        title: 'Solo at the farewell',
+        text: "Just me and a guitar at a farewell event, with prayer flags above me and Nepal's flag behind.",
       }),
       photo('stupa', [1039, 1400], 'Asahi in traditional dress at night in front of Boudha Stupa, hung with prayer flags', {
         title: 'Boudha Stupa, Kathmandu',
@@ -256,7 +256,7 @@ export const rooms: Room[] = [
       }),
       photo('number-seven', [933, 1400], 'Asahi from behind on a football pitch, in a red number 7 shirt', {
         title: 'Number 7',
-        text: 'The shirt says Ronaldo. I make no such claim.',
+        text: 'SIUUU!!!',
       }),
     ],
   },
