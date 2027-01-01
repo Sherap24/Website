@@ -12,8 +12,9 @@ const R = 0.19;
 /** Where it waits: a few steps ahead of where you stop, just left of the way on */
 const REST: Record<string, Point> = Object.fromEntries(
   Object.values(stops).map((s) => {
-    const ahead = s.id === 'trophies' ? 1.9 : 3.1;
-    const side = s.id === 'trophies' ? -1.5 : -0.45;
+    // Where the room is deep enough, out of the way of what the guide says on a phone
+    const ahead = s.id === 'research' || s.id === 'projects' || s.id === 'degrees' ? 3.7 : 3.1;
+    const side = -0.66;
     const [x, y, z] = s.at;
     return [s.id, [x - Math.sin(s.front) * ahead + Math.cos(s.front) * side, y, z - Math.cos(s.front) * ahead - Math.sin(s.front) * side]];
   }),
@@ -116,6 +117,26 @@ export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targ
     const [x, y, z] = REST[id];
     floor = y;
     put(x, y, z);
+  };
+
+  /** Rolls off the striker's plinth and comes to rest in front of you. The museum's way of saying hello. */
+  const drop = () => {
+    const [x, y, z] = REST.hall;
+    const from: Point = [2.45, 0.9, -7.9];
+    const land: Point = [1.5, 0, -7.1];
+    return run((t) => {
+      floor = 0;
+      if (t < 0.45) {
+        const k = t / 0.45;
+        put(from[0] + (land[0] - from[0]) * k, from[1] * (1 - k * k), from[2] + (land[2] - from[2]) * k);
+        return true;
+      }
+      const k = Math.min(1, (t - 0.45) / 1.5);
+      const roll = 1 - (1 - k) ** 2;
+      const hop = Math.abs(Math.sin(Math.min(1, k * 1.6) * Math.PI * 2)) * 0.34 * Math.max(0, 1 - k * 1.6) ** 1.3;
+      put(land[0] + (x - land[0]) * roll, y + hop, land[2] + (z - land[2]) * roll);
+      return k < 1;
+    });
   };
 
   /** Off the wall under a work, then away through the door. `hit` is called as it touches the wall. */
@@ -311,6 +332,7 @@ export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targ
 
   return {
     rest: (id: string) => (play?.done(), (play = null), rest(id)),
+    drop,
     kick,
     shoot,
     /** The keeper slides, faster each round */

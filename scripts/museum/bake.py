@@ -61,7 +61,7 @@ def place(x=0, y=0, z=0, turn=0):
 
 # ── A set is one part of the museum: surfaces share a light picture, props carry light on their corners ──
 class Set:
-    def __init__(self, name): self.name, self.surfaces, self.props = name, [], []
+    def __init__(self, name): self.name, self.surfaces, self.props, self.ends = name, [], [], {}
     def surface(self, pts, faces, uv, w, h, color, tag='room', dens=1, smooth=False, paint=None):
         self.surfaces.append(dict(p=pts, f=faces, uv=uv, w=w, h=h, color=color, tag=tag, dens=dens, smooth=smooth, paint=paint or color))
     def grid(self, fn, nu, nv, w, h, color, prop=False, **k):
@@ -70,7 +70,11 @@ class Set:
         uv = [(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]
         n = nu + 1
         faces = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(nv) for i in range(nu)]
-        if prop: self.props.append((pts, faces, color, k.get('smooth', True)))
+        if prop:
+            self.props.append((pts, faces, color, k.get('smooth', True)))
+            # Ends that stick into the next wall bake black. They take the light of the corner beside them.
+            if k.get('ends') == 'u' and nu > 2: self.ends[id(pts)] = [(j * n + i, j * n + k_) for j in range(nv + 1) for i, k_ in ((0, 1), (nu, nu - 1))]
+            if k.get('ends') == 'v' and nv > 2: self.ends[id(pts)] = [(j * n + i, k_ * n + i) for i in range(n) for j, k_ in ((0, 1), (nv, nv - 1))]
         else: self.surface(pts, faces, uv, w, h, color, **k)
     def flat(self, at, w, h, color, **k):
         self.grid(lambda u, v: at((u - .5) * w, (v - .5) * h), 1, 1, w, h, color, **k)
@@ -161,7 +165,7 @@ def extrude(s, at, profile, a0, a1, color, step=.3):
     """A moulding: profile (out, up) run along a wall from a0 to a1. Its light sits on its corners."""
     n = max(1, round((a1 - a0) / step))
     for (d0, b0), (d1, b1) in zip(profile, profile[1:]):
-        s.grid(lambda u, v: at(a0 + (a1 - a0) * u, b0 + (b1 - b0) * v, d0 + (d1 - d0) * v), n, 1, 1, 1, color, prop=True, smooth=False)
+        s.grid(lambda u, v: at(a0 + (a1 - a0) * u, b0 + (b1 - b0) * v, d0 + (d1 - d0) * v), n, 1, 1, 1, color, prop=True, smooth=False, ends='u')
 def beam(s, w, h, d, color, at, cuts=1, skip=''):
     """A box whose light sits on its corners, for anything small. `cuts` divides its length."""
     side = {
@@ -170,7 +174,7 @@ def beam(s, w, h, d, color, at, cuts=1, skip=''):
         't': (cuts, lambda u, v: at((u - .5) * w, h / 2, (.5 - v) * d)), 'u': (cuts, lambda u, v: at((u - .5) * w, -h / 2, (v - .5) * d)),
     }
     for key, (n, fn) in side.items():
-        if key not in skip: s.grid(fn, n, 1, 1, 1, color, prop=True, smooth=False)
+        if key not in skip: s.grid(fn, n, 1, 1, 1, color, prop=True, smooth=False, ends='u')
 def tube(s, pts, r, color, n=8):
     """Round bar through pts"""
     P = [Vector(p) for p in pts]; rings = []
@@ -180,7 +184,7 @@ def tube(s, pts, r, color, n=8):
     def fn(u, v):
         p, a, b = rings[round(v * (len(P) - 1))]; t = 2 * math.pi * u; q = p + a * math.cos(t) * r - b * math.sin(t) * r
         return tuple(q)
-    s.grid(fn, n, len(P) - 1, 1, 1, color, prop=True)
+    s.grid(fn, n, len(P) - 1, 1, 1, color, prop=True, ends='v')
 def bent(at, k):
     return lambda a, b, d=0: at(a, b, d + k)
 
@@ -209,7 +213,7 @@ class Room:
             edges = [-L / 2] + [v for c in sorted(cuts) for v in c] + [L / 2]
             for a0, a1 in zip(edges[::2], edges[1::2]):
                 if a1 - a0 < .12: continue
-                if dado: self.dado(at, a0, a1, dado)
+                if dado: self.dado(at, a0, a1, dado, self.labels(key, along, x, z))
                 if skirt: extrude(s, bent(at, .035 if dado else 0), [(0, y), (.03, y), (.03, y + .14), (0, y + .14)][1:], a0, a1, dado or paint)
             free = lambda level, a0=-L / 2, a1=L / 2, key=key: self.free(level, a0, a1, holes, gaps.get(key, []), along)
             if rail:
@@ -236,7 +240,7 @@ class Room:
             for k in range(1, n):
                 if long_: beam(s, .06, .14, lz0 - lz1, WHITE, place(lx0 + k * long_ / n, top + up * .7, (lz0 + lz1) / 2))
                 else: beam(s, lx1 - lx0, .14, .06, WHITE, place((lx0 + lx1) / 2, top + up * .7, lz0 - k * (lz0 - lz1) / n))
-            lamp('AREA', ((lx0 + lx1) / 2, top + up - .04, (lz0 + lz1) / 2), 46 * (lx1 - lx0) * (lz0 - lz1), '#e9f3ff', lx1 - lx0, lz0 - lz1, rot=(0, 0, 0))
+            lamp('AREA', ((lx0 + lx1) / 2, top + up - .04, (lz0 + lz1) / 2), 28 * (lx1 - lx0) * (lz0 - lz1), '#e9f3ff', lx1 - lx0, lz0 - lz1, rot=(0, 0, 0))
     def free(self, level, a0, a1, holes, gaps, along):
         """The stretches of a wall with no opening at this height"""
         cuts = [(min(p[0] for p in h) - .02, max(p[0] for p in h) + .02) for h in holes if min(p[1] for p in h) < level < max(p[1] for p in h) + .05] + [tuple(sorted((along(p), along(q)))) for p, q in gaps]
@@ -257,16 +261,33 @@ class Room:
         inner = move(arch(d['w'], d['top'], 24, base), a)
         if base > self.y + .01: inner = inner + inner[:1]
         self.s.strip(at, inner, -d['deep'], 0, d.get('through', WHITE), dens=.8)
-    def dado(self, at, a0, a1, color):
-        """Panelling to the height of a chair back"""
+    def labels(self, key, along, x, z):
+        """Where the site letters the panelling: one stretch of wall under each work"""
+        wall = {'N': (2, z[1]), 'S': (2, z[0]), 'W': (0, x[0]), 'E': (0, x[1])}[key]; out_ = []
+        for p in (p for stop in plan['stops'].values() for p in stop['pieces']):
+            at = p['at']
+            if abs(at[wall[0]] - wall[1]) > .3 or not (x[0] < at[0] < x[1] or wall[0] == 0) or not (z[1] < at[2] < z[0] or wall[0] == 2) or not self.y < at[1] < self.y + 3.5: continue
+            a = along(at[2 - wall[0]]); w = max(1.15, min(p['size'][0], 2.4)) / 2 + .08; out_.append((a - w, a + w))
+        return sorted(out_)
+    def dado(self, at, a0, a1, color, labels=()):
+        """Panelling to the height of a chair back. A work's label gets a panel to itself."""
         s, y, L = self.s, self.y, a1 - a0
         s.poly(bent(at, .012), rect(a0, a1, y, y + .88), color, dens=.45)
-        n = max(1, round(L / 1.15)); st = .12
+        st = .12; spans = []; pen = a0 + st
+        for p0, p1 in [q for q in labels if q[1] > a0 + .6 and q[0] < a1 - .6] + [(a1, None)]:
+            p0 = max(p0, pen) if p1 else a1
+            free = p0 - st - pen
+            if free > .3:
+                n = max(1, round(free / 1.15)); w = (free - st * (n - 1)) / n
+                spans += [(pen + k * (w + st), pen + k * (w + st) + w) for k in range(n)]
+            if p1: spans.append((p0, min(p1, a1 - st))); pen = spans[-1][1] + st
         if L > .45:
-            pw = (L - st * (n + 1)) / n; holes = [rect(a0 + st + k * (pw + st), a0 + st + k * (pw + st) + pw, y + .26, y + .76) for k in range(n)]
+            holes = [rect(p, q, y + .26, y + .76) for p, q in spans]
             s.poly(bent(at, .035), rect(a0, a1, y + .14, y + .88), color, holes, dens=.8)
-            for h in holes: s.strip(at, (h + h[:1])[::-1], .012, .035, color, dens=.4)
+            for h in holes: s.strip(at, (h + h[:1])[::-1], .012, .035, color, dens=3)
         else: s.poly(bent(at, .035), rect(a0, a1, y + .14, y + .88), color, dens=.6)
+        # The ends beside an opening are closed off
+        for a in (a0, a1): s.box(.02, .86, .037, color, lambda u, v, d=0, a=a + (.01 if a == a0 else -.01): at(a + u, y + .45 + v, .0185 + d), 'btuf', dens=3)
         extrude(s, at, [(.035, y + .86), (.05, y + .88), (.075, y + .90), (.075, y + .93), (0, y + .95)], a0, a1, color)
     def pilaster(self, key, q, color=WHITE):
         at, L, along = self.sides[key]; a = along(q); s = self.s; h = self.top - self.y
@@ -310,7 +331,7 @@ def hang(s, stop, top, skip=()):
     for p in plan['stops'][stop]['pieces']:
         if p['id'] in skip: continue
         frame(s, p); away = place(*p['at'], p['faces']); up = min(2.3, top - .12 - p['at'][1])
-        lamp('SPOT', away(0, up, 2.4), 170, '#fff4e8', .12, to=away(0, -.1, 0), angle=1.2)
+        lamp('SPOT', away(0, up, 2.4), 105, '#fff4e8', .12, to=away(0, -.1, 0), angle=1.2)
 
 # The hall: two storeys, arches to the work on both sides, the stairs straight ahead
 hall = part('hall')
@@ -340,8 +361,11 @@ across = lambda a, b, d=0: (d, b, -a)
 stair = part('stairs')
 cut = next(i for i, p in enumerate(steps) if p[0] > 10.05)
 def treads(s, pts, half):
-    s.strip(across, pts, half, -half, '#f3ece4', dens=.8)
-    s.strip(lambda a, b, d=0: (d, b + .012, -a + .012), pts, .8, -.8, ORANGE, dens=.8)
+    # The upright parts are a shade darker, so the flight reads as steps from the front too
+    for at, w, flat_, up_ in ((across, half, '#f3ece4', '#d9cdc1'), (lambda a, b, d=0: (d, b + .012, -a + .012), .8, ORANGE, '#dd4f28')):
+        for n, color in enumerate((flat_, up_)):
+            s.strip(at, pts, w, -w, color, dens=.8)
+            s.surfaces[-1]['f'] = [f for i, f in enumerate(s.surfaces[-1]['f']) if (abs(pts[i][0] - pts[i + 1][0]) < 1e-6) == bool(n)]
 treads(hall, steps[:cut + 1], 1.7); treads(stair, steps[cut:], 1.8)
 line = lambda q: max(0, min(UP / 2, (q - 7.05) / 3.75 * UP / 2)) if q < 12.2 else min(UP, UP / 2 + (q - 12.25) / 3.75 * UP / 2)
 for x in (-1, 1):
@@ -355,8 +379,8 @@ for x in (-1, 1):
     hall.strip(across, top_[::-1], x * 1.71 + .11, x * 1.71 - .11, WHITE, dens=.8)
     beam(hall, .26, .92, .26, WHITE, place(x * 1.71, .46, -6.84)); hall.lathe([(0, .92), (.08, .92), (.07, .955)] + [(.13 * math.sin(a), 1.08 - .13 * math.cos(a)) for a in np.linspace(.5, math.pi, 12)], ORANGE, place(x * 1.71, 0, -6.82), 24)
     tube(hall, [(x * 1.71, line(a) + .92, -a) for a in np.linspace(7.0, 10.1, 9)], .035, PINE)
-    for a in (7.6, 8.6, 9.6): tube(hall, [(x * 1.71, line(a) + .48, -a), (x * 1.71, line(a) + .92, -a)], .016, PINE, 6)
-    tube(stair, [(x * 1.71, line(a) + .92, -a) for a in np.linspace(10.1, 16.1, 25)], .035, PINE)
+    for a in (7.6, 8.6, 9.6): tube(hall, [(x * 1.71, line(a) + b, -a) for b in (.48, .56, .74, .86, .92)], .016, PINE, 6)
+    for a0, a1, n in ((10.1, 10.85, 5), (12.15, 16.1, 17)): tube(stair, [(x * 1.71, line(a) + .92, -a) for a in np.linspace(a0, a1, n)], .035, PINE)
 # The stair's own walls, from the steps up to a round vault
 wall_ = [(10.4, 1.7), (12.4, 2.0), (16.2, 4.1), (16.2, 6.2), (10.4, 6.2)]
 for x in (-1, 1):
@@ -367,6 +391,11 @@ for x in (-1, 1):
     stair.strip(lambda a, b, d=0, x=x: (x * (1.8 + d), b, -a), loop[::-1] if x < 0 else loop, 0, .4, WHITE, dens=.8)
 half = [(-1.8 * math.cos(a), 6.2 + 1.8 * math.sin(a)) for a in np.linspace(0, math.pi, 33)]
 stair.strip(place(), half, -16.2, -10.4, WHITE, smooth=True, dens=.7)
+for z in (-10.75, -13.3, -15.85):  # Ribs under the vault
+    low_ = [(-1.72 * math.cos(a), 6.2 + 1.72 * math.sin(a)) for a in np.linspace(0, math.pi, 33)]
+    stair.strip(place(), low_, z - .15, z + .15, WHITE, smooth=True, dens=.7)
+    for turn in (0, math.pi): stair.poly(place(0, 0, z + (.15 if turn == 0 else -.15), turn), half[::-1] + low_, WHITE, dens=.8)
+    for x in (-1.76, 1.76): stair.box(.08, .02, .3, WHITE, place(x, 6.21, z), 'tfblr', dens=.8)
 # Trophies, at the top
 side_door = dict(a=-18.6, w=1.8, top=UP + 2.1, deep=.4, through=ROSE)
 T_ = Room(stair, *area['trophies'], UP, 8.6, dado=PINE, rail=None, lantern=LIGHT['trophies'], low={'S': UP}, doors={
@@ -395,7 +424,7 @@ def shelf(s, at, w, y0, shelves, gap, depth, seed):
     h = shelves * gap + .04
     for x in (-1, 1): beam(s, .04, h, depth + .03, WHITE, lambda u, v, k=0, x=x: at(u + x * w / 2, v + y0 + h / 2 - .04, k + depth / 2), 1)
     for n in range(shelves + 1): beam(s, w, .04, depth + .02, WHITE, lambda u, v, k=0, n=n: at(u, v + y0 + n * gap - .02, k + depth / 2), 6, 'b')
-    s.poly(bent(at, .015), rect(-w / 2, w / 2, y0, y0 + h), '#e8dccf', dens=.6)
+    s.poly(bent(at, .015), rect(-w / 2, w / 2, y0, y0 + h - .06), '#e8dccf', dens=.6)
     books(s, at, w, y0, shelves, gap, depth, seed)
 
 # The hall is a library too: books up to the cornice between the pilasters
@@ -421,9 +450,10 @@ for name, m in (('research', -1), ('projects', 1)):
     for a in (-.25, .25): beam(s, .04, 1.95, .05, WHITE, lambda u, v, k=0, a=a: at(a + u, 1.525 + v, -.5 + k), 1)
     for b in (1.2, 1.85): beam(s, 1.5, .04, .05, WHITE, lambda u, v, k=0, b=b: at(u, b + v, -.5 + k), 1)
     beam(s, 1.44, .1, .5, PINK if m < 0 else PINE, lambda u, v, k=0: at(u, .6 + v, -.26 + k), 5)
-    lamp('AREA', at(0, 1.5, -.54), 55, '#e9f3ff', 1.4, 1.8, to=at(0, 1.4, 2))
+    lamp('AREA', at(0, 1.5, -.54), 35, '#e9f3ff', 1.4, 1.8, to=at(0, 1.4, 2))
     for k, a in enumerate((-1.24, 1.24)): shelf(s, (lambda a: lambda u, v, k=0: at(u + a, v, k + .036))(a), .84, .1, 7, .42, .3, 11 + k + (5 if m > 0 else 0))
-    lamp('AREA', (m * 5.6, 3.66, -17.4), 60, '#fff4e8', 3, 1.4, rot=(0, 0, 0))
+    for z in (-16.7, -17.55, -18.4): beam(s, x1 - x0, .2, .16, WHITE, place(m * 5.6, 3.6, z), 14, 't')
+    lamp('AREA', (m * 5.6, 3.46, -17.4), 60, '#fff4e8', 3, 1.4, rot=(0, 0, 0))
     lamp('AREA', (0, 2.42, -17.5), 9, '#fff4e8', 1.2, .8, rot=(0, 0, 0))
     s.words('Research' if m < 0 else 'Projects', .4, PINE, place(m * 5.6, 3.36, -19.2), 4)
     hang(s, name, 3.7)
@@ -452,7 +482,7 @@ work.poly(bent(rack, .22), rect(-RW / 2 - .04, RW / 2 + .04, -.04, RH + .04), PI
 edge = rect(-RW / 2 - .04, RW / 2 + .04, -.04, RH + .04); work.strip(rack, (edge + edge[:1])[::-1], 0, .22, PINE, dens=.6)
 work.words('Work and campus', .4, PINE, place(-10.2, UP + 3.02, -18.6, math.pi / 2), 5)
 hang(work, 'work', 8.2)
-work.tree(-4.4, -16.8, .95, 32, y=UP)
+work.tree(-4.25, -16.65, .65, 32, y=UP)
 
 # Off hours
 off = part('off')
@@ -466,7 +496,7 @@ for a in (-1 / 3, 1 / 3): beam(off, .045, 1.5, .06, PINE, lambda u, v, k=0, a=a:
 beam(off, 2.0, .045, .06, PINE, lambda u, v, k=0: at(u, UP + 1.5 + v, -.95 + k), 6)
 beam(off, 2.44, .12, .88, PINE, lambda u, v, k=0: at(u, UP + .51 + v, -.46 + k), 8)
 for a, tone in ((.95, ORANGE), (.62, PINK)): beam(off, .1, .4, .42, tone, lambda u, v, k=0, a=a: at(a + u + v * .25, UP + .78 + v, -.6 + k), 1)
-lamp('AREA', at(0, UP + 1.5, -.9), 80, '#e9f3ff', 1.9, 1.4, to=at(0, UP + 1.2, 3))
+lamp('AREA', at(0, UP + 1.5, -.9), 50, '#e9f3ff', 1.9, 1.4, to=at(0, UP + 1.2, 3))
 # The guitar, leaning in the window
 def guitar(s, at):
     side = [(0, 0), (.13, .012), (.19, .07), (.2, .15), (.165, .23), (.14, .275), (.145, .33), (.15, .38), (.125, .43), (.05, .455), (0, .456)]
@@ -484,7 +514,7 @@ lean = lambda a, b, d=0: at(-.55 + a * 1.35 - b * .32, UP + .575 + b * 1.3, -.42
 guitar(off, lean)
 off.words('Off hours', .4, PINE, place(10.2, UP + 2.95, -18.6, -math.pi / 2), 5)
 hang(off, 'off', 8.2, ('guitar',))
-off.tree(9.45, -16.95, .95, 33, y=UP)
+off.tree(9.75, -16.65, .65, 33, y=UP)
 rug = lambda a, b, d=0: (7.1 + a, UP + .012, -19.2 - b); off.poly(rug, [(1.5 * a, 1.05 * b) for a, b in circle(1, 48)], ROSE, dens=.8); off.poly(lambda a, b, d=0: (7.1 + a, UP + .016, -19.2 - b), [(1.3 * a, .86 * b) for a, b in circle(1, 48)], PINK, dens=.8)
 
 # Two degrees
@@ -517,7 +547,7 @@ for n, (x, z, k) in enumerate(((-6.85, -8.75, 1.1), (6.85, -8.75, 1.1), (6.75, -
 # Blank faces for the two clocks
 for x in (2.55, 3.72):
     hall.lathe([(0, 0), (.42, 0), (.44, .02), (.44, .05), (.4, .05), (.4, .03), (0, .03)], PINE, (lambda x: lambda a, b, d=0: (x + a, 4.98 - d, -10 + b))(x), 40)
-lamp('AREA', (0, 1.9, -.5), 170, '#fff6ec', 2.6, 3.2, to=(0, 1.6, -8))
+lamp('AREA', (0, 1.9, -.5), 100, '#fff6ec', 2.6, 3.2, to=(0, 1.6, -8))
 
 # ── Outside ──
 out = Set('front')
@@ -622,8 +652,9 @@ def build(s):
     s.mesh = bpy.data.objects.new(s.name, m); S.collection.objects.link(s.mesh); s.v, s.f, s.uv = v, f, uv
     v, f, mi, sm, names, cols = [], [], [], [], [], []
     s.props.sort(key=len); s.still = sum(len(q[0]) for q in s.props if len(q) == 4)  # leaves go last
+    s.twins = []
     for pts, faces, color, smooth, *_ in s.props:
-        o = len(v); v += [flip(p) for p in pts]; cols += [lin(color)] * len(pts)
+        o = len(v); s.twins += [(o + a, o + b) for a, b in s.ends.get(id(pts), [])]; v += [flip(p) for p in pts]; cols += [lin(color)] * len(pts)
         if color not in names: names.append(color)
         for face in faces: f.append(tuple(o + k for k in face)); mi.append(names.index(color)); sm.append(smooth)
     m = bpy.data.meshes.new(s.name + '-props'); m.from_pydata(v, [], f)
@@ -698,6 +729,7 @@ for n, s in enumerate(sets):
     for k in sets: k.mesh.hide_render = k.propmesh.hide_render = (k is facade) if inside else k not in (facade, hall)
     for f in floors: f.hide_render = (f is lawn) == inside
     light = bake_corners(s.propmesh, s.name); a = time.time()
+    if s.twins: to, by = np.array(s.twins).T; light[to] = light[by]
     write(s, light)
     bake_image(s.mesh, SIZE, SIZE, SPP, s.name); b = time.time()
     fs = SIZE // 2

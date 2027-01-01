@@ -82,7 +82,7 @@ export function Gallery() {
         {rooms.map((r) => (
           <section key={r.id} data-room aria-labelledby={`room-${r.id}`} className={`room on-${r.ground}`}>
             <header className="room-sign">
-              <h3 id={`room-${r.id}`} className="wide text-[clamp(2.4rem,5vw,4.6rem)]">
+              <h3 id={`room-${r.id}`} className="wide text-[clamp(2.2rem,4.4vw,4.1rem)]">
                 {r.name}
               </h3>
               <p className="lead mt-5">{r.intro}</p>

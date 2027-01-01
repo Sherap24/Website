@@ -490,9 +490,15 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     const loose: number[] = [];
     const [W, H] = [0.26, 0.3];
     const line: number[] = [];
-    for (const [a, b] of [[[3.85, UP + 3.86, -20.6], [10.15, UP + 3.86, -22.1]], [[3.85, UP + 3.86, -22.1], [10.15, UP + 3.86, -20.9]]]) {
+    const strings: [Point, Point, number][] = [
+      [[3.85, UP + 3.86, -20.6], [10.15, UP + 3.86, -22.1], 0.42],
+      [[3.85, UP + 3.86, -22.1], [10.15, UP + 3.86, -20.9], 0.42],
+      // Along the window wall, so they are the first thing you see
+      [[10.06, UP + 3.68, -22.5], [10.06, UP + 3.68, -16.3], 0.12],
+    ];
+    for (const [a, b, sag] of strings) {
       const n = 21;
-      const at = (t: number) => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t - (k === 1 ? 0.42 * 4 * t * (1 - t) : 0));
+      const at = (t: number) => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t - (k === 1 ? sag * 4 * t * (1 - t) : 0));
       for (let k = 0; k < 40; k++) line.push(...at(k / 40), ...at((k + 1) / 40));
       for (let i = 0; i < n; i++) {
         const [l, r] = [at((i + 0.5) / n - W / 2 / 6.5), at((i + 0.5) / n + W / 2 / 6.5)];
@@ -519,6 +525,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
         '#include <begin_vertex>',
         `#include <begin_vertex>
         transformed.z += loose * (0.07 * sin(breeze * 1.9 + position.x * 2.4) + 0.03 * sin(breeze * 3.7 + position.x * 7.0));
+        transformed.x -= loose * 0.04 * (1.0 + sin(breeze * 1.6 + position.z * 2.1));
         transformed.y += loose * loose * 0.03 * (1.0 + sin(breeze * 1.9 + position.x * 2.4));`,
       );
     };
@@ -655,11 +662,13 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       const way = id === 'front' ? undefined : ways[i];
       g.visible = Boolean(way);
       if (!way) return;
-      const to = way.path[0] ?? stops[way.to].at;
-      const [dx, dz] = [to[0] - at[0], to[2] - at[2]];
-      const d = Math.hypot(dx, dz);
-      const far = Math.min(d, way.to === 'trophies' && id === 'hall' ? d - 0.95 : size.w < size.h ? 2.7 : 2.9);
-      g.position.set(at[0] + (dx / d) * far, at[1] + 0.02, at[2] + (dz / d) * far);
+      // Far enough along the way that a laptop screen shows all of it, and always before the stairs
+      const walk = new Path([at, ...way.path, stand(stops[way.to])]);
+      const climb = id === 'hall' && way.to === 'trophies' && way.path[0];
+      const far = climb ? at[2] - climb[2] - 0.35 : Math.min(walk.length, 3.9);
+      const [x, , z] = walk.at(far);
+      const [dx, , dz] = walk.heading(far);
+      g.position.set(x, at[1] + 0.02, z);
       g.rotation.set(-Math.PI / 2, Math.atan2(-dx, -dz), 0);
       g.userData.pick = `go:${way.to}`;
     });
@@ -890,7 +899,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     return {
       spot: stand(stop),
       lift: 0,
-      now: { s: 0, yaw, pitch: front ? 0.13 : 0, right: front && size.w >= 900 ? size.w * -0.3 : 0, bottom: front ? 0 : tall() ? size.h * 0.4 : size.h < 480 ? size.h * 0.3 : 0, doors: front ? 0 : 1, marks: front ? 0 : 1 },
+      now: { s: 0, yaw, pitch: front ? 0.13 : 0, right: front && size.w >= 900 ? size.w * -0.3 : 0, bottom: front ? 0 : tall() ? size.h * 0.45 : size.h < 480 ? size.h * 0.3 : size.w < 1100 ? size.h * 0.25 : 0, doors: front ? 0 : 1, marks: front ? 0 : 1 },
     };
   };
 
@@ -1141,6 +1150,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     },
     ball: {
       rest: (id: string) => (ball.rest(id), wake()),
+      drop: () => (wake(), ball.drop()),
       kick: (from: string, next: string, piece: string | undefined, hit: () => void) => {
         const done = ball.kick(from, next, piece ? stops[from].pieces.find((p) => p.id === piece) : undefined, hit);
         stir();

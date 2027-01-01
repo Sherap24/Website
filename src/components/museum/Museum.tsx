@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Side } from './ball';
 import { Ask } from './Ask';
 import { Ball, FloorMap, markYou } from './FloorMap';
@@ -17,6 +18,13 @@ type Key = 'up' | 'left' | 'right' | 'down';
 type Move = { label: string; to: Pose; gait?: Gait };
 const norm = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const keepPaused = (on: boolean) => {
+  try {
+    localStorage.setItem('museum-paused', on ? '1' : '');
+  } catch {
+    // Private windows may refuse. It lasts for this visit then.
+  }
+};
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const yawTo = (p: Piece, at: string) => {
@@ -25,6 +33,8 @@ const yawTo = (p: Piece, at: string) => {
 };
 /** Every work in a room, in the order you would meet them turning right */
 const around = (at: string) => [...stops[at].pieces].sort((a, b) => yawTo(b, at) - yawTo(a, at));
+/** An upright screen shows less of the hall, so it faces a little to the left, where the board and Research are */
+const front = (id: string) => stops[id].front + (id === 'hall' && typeof window !== 'undefined' && window.innerWidth < window.innerHeight ? 0.07 : 0);
 const near = (a: string, b: string) => route(a, b).ways.length === 1;
 
 function Arrow({ turn }: { turn: number }) {
@@ -60,6 +70,9 @@ export function Museum() {
   const [shots, setShots] = useState<boolean[]>([]);
   const [report, setReport] = useState(false);
   const live = useRef(pose);
+  /** The ball says hello the first time you walk in */
+  const met = useRef(false);
+  const calm = useRef(false);
   const book = useRef(visit);
   const picked = useRef<(what: string) => void>(() => {});
 
@@ -77,20 +90,25 @@ export function Museum() {
   const cover = useCallback((withPiece: boolean): Cover => {
     const el = stage.current;
     if (!withPiece || !el) return { right: 0, bottom: 0 };
-    if (el.clientHeight < 480) return { right: el.clientWidth / 2, bottom: 0 };
-    return el.clientWidth >= 1100 ? { right: 440, bottom: 0 } : { right: 0, bottom: el.clientHeight * 0.5 };
+    if (el.clientWidth < 1100 && el.clientHeight < 480) return { right: el.clientWidth / 2, bottom: 0 };
+    if (el.clientWidth < 1100) return { right: 0, bottom: el.querySelector<HTMLElement>('.sheet')?.offsetHeight ?? el.clientHeight / 2 };
+    const dock = el.querySelector('.dock');
+    return { right: dock ? el.getBoundingClientRect().right - dock.getBoundingClientRect().left + 12 : 556, bottom: 0 };
   }, []);
 
   const go = useCallback(
     async (next: Pose, gait: Gait = 'walk') => {
       const from = live.current;
       live.current = next;
-      setPose(next);
-      if (next.at !== from.at) {
-        setKicked(null);
-        setReport(false);
-        if (next.at !== 'hall') setBack(false);
-      }
+      // Drawn now, so the picture can be centred in what the sheet leaves free
+      flushSync(() => {
+        setPose(next);
+        if (next.at !== from.at) {
+          setKicked(null);
+          setReport(false);
+          if (next.at !== 'hall') setBack(false);
+        }
+      });
       const cut = still() || gait === 'cut';
       if (cut && next.at !== from.at) {
         setDip(true);
@@ -114,7 +132,11 @@ export function Museum() {
           scene.current?.ball.rest(next.at);
         }
       }
-      if (next.piece && !still()) void scene.current?.animate(next.piece);
+      if (next.at === 'hall' && !next.piece && !met.current) {
+        met.current = true;
+        if (book.current.ball === 'hall' && !still()) void scene.current?.ball.drop();
+      }
+      if (next.piece && !still() && !calm.current) void scene.current?.animate(next.piece);
     },
     [cover, note],
   );
@@ -126,6 +148,11 @@ export function Museum() {
       book.current = recall();
       setVisit(book.current);
       setBack(book.current.passed.length > 0);
+      try {
+        if (localStorage.getItem('museum-paused')) setPaused(true);
+      } catch {
+        // Private windows may refuse
+      }
       try {
         const [{ createScene }] = await Promise.all([import('./scene'), document.fonts.ready]);
         if (off || !canvas.current) return;
@@ -190,10 +217,10 @@ export function Museum() {
   };
   const show = (p: Piece): Move => ({ label: p.name, to: { at: pose.at, yaw: yawTo(p, pose.at), piece: p.id } });
   /** Where a step back takes you: out of the room, towards the front door */
-  const out = pose.at === 'hall' || pose.at === 'garden' || outside ? undefined : stop.floor === 2 && pose.at !== 'trophies' ? 'trophies' : 'hall';
+  const out = outside ? undefined : pose.at === 'hall' ? 'garden' : pose.at === 'garden' ? 'hall' : stop.floor === 2 && pose.at !== 'trophies' ? 'trophies' : 'hall';
 
   const moves: Partial<Record<Key, Move>> = outside
-    ? { up: { label: 'Walk in', to: { at: 'hall', yaw: 0 } } }
+    ? { up: { label: 'Walk in', to: { at: 'hall', yaw: front('hall') } } }
     : piece
       ? {
           left: stop.pieces.length > 1 ? show(beside(-1)) : undefined,
@@ -208,7 +235,7 @@ export function Museum() {
               : undefined,
           left: turn(-1),
           right: turn(1),
-          down: out ? { label: `Go back to ${stops[out].name}`, to: { at: out, yaw: stops[out].front }, gait: 'back' } : undefined,
+          down: out ? { label: out === 'garden' ? 'Go out to the garden' : `Go back to ${stops[out].name}`, to: { at: out, yaw: stops[out].front }, gait: out === 'garden' || pose.at === 'garden' ? 'walk' : 'back' } : undefined,
         };
 
   const press = (move?: Move) => {
@@ -220,8 +247,8 @@ export function Museum() {
   const visitRoom = (id: string) => {
     plan.current?.close();
     setAsking(false);
-    if (id === pose.at) return void go({ at: id, yaw: stop.front });
-    go({ at: id, yaw: stops[id].front }, near(pose.at, id) ? 'walk' : 'cut');
+    if (id === pose.at) return void go({ at: id, yaw: front(id) });
+    go({ at: id, yaw: front(id) }, near(pose.at, id) ? 'walk' : 'cut');
   };
 
   /* ── Pass the ball ── */
@@ -274,19 +301,20 @@ export function Museum() {
         if (!still()) s.ball.play(true, taken.length);
       } else {
         s.ball.play(false, 0);
-        note({ ball: 'garden' });
+        note({ ball: 'garden', done: true });
         setReport(true);
       }
     }
     setBusy(false);
   };
   const again = () => {
-    note({ passed: [], ball: 'hall' });
+    note({ passed: [], ball: 'hall', done: false });
+    setBack(false);
     setShots([]);
     setReport(false);
     scene.current?.ball.colour(0);
     scene.current?.ball.rest('hall');
-    go({ at: 'hall', yaw: 0 });
+    go({ at: 'hall', yaw: front('hall') });
   };
 
   useEffect(() => {
@@ -309,6 +337,7 @@ export function Museum() {
     sound.on = noise;
   }, [noise]);
   useEffect(() => {
+    calm.current = paused;
     if (state === 'ready') scene.current?.live(!paused && !still());
   }, [paused, state]);
 
@@ -325,7 +354,7 @@ export function Museum() {
   useEffect(() => {
     onward.current = (key) => {
       const move = moves[key];
-      if (move && !piece && !move.to.piece && !outside && scene.current?.near()) press(move);
+      if (move && !piece && !move.to.piece && !outside && move.to.at !== 'garden' && scene.current?.near()) press(move);
     };
   });
   const letGo = () => {
@@ -388,22 +417,29 @@ export function Museum() {
 
   const name = (id: string) => stops[id].name;
   const goals = shots.filter(Boolean).length;
-  const penalty = !kicked && visit.passed.length >= 2 && pose.at !== 'garden' && visit.passed.length < 6;
+  const penalty = !kicked && !visit.done && visit.passed.length >= 2 && pose.at !== 'garden';
+  /** The three kicks only make sense with the buttons in sight */
+  const hushed = quiet && pose.at !== 'garden';
   const talk = (() => {
     if (pose.at === 'garden') {
       const last = shots[shots.length - 1];
       if (!shots.length) return { says: stop.says, aim: true };
+      if (visit.done) return { says: `Full time: ${goals} out of ${KICKS}.` };
       return { says: `${last ? 'Goal.' : 'Saved. By cardboard.'} ${shots.length < KICKS ? `${shots.length} of ${KICKS} taken.` : ''}`, aim: shots.length < KICKS };
     }
     if (kicked) return { says: kicked.line ?? 'Off it goes, through the left arch.', follow: kicked.to };
+    if (pose.at === 'hall' && visit.done) return { says: back ? 'Welcome back. Fancy another round?' : stop.says };
     if (back && pose.at === 'hall' && visit.ball !== 'hall') return { says: `Welcome back. The ball is still in ${visit.ball === 'garden' ? 'the garden' : name(visit.ball)}.`, follow: visit.ball };
-    return { says: stop.says };
+    return { says: stop.says, follow: visit.done ? undefined : visit.ball };
   })();
 
   const map = { here: pose.at, ahead: piece ? undefined : moves.up?.to.at === pose.at ? undefined : moves.up?.to.at, seen: visit.seen, passed: visit.passed, ball: visit.ball };
   const where = stop.floor ? `${stop.name}, floor ${stop.floor}` : stop.name;
   const pause = (
-    <button type="button" className="text-button ui" onClick={() => setPaused(!paused)}>
+    <button type="button" className="text-button ui" onClick={() => {
+        keepPaused(!paused);
+        setPaused(!paused);
+      }}>
       {paused ? 'Resume motion' : 'Pause motion'}
     </button>
   );
@@ -417,14 +453,73 @@ export function Museum() {
   );
 
   return (
-    <section ref={stage} tabIndex={-1} className="stage on-white" aria-label="Walk-through museum" onKeyDown={onKeyDown} data-state={state} data-at={pose.at} data-piece={piece ? '' : undefined}>
+    <section ref={stage} tabIndex={-1} className="stage on-white" aria-label="Walk-through museum" onKeyDown={onKeyDown} data-state={state} data-at={pose.at} data-piece={piece ? '' : undefined} data-report={report || undefined}>
       <Image src="/museum/front.jpg" alt="" fill preload sizes="100vw" className="object-cover object-[50%_40%]" />
       <canvas ref={canvas} className="stage-canvas" aria-hidden onPointerDown={() => stage.current?.focus({ preventScroll: true })} />
       <div className="stage-dip" data-on={dip || undefined} />
 
       <p className="sr-only" aria-live="polite">
-        {outside ? 'Outside the museum' : piece ? piece.exhibit.title : `${where}. Facing ${facing?.name}`}
+        {outside ? 'Outside the museum' : piece ? `${piece.exhibit.title}. ${piece.exhibit.text}` : report ? `Full time: ${goals} out of ${KICKS}.` : `${where}. Facing ${facing?.name}`}
       </p>
+
+      {/* First in reading order: what you stepped up to comes before the map and the arrows */}
+      {piece && !asking && (
+        <section className="sheet on-white" aria-labelledby="piece-title" key={piece.id}>
+          <h2 id="piece-title" className="statement">
+            {piece.exhibit.title}
+          </h2>
+          {piece.exhibit.date && <p className="ui mt-2">{piece.exhibit.date}</p>}
+          <p className="mt-3">{piece.exhibit.text}</p>
+          {piece.id === 'guitar' && <Guitar />}
+          <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            {piece.exhibit.href && (
+              <Link href={piece.exhibit.href} className="btn">
+                {piece.id === 'farewell' ? 'Say hello' : piece.exhibit.href === '/about' ? 'More about me' : piece.exhibit.href.startsWith('/research') ? 'Read the research' : 'See the project'}
+              </Link>
+            )}
+            <button type="button" className="text-button ui min-h-[2.75rem]" onClick={() => press(moves.down)}>
+              Step back
+            </button>
+          </p>
+        </section>
+      )}
+      {report && !asking && (
+        <section className="sheet on-white" aria-labelledby="report-title">
+          <h2 id="report-title" className="statement">
+            Full time: {goals} out of {KICKS}
+          </h2>
+          {(goals === 0 || goals === KICKS) && <p className="mt-3">{goals ? 'The cardboard wants a rematch.' : 'The cardboard is thrilled.'}</p>}
+          {worksHit(visit.passed).length > 0 ? (
+            <>
+              <p className="mt-3">What your ball hit on the way:</p>
+              <ul className="report ui">
+                {worksHit(visit.passed).map(({ work, line }) => (
+                  <li key={work.id}>
+                    {work.exhibit.href ? <Link href={work.exhibit.href}>{work.exhibit.title}</Link> : <b>{work.exhibit.title}</b>}
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-3">Kick off again from the hall, and the ball will show you round the rooms.</p>
+          )}
+          <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/contact" className="btn">
+              Say hello
+            </Link>
+            <a href="/resume.pdf" className="text-button ui min-h-[2.75rem]">
+              Résumé (PDF)
+            </a>
+            <button type="button" className="text-button ui min-h-[2.75rem]" onClick={again}>
+              Kick off again
+            </button>
+            <button type="button" className="text-button ui min-h-[2.75rem]" onClick={() => setReport(false)}>
+              Close
+            </button>
+          </p>
+        </section>
+      )}
 
       {outside ? (
         <div className="stage-door on-pine">
@@ -432,7 +527,7 @@ export function Museum() {
           <p className="lead mt-3">
             {state === 'none'
               ? "Your browser can't draw the rooms, but the whole collection is on one wall just below."
-              : 'Two floors of research, projects, trophies and home, with me as your guide. Bring a good right foot.'}
+              : 'Two floors of research, projects, trophies and home, with me as your guide. There is a ball waiting in the hall.'}
           </p>
           <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             {state === 'none' ? (
@@ -454,11 +549,11 @@ export function Museum() {
           <h1 className="sr-only">Asahi&apos;s museum</h1>
 
           {!asking && !piece && !report && (
-            <div className="guide on-pine" data-quiet={quiet || undefined}>
-              <button type="button" className="guide-face on-pink" onClick={() => (quiet ? setQuiet(false) : setAsking(true))} aria-label={quiet ? 'Hear the guide' : 'Ask the guide a question'}>
+            <div className="guide on-pine" data-quiet={hushed || undefined}>
+              <button type="button" className="guide-face on-pink" onClick={() => (hushed ? setQuiet(false) : setAsking(true))} aria-label={hushed ? 'Hear the guide' : 'Ask the guide a question'}>
                 <Image src="/museum/guide.webp" alt="" width={1010} height={1259} unoptimized draggable={false} />
               </button>
-              {!quiet && (
+              {!hushed && (
                 <div className="guide-says">
                   <p aria-live="polite">{talk.says}</p>
                   {talk.aim ? (
@@ -473,12 +568,17 @@ export function Museum() {
                     <p className="guide-do">
                       {talk.follow && talk.follow !== pose.at && (
                         <button type="button" className="btn btn-small" onClick={() => go({ at: talk.follow!, yaw: stops[talk.follow!].front }, route(pose.at, talk.follow!).ways.length <= 2 ? 'walk' : 'cut')}>
-                          {talk.follow === 'garden' ? 'Take the penalty' : `Follow it to ${name(talk.follow)}`}
+                          {talk.follow === 'garden' ? 'Take the penalty' : kicked || back ? `Follow it to ${name(talk.follow)}` : 'Find the ball'}
                         </button>
                       )}
                       {ballHere && !kicked && (
                         <button type="button" className="btn btn-small" onClick={kick} aria-disabled={busy || undefined}>
                           Kick the ball
+                        </button>
+                      )}
+                      {visit.done && (pose.at === 'garden' || pose.at === 'hall') && (
+                        <button type="button" className="btn btn-small" onClick={again}>
+                          Kick off again
                         </button>
                       )}
                       {penalty && (
@@ -493,7 +593,7 @@ export function Museum() {
                   )}
                 </div>
               )}
-              {!quiet && !talk.aim && (
+              {!hushed && !talk.aim && (
                 <button type="button" className="guide-hide" onClick={() => setQuiet(true)} aria-label="Hide the guide">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
                     <path d="M7 7L17 17M17 7L7 17" />
@@ -511,7 +611,10 @@ export function Museum() {
               </nav>
               <button type="button" className="dock-mini" onClick={() => plan.current?.showModal()} aria-label={`Map. You are in ${where}`}>
                 <span className="ui" aria-hidden>
-                  {stop.short}
+                  {stop.name}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13" />
+                  </svg>
                 </span>
                 <FloorMap {...map} small />
               </button>
@@ -519,11 +622,13 @@ export function Museum() {
                 <p className="steps-to ui" aria-hidden>
                   {(moves.up ?? (piece ? moves.down : undefined))?.label ?? `Facing ${facing?.name}`}
                 </p>
-                <span className="steps-ball ui" title="Rooms the ball has been through">
-                  <Ball />
-                  <span className="sr-only">The ball has been through </span>
-                  {visit.passed.length}/6
-                </span>
+                {visit.passed.length > 0 && (
+                  <span className="steps-ball ui" title="Rooms the ball has been through">
+                    <Ball />
+                    <span className="sr-only">The ball has been through </span>
+                    {visit.passed.length}/6
+                  </span>
+                )}
                 {button('up', 0)}
                 <button type="button" className="steps-sound" aria-pressed={noise} aria-label="Sound" onClick={() => setNoise(!noise)}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -553,80 +658,55 @@ export function Museum() {
         </>
       )}
 
-      {piece && !asking && (
-        <section className="sheet on-white" aria-labelledby="piece-title" key={piece.id}>
-          <h2 id="piece-title" className="statement">
-            {piece.exhibit.title}
-          </h2>
-          {piece.exhibit.date && <p className="ui mt-2">{piece.exhibit.date}</p>}
-          <p className="mt-3">{piece.exhibit.text}</p>
-          {piece.id === 'guitar' && <Guitar />}
-          <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-            {piece.exhibit.href && (
-              <Link href={piece.exhibit.href} className="btn">
-                {piece.id === 'farewell' ? 'Say hello' : piece.exhibit.href === '/about' ? 'More about me' : piece.exhibit.href.startsWith('/research') ? 'Read the research' : 'See the project'}
-              </Link>
-            )}
-            <button type="button" className="text-button ui min-h-[2.75rem]" onClick={() => press(moves.down)}>
-              Step back
-            </button>
-          </p>
-        </section>
-      )}
-      {report && !asking && (
-        <section className="sheet on-white" aria-labelledby="report-title">
-          <h2 id="report-title" className="statement">
-            Full time: {goals} out of {KICKS}
-          </h2>
-          {goals === 0 && <p className="mt-3">The cardboard is thrilled.</p>}
-          {worksHit(visit.passed).length > 0 ? (
-            <>
-              <p className="mt-3">What your ball hit on the way:</p>
-              <ul className="report ui">
-                {worksHit(visit.passed).map((p) => (
-                  <li key={p.id}>{p.exhibit.href ? <Link href={p.exhibit.href}>{p.exhibit.title}</Link> : p.exhibit.title}</li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className="mt-3">Kick off again from the hall, and the ball will show you round the rooms.</p>
-          )}
-          <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/contact" className="btn">
-              Say hello
-            </Link>
-            <button type="button" className="text-button ui min-h-[2.75rem]" onClick={again}>
-              Kick off again
-            </button>
-          </p>
-        </section>
-      )}
       {asking && <Ask onClose={() => setAsking(false)} />}
     </section>
   );
 }
 
-/** Six strings you can pick, and a strum that moves through four chords */
+/** Six strings you can pick or drag across, and a strum that moves through four chords */
 function Guitar() {
   const chord = useRef(0);
+  const box = useRef<HTMLDivElement>(null);
+  const shake = (i: number, after = 0) => {
+    const el = box.current?.querySelectorAll<HTMLElement>('[data-string] i')[i];
+    if (el && !still()) el.animate({ transform: [0, 2, -2, 1.5, -1, 0.5, 0].map((y) => `translateY(${y}px)`) }, { duration: 420, delay: after });
+  };
+  const play = (i: number) => {
+    sound.string(i);
+    shake(i);
+  };
   return (
-    <div className="guitar" role="group" aria-label="Guitar strings">
+    <div className="guitar" role="group" aria-label="Guitar" ref={box}>
+      <button
+        type="button"
+        className="btn btn-small"
+        onClick={() => {
+          const frets = CHORDS[chord.current++ % CHORDS.length];
+          sound.strum(frets);
+          frets.forEach((f, i) => f >= 0 && shake(i, i * 45));
+        }}
+      >
+        Strum (plays sound)
+      </button>
       {STRINGS.map((s, i) => (
         <button
           key={s.name}
           type="button"
+          data-string
           style={{ '--thick': `${5.5 - i * 0.8}px` } as React.CSSProperties}
-          onPointerDown={() => sound.string(i)}
-          onPointerEnter={(e) => e.buttons && sound.string(i)}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && sound.string(i)}
+          onPointerDown={(e) => {
+            // A finger belongs to the first string it touches. Let it go, so it can drag over the rest.
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+            play(i);
+          }}
+          onPointerEnter={(e) => e.buttons && play(i)}
+          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && play(i)}
           aria-label={`${i === 5 ? 'High' : i === 0 ? 'Low' : ''} ${s.name.toUpperCase()} string`.trim()}
         >
           {s.name}
+          <i aria-hidden />
         </button>
       ))}
-      <button type="button" className="btn btn-small" onClick={() => sound.strum(CHORDS[chord.current++ % CHORDS.length])}>
-        Strum (plays sound)
-      </button>
     </div>
   );
 }

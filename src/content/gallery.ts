@@ -93,7 +93,7 @@ export const rooms: Room[] = [
     name: 'Research',
     short: 'Research',
     floor: 1,
-    intro: 'Three posters, each presented at Mississippi State. That is me beside every one of them.',
+    intro: 'Three posters from Mississippi State, with me beside each one.',
     ground: 'pine',
     exhibits: [
       poster(
@@ -102,7 +102,7 @@ export const rooms: Room[] = [
         `Reads a worker's activity from body pose. ${construction.accuracyPercent} accuracy on ${construction.testVideos} videos of people it had never seen.`,
       ),
       photo('poster-construction', [960, 1200], 'Asahi in a dark suit, smiling beside the construction poster', {
-        title: 'Presenting it',
+        title: 'Presenting the construction study',
         date: 'July 2026',
         text: 'At the Summer Undergraduate Research Showcase, Mississippi State.',
         aside: true,
@@ -124,9 +124,9 @@ export const rooms: Room[] = [
         `Sleep EEG from ${sleep.recordings} people, with and without ADHD, compared band by band.`,
       ),
       photo('poster-sleep', [960, 1200], 'Asahi in a grey blazer beside the ADHD sleep poster', {
-        title: 'The other day',
+        title: 'Presenting the sleep study',
         date: 'April 2025',
-        text: 'The same symposium, with the sleep EEG poster.',
+        text: 'The first of my two days at the spring research symposium.',
         aside: true,
       }),
     ],
@@ -136,14 +136,14 @@ export const rooms: Room[] = [
     name: 'Projects',
     short: 'Projects',
     floor: 1,
-    intro: 'Things that watch, predict and keep score. Step up to one and it moves.',
+    intro: 'Things that watch, predict and keep score. Step up and they move.',
     ground: 'white',
     exhibits: [
       project(
         'basketball-all-net-ai',
         [1760, 990],
         'shot',
-        `Formerly Basketball All Net AI. Finds the ball in a phone video. ${basketball.balls.found} of ${basketball.balls.total} spotted near the rim, up from ${basketball.balls.beforeTraining} before training. Photo: Ricardo Diaz, CC BY 2.0.`,
+        `Finds the ball in a phone video. ${basketball.balls.found} of ${basketball.balls.total} spotted near the rim, up from ${basketball.balls.beforeTraining} before training. It used to be called Basketball All Net AI. Photo: Ricardo Diaz, CC BY 2.0.`,
         'A player on a rooftop court at sunset, the ball stopped just above the rim, with the words: Made? Missed? It won\'t guess.',
       ),
       project(
@@ -242,12 +242,12 @@ export const rooms: Room[] = [
     name: 'Off hours',
     short: 'Off hours',
     floor: 2,
-    intro: 'From Nepal, with a guitar and a football. The guitar on the window seat works.',
+    intro: 'From Nepal, with a guitar and a football. The guitar works.',
     ground: 'white',
     exhibits: [
       photo('guitar', [912, 1330], "Asahi on a stage with an acoustic guitar, under prayer flags and beside Nepal's flag", {
         title: 'On stage',
-        text: "A guitar, a string of prayer flags and Nepal's flag behind me.",
+        text: "No rebuttals, just a guitar, with prayer flags above me and Nepal's flag behind.",
       }),
       photo('stupa', [1039, 1400], 'Asahi in traditional dress at night in front of Boudha Stupa, hung with prayer flags', {
         title: 'Boudha Stupa, Kathmandu',
@@ -265,7 +265,7 @@ export const rooms: Room[] = [
     name: 'Two degrees',
     short: 'Degrees',
     floor: 2,
-    intro: 'Mississippi State University, where one major turned out not to be enough.',
+    intro: 'Mississippi State. One major turned out not to be enough.',
     ground: 'pink',
     exhibits: [
       {

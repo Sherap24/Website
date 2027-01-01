@@ -5,7 +5,7 @@ from PIL import Image, ImageFilter
 
 raw, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-EXPOSURE = {'in': 1.14, 'out': .62}
+EXPOSURE = {'in': 1.42, 'out': .62}
 SOFT = {'in': 2.2, 'out': 2.6}
 AREAS = json.load(open(sys.argv[3]))['areas']
 where_is = lambda n: 'out' if n.startswith('front') else 'in'

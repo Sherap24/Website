@@ -112,7 +112,7 @@ const guitar: Exhibit = {
   kind: 'plaque',
   words: '',
   title: 'The house guitar',
-  text: 'Six strings, all in tune. Pick a few.',
+  text: 'Six strings, all in tune. Touch one and it plays out loud.',
 };
 
 const farewell: Exhibit = {
@@ -149,7 +149,7 @@ const spots: Record<string, Spot[]> = {
     spot(3.4, UP + 2.0, -20.25, EAST, 1.2, 0.85),
   ],
   work: [
-    spot(-10.2, UP + 1.75, -16.9, WEST, 1.15, 0.8),
+    spot(-10.2, UP + 1.75, -16.85, WEST, 0.95, 0.72),
     spot(-10.2, UP + 1.75, -20.95, WEST, 1.9, 0.95),
     spot(-9.1, UP + 2.02, -22.6, NORTH, 1.75, 1.7),
     spot(-7, UP + 2.02, -22.6, NORTH, 1.55, 1.7),
@@ -211,12 +211,12 @@ const bases: Base[] = [
     name: 'Hall',
     short: 'Hall',
     floor: 1,
-    says: "Welcome in. I'm Asahi, and I'll be your guide. My work is through the arches, and I'm up the stairs.",
+    says: "Welcome in, I'm Asahi. Research is left, Projects right, and the rest of me is up the stairs.",
     at: [0, 0, -3.4],
     tall: [0, 0, -1],
     front: NORTH,
     pieces: [
-      { id: 'striker', exhibit: striker, at: [3.1, 1.65, -9], faces: NORTH, size: [1.55, 2.1], name: striker.title },
+      { id: 'striker', exhibit: striker, at: [3.1, 1.65, -9], faces: NORTH, size: [1.55, 2.1], name: 'the striker' },
       { id: 'farewell', exhibit: farewell, at: [4.5, 2.05, 0], faces: SOUTH, size: [2.8, 1.6], name: "Let's talk" },
     ],
   },
@@ -225,12 +225,13 @@ const bases: Base[] = [
     name: r.name,
     short: r.short,
     floor: r.floor,
-    says: r.intro,
+    // At the top of the stairs a phone only shows the door ahead
+    says: r.id === 'trophies' ? `${r.intro} Work and campus is left, Off hours right, Two degrees ahead.` : r.intro,
     ...stands[r.id],
     pieces: [
       ...r.exhibits.map((x, n) => {
         const { at, faces, most } = spots[r.id][n];
-        return { id: `${r.id}-${n}`, exhibit: x, at, faces, size: fit(x, most), name: x.title };
+        return { id: `${r.id}-${n}`, exhibit: x, at, faces, size: fit(x, most), name: x.kind === 'plaque' && x.words ? x.words : x.title };
       }),
       ...(r.id === 'off' ? [{ id: 'guitar', exhibit: guitar, at: [10.4, UP + 1.25, -18.75] as Point, faces: EAST, size: [1.7, 1.3] as [number, number], name: 'the guitar' }] : []),
     ],

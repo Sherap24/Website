@@ -1037,7 +1037,7 @@
   bottom: var(--bar);
   display: flex;
   gap: 1rem;
-  width: min(28.5rem, calc(100% - 34rem));
+  width: min(28.5rem, calc(50% - 9.5rem));
   padding: 0.9rem 2.6rem 0.6rem 1.1rem;
   border: 2px solid var(--paper);
   border-radius: var(--round);
@@ -1168,9 +1168,13 @@ button.plan-room {
 .plan-room span {
   position: absolute;
   inset: 0.2rem 0 auto;
-  font: 650 0.72rem/1 var(--font-archivo), Arial, sans-serif;
+  font: 650 0.75rem/1 var(--font-archivo), Arial, sans-serif;
   font-stretch: 82%;
   letter-spacing: -0.01em;
+}
+/* Out from under the stairs */
+.plan-room[data-room='hall'] span {
+  inset: auto auto 0.35rem 0.4rem;
 }
 .plan-room[data-room='garden'] {
   border-style: dashed;
@@ -1186,8 +1190,9 @@ button.plan-room {
 .plan-room[data-ahead]::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border: 3px solid var(--orange);
+  z-index: 1;
+  inset: -6px;
+  border: 2px dashed var(--pine);
 }
 @media (hover: hover) {
   button.plan-room:hover:not([data-here]) {
@@ -1273,6 +1278,12 @@ button.plan-room:focus-visible {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.5rem;
+}
+.plan-full header .text-button,
+.plan-extras .text-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 .plan-full .plans {
   flex-direction: column-reverse;
@@ -1384,44 +1395,59 @@ button.plan-room:focus-visible {
   margin-top: 0.5rem;
 }
 .report li + li {
-  margin-top: 0.35rem;
+  margin-top: 0.6rem;
+}
+.report span {
+  display: block;
+  font: 400 1.0625rem/1.4 var(--font-stix), Georgia, serif;
+}
+.report b {
+  font-weight: 650;
+  font-stretch: normal;
 }
 .report a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+.sheet p > .text-button {
+  display: inline-flex;
+  align-items: center;
+}
+/* Nothing to walk to until it is closed */
+.stage[data-report] .dock {
+  display: none;
+}
+.stage[data-report] .sheet:not(.guide-ask) {
+  bottom: var(--bar);
+  max-height: calc(100% - 2 * var(--bar));
+}
 /* Six strings, thick to thin */
 .guitar {
   display: grid;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
-.guitar > button:not(.btn) {
+.guitar .btn {
+  justify-self: start;
+  margin-bottom: 0.5rem;
+}
+.guitar [data-string] {
   position: relative;
-  min-height: 2.75rem;
+  min-height: 1.85rem;
   padding-left: 0.25rem;
   text-align: left;
   font: 650 0.9375rem/1 var(--font-archivo), Arial, sans-serif;
   cursor: pointer;
+  touch-action: none;
 }
-@media (hover: hover) {
-  .guitar > button:not(.btn) {
-    min-height: 2.1rem;
-  }
-}
-.guitar > button:not(.btn)::after {
-  content: '';
+.guitar i {
   position: absolute;
   inset: 50% 0 auto 1.9rem;
   height: var(--thick);
   border-radius: 9px;
   background: var(--pine);
 }
-.guitar > button:not(.btn):active::after {
+.guitar [data-string]:active i {
   background: var(--orange);
-}
-.guitar .btn {
-  justify-self: start;
-  margin-top: 0.75rem;
 }
 
 /* The information panel: beside the work on a laptop, under it on a phone */
@@ -1444,6 +1470,7 @@ button.plan-room:focus-visible {
   width: 26rem;
   max-height: calc(100% - 15.6rem - 2 * var(--bar));
   padding: 1.4rem 1.6rem;
+  border: 2px solid var(--pine);
   transform: none;
 }
 .guide-ask {
@@ -1518,10 +1545,15 @@ button.plan-room:focus-visible {
     cursor: pointer;
   }
   .dock-mini > span {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 0.35rem;
     font-size: 0.875rem;
     line-height: 1.2;
+  }
+  .dock-mini > span svg {
+    width: 0.95rem;
   }
   .dock-mini .plans {
     gap: 6px;
@@ -1550,8 +1582,8 @@ button.plan-room:focus-visible {
   .sheet:not(.guide-ask) {
     inset: auto 0 0;
     width: 100%;
-    height: 50%;
-    max-height: none;
+    max-height: 50%;
+    border: 0;
     /* Keeps what scrolls clear of the arrows, which stand on it */
     border-bottom: 4.1rem solid var(--paper);
     border-radius: var(--round) var(--round) 0 0;
@@ -1565,8 +1597,16 @@ button.plan-room:focus-visible {
     border-radius: 0;
   }
   /* The sheet needs the width. Its own arrows stay in their corner, and the map waits outside. */
+  .sheet:not(.guide-ask):has(.guitar) {
+    max-height: 64%;
+  }
   .stage[data-piece] .dock-mini {
     display: none;
+  }
+  .stage[data-report] .sheet:not(.guide-ask) {
+    bottom: 0;
+    max-height: 62%;
+    border-bottom: 0;
   }
   .stage[data-piece] .dock {
     inset: auto 0 0;
@@ -1590,7 +1630,7 @@ button.plan-room:focus-visible {
   .sheet:not(.guide-ask) {
     inset: 0 0 0 auto;
     width: 50%;
-    height: auto;
+    max-height: none;
     border-radius: var(--round) 0 0 var(--round);
   }
   .stage[data-piece] .dock {

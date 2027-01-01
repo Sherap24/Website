@@ -74,7 +74,11 @@ export function FloorMap({ here, ahead, seen, passed, ball, onGo, small }: Props
                     aria-current={here === id ? 'location' : undefined}
                     aria-label={`${s.name}${seen.includes(id) ? ', visited' : ''}${ball === id ? ', the ball is here' : ''}`}
                     title={s.name}
-                    onClick={() => onGo?.(id)}
+                    onClick={(e) => {
+                      // A mouse leaves its ring behind. A keyboard needs it.
+                      if (e.detail) e.currentTarget.blur();
+                      onGo?.(id);
+                    }}
                   >
                     {face}
                   </button>
@@ -115,11 +119,13 @@ export function FloorMap({ here, ahead, seen, passed, ball, onGo, small }: Props
 
 /**
  * Where the visitor is, as CSS variables on the stage, so every map on it follows without React drawing again.
- * Out on the lawn the marker stays on the part that is drawn.
+ * Out on the lawn the marker stays on the part that is drawn, and in a room it stays off the name.
  */
 export function markYou(stage: HTMLElement, x: number, y: number, z: number, yaw: number) {
-  const [px, pz] = z > 0 ? [Math.max(-3, Math.min(3, x)), Math.min(3.6, z)] : [x, z];
-  stage.dataset.floor = y > 2.1 ? '2' : '1';
+  const up = y > 2.1;
+  const room = indoors.find((id) => stops[id].floor === (up ? 2 : 1) && x > areas[id].x[0] && x < areas[id].x[1] && z < areas[id].z[0] && z > areas[id].z[1]);
+  const [px, pz] = z > 0 ? [Math.max(-3, Math.min(3, x)), Math.min(3.6, z)] : [x, room ? Math.max(z, areas[room].z[1] + 2.3) : z];
+  stage.dataset.floor = up ? '2' : '1';
   stage.style.setProperty('--you-x', px.toFixed(2));
   stage.style.setProperty('--you-z', pz.toFixed(2));
   stage.style.setProperty('--you-turn', `${((-yaw * 180) / Math.PI).toFixed(1)}deg`);
