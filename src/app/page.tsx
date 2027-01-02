@@ -12,6 +12,7 @@ import { Playbook } from '@/components/site/Playbook';
 import { siteData } from '@/content/siteData';
 
 const { personal, contact } = siteData;
+const siteCode = `${personal.github}/Website/blob/main`;
 
 export default function HomePage() {
   return (
@@ -40,9 +41,19 @@ export default function HomePage() {
                 </a>
                 <CopyEmailButton className="text-button min-h-[2.75rem]" />
                 <a href={personal.resumePath}>Résumé (PDF)</a>
+                {/* On a phone the grass is below the fold, so the link sits up here */}
+                <a href="#work" className="md:hidden">
+                  What I built ↓
+                </a>
               </div>
             </div>
             <div className="cover-ground" aria-hidden />
+            <a href="#work" className="cover-down ui max-md:hidden">
+              See what I built
+              <svg viewBox="0 0 18 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+                <path d="M10 2C7 9 11 14 9 22M9 22l-6-7M9 22l7-6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
             <Playbook play="pitch" className="cover-play" />
             <div className="cover-figure">
               <Image
@@ -78,11 +89,17 @@ export default function HomePage() {
               </span>
               <span className="museum-words">
                 <span className="wide size-project block">Walk through my museum</span>
-                <span className="lead mt-3 block max-w-[36ch]">
-                  Two floors to explore, a gold ball to set free, and a guide in a suit who answers questions.
+                <span className="lead mt-3 block max-w-[36ch] text-balance">
+                  I turned my résumé into a museum. Shoot a hoop, ask my guide about a failed model, or head upstairs to
+                  see where I&apos;m from.
                 </span>
               </span>
             </Link>
+            <p className="caption mt-4 max-w-[68ch]">
+              <a href={`${siteCode}/scripts/museum/README.md`}>The rooms</a> are modelled and lit in Blender, and Three.js
+              walks you through them. <a href={`${siteCode}/src/lib/guide.ts`}>The guide</a> matches your question to
+              notes about my work by meaning, and falls back to a word search if the server can&apos;t answer.
+            </p>
             <p className="statement mt-14 max-w-[34ch] md:mt-20">
               I&apos;ve also done <Link href="/about#experience">a quant internship in Kathmandu and three research jobs</Link>, with{' '}
               <Link href="/research">a poster from each lab</Link>.

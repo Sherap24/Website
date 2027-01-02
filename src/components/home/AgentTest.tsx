@@ -13,13 +13,14 @@ export function AgentTest() {
             <h2 id="agent-test" className="statement">My agent lost to a single model call</h2>
             <div className="mt-4 space-y-4">
               <p>
-                My job search needed a job-posting checker: read a posting, answer one question about it and quote the
-                line that proves it. I built an agent, then ran it on {postings} postings against one plain model call
-                and my old keyword rules.
+                For my job search I needed to know what each posting says about one detail. So I wanted a job-posting
+                checker that reads the posting, gives me the answer and quotes the line that proves it. I built an
+                agent, then ran it on {postings} postings against one plain model call and my old keyword rules.
               </p>
               <p>
                 The agent used four times the messages. It missed 13 by not answering, some because of the tool I ran it
-                in. The single call now does the job every day.
+                in. For one
+                question about one page of text, a single read was enough, and it now does the job every day.
               </p>
             </div>
           </div>

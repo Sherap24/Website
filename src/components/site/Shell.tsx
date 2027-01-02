@@ -6,6 +6,8 @@ import { MuseumDoor } from './MuseumDoor';
 import { StickyHeader } from './StickyHeader';
 
 const { bookingUrl } = siteData.contact;
+const [firstName, ...rest] = siteData.personal.name.split(' ');
+const surname = rest.join(' ');
 
 export type Ground = 'white' | 'pink' | 'pine';
 
@@ -38,12 +40,14 @@ export function SiteNav({ current }: { current?: string }) {
   return (
     <nav
       aria-label="Primary"
-      className="site-nav ui wrap flex items-center gap-x-3 py-2 md:gap-x-8 md:py-3"
+      className="site-nav ui wrap flex items-center py-2 md:py-3"
     >
       <Link href="/" className="font-bold">
-        {siteData.personal.name}
+        <span>
+          {firstName} <span className="surname">{surname}</span>
+        </span>
       </Link>
-      <ul className="flex gap-x-7 max-md:hidden">
+      <ul className="flex gap-x-7 max-lg:hidden">
         {siteData.nav.map((item) => (
           <li key={item.href}>
             {item.href.endsWith('.pdf') ? (

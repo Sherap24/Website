@@ -22,6 +22,7 @@ export const siteData = {
   nav: [
     { label: "Projects", href: "/projects" },
     { label: "Research", href: "/research" },
+    { label: "Experience", href: "/about#experience" },
     { label: "About", href: "/about" },
     { label: "Résumé", href: "/resume.pdf" },
     { label: "Contact", href: "/contact" },
@@ -104,7 +105,7 @@ export const siteData = {
       },
       {
         title: "Questioned by an ML engineer",
-        text: "At one of my research posters, a machine learning engineer interrogated me about the decisions behind my model. My answers impressed them.",
+        text: "At one of my research posters, a machine learning engineer interrogated me about the decisions behind my model, and I had to defend them on the spot.",
       },
       {
         title: "Past, present, future",

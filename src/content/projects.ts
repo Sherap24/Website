@@ -5,7 +5,10 @@ const gh = (repo: string) => `https://github.com/Sherap24/${repo}`;
 export const JUTSUNAMI_ONLINE = 'https://jutsunami.playa.workers.dev/';
 /** Opens the game's own demo straight away. It never asks for a camera. */
 export const JUTSUNAMI_DEMO = `${JUTSUNAMI_ONLINE}?demo=1`;
+export const JUTSUNAMI_ONLINE_CODE = gh('Jutsunami-Online');
 const blob = (repo: string, path: string) => `${gh(repo)}/blob/main/${path}`;
+
+export const MCP_QUESTIONS = blob('NotADegen', 'docs/mcp_server.md#test-questions');
 
 /**
  * Projects, shown in `order`. Every number must trace to a file in the project's own repository.
@@ -217,7 +220,7 @@ export const projects: ProjectEntry[] = [
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
     actions: [
-      { label: 'MCP evaluation', href: blob('NotADegen', 'docs/mcp_server.md#test-questions') },
+      { label: 'MCP evaluation', href: MCP_QUESTIONS },
       { label: 'Live forecasts', href: '/notadegen/live' },
       { label: 'Play the forecast games', href: '/notadegen' },
     ],
@@ -305,7 +308,7 @@ export const projects: ProjectEntry[] = [
       result:
         `The game is live. In a local test, ${stats.jutsunami.online.matchesAtOnce} matches ran at once and all finished. By my count the free plan fits about ${stats.jutsunami.online.matchesPerDay.replace('About ', '')} matches a day.`,
     },
-    repo: gh('Jutsunami-Online'),
+    repo: JUTSUNAMI_ONLINE_CODE,
     actions: [
       { label: 'Watch the demo', href: JUTSUNAMI_DEMO },
       { label: 'Play it', href: JUTSUNAMI_ONLINE },
