@@ -265,7 +265,7 @@ export const rooms: Room[] = [
     exhibits: [
       photo('guitar', [912, 1330], "Asahi on a stage with an acoustic guitar, under prayer flags and beside Nepal's flag", {
         title: 'Solo at the farewell',
-        text: "Just me and a guitar at a farewell event, with prayer flags above me and Nepal's flag behind.",
+        text: 'Playing "Chaubandi Cholo" at a farewell event, inspired by the Nepali band Mukti and Revival. Just me, a guitar and a lot of prayer flags.',
       }),
       photo('stupa', [1039, 1400], 'Asahi in traditional dress at night in front of Boudha Stupa, hung with prayer flags', {
         title: 'Boudha Stupa, Kathmandu',
@@ -274,7 +274,7 @@ export const rooms: Room[] = [
       }),
       photo('number-seven', [933, 1400], 'Asahi from behind on a football pitch, in a red number 7 shirt', {
         title: 'Number 7',
-        text: 'SIUUU!!!',
+        text: 'SIUUU!!! Ronaldo was my goat growing up. His hunger to keep becoming a better version of himself still inspires me.',
       }),
       photo('tetons', [933, 1400], 'Asahi in sunglasses in a meadow, with an old wooden barn and snowy mountains behind', {
         title: 'The Tetons',

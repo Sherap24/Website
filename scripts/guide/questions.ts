@@ -214,14 +214,15 @@ export const outside: [string, string[]][] = [
 
 /**
  * What a hiring visitor came for, with the page the answer has to lead to. A plausible answer to the wrong question is
- * the kind nobody reports, so the link is checked as well as the note. First run, 2 January 2027: 14 of 17.
+ * the kind nobody reports, so the link is checked as well as the note. First runs, 2 January 2027:
+ * 14 of the first 17, then 3 of the 6 added with Asahi's stories.
  */
 export const visitors: [question: string, good: string[], href: string][] = [
   ['Which project should I see first?', ['first-project'], '/projects/notadegen#ask-claude'],
   ['I have two minutes, what should I open', ['first-project'], '/projects/notadegen#ask-claude'],
   ['what is the one thing you would show me', ['first-project'], '/projects/notadegen#ask-claude'],
   ['can you give me a list of everything you made', ['where-to-start'], '/projects/jutsunami'],
-  ['Can I see a project where talking to users changed what you built?', ['listening'], '/projects/basketball-all-net-ai'],
+  ['Can I see a project where talking to users changed what you built?', ['listening'], '/projects/jutsunami'],
   ['did you speak to anyone before building', ['listening', 'airball-interviews'], '/projects/basketball-all-net-ai'],
   ['tell me about a time customer feedback mattered', ['listening', 'airball-interviews'], '/projects/basketball-all-net-ai'],
   ['how do you decide what users want', ['listening', 'airball-interviews', 'product'], '/projects/basketball-all-net-ai'],
@@ -233,5 +234,11 @@ export const visitors: [question: string, good: string[], href: string][] = [
   ['where does the construction model fall short', ['construction-worker-activity-limits', 'weakness'], '/research/construction-worker-activity'],
   ['what can airball not do yet', ['basketball-all-net-ai-limits', 'airball-release', 'airball-accuracy'], '/projects/basketball-all-net-ai'],
   ['What roles are you looking for and when do you graduate?', ['looking'], '/resume.pdf'],
+  ['did a player ever change your mind about a feature', ['listening'], '/projects/jutsunami'],
+  ['could some random creep watch my kid play the ninja game', ['video-safety'], '/projects/jutsunami'],
+  ['walk me through picking an algorithm for your study', ['model-choice'], '/research'],
+  ['did anybody grill you about your poster', ['model-choice'], '/research'],
+  ['what tune were you playing on stage', ['guitar'], ''],
+  ['whats the story behind your jersey number', ['ronaldo'], ''],
   ['are you free to work full time in june 2027', ['start-date', 'looking'], '/resume.pdf'],
 ];

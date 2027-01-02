@@ -285,10 +285,25 @@ export const talk: Note[] = [
   // ── The projects, from the outside ──
   {
     id: 'listening',
-    asks: "can i see a project where talking to users changed what you built | have you talked to users | user research | customer discovery | did you do user interviews | how do you find out what people need | have you built something from user feedback | how did feedback shape your project | who did you ask before you built it | do you listen to customers | validate an idea | a time customer feedback mattered",
+    asks: "can i see a project where talking to users changed what you built | have you talked to users | user research | customer discovery | did you do user interviews | how do you find out what people need | have you built something from user feedback | how did feedback shape your project | who did you ask before you built it | do you listen to customers | validate an idea | a time customer feedback mattered | a user changed your mind about a feature | a test user convinced you to add something",
     answer:
-      "Airball is the one where I asked around. I talked to about 15 people who play basketball. Two already filmed themselves for highlights and review. They didn't want to pay for a service, and they wished for slow motion. I'm still the only one testing the app, so I can't show you their verdict on it yet.",
-    links: [airball],
+      "Jutsunami Online. I had left live video out, because of what strangers might show on camera and because children might play. Then a test user pushed for it, and I saw the game was no fun without it. So I built it with limits: only friends with your link, no sound, and only while both of you have it on. For Airball I talked to about 15 players, but I'm still the only one testing that app.",
+    links: [{ label: 'Jutsunami', href: '/projects/jutsunami' }, airball],
+  },
+  {
+    id: 'video-safety',
+    asks: "is the video in jutsunami safe | can strangers see me on camera | who can see my webcam | why does jutsunami have video | how do you keep children safe in your game | what stops people showing something bad on camera | do you record the video | does it use my microphone | guard rails on the video chat",
+    answer:
+      "Jutsunami Online never pairs you with a stranger: the second seat goes to whoever opens your private link first, so send it only to a friend. The video has no sound, it runs only while both of you have it on, and either of you can stop it at any time. There is no public chat.",
+    links: [{ label: 'Jutsunami', href: '/projects/jutsunami' }],
+    about: 'jutsunami',
+  },
+  {
+    id: 'model-choice',
+    asks: "what was the hardest question someone asked about your research | how do you choose a model | why did you pick that model | what did the ml engineer ask you | how do you decide between models | tell me about defending your work | what did people ask at your poster | how do you compare models | explain a technical decision to an expert | how did you pick the algorithm for your research",
+    answer:
+      "A machine learning engineer at one of my posters wanted to know how I approached the problem and why I chose my models. I explained how I narrowed it down to two or three, then settled on one by looking at my data, how I would train it and what each model trades away.",
+    links: [{ label: 'Research', href: '/research' }],
   },
   {
     id: 'users',
@@ -350,14 +365,16 @@ export const talk: Note[] = [
   },
   {
     id: 'ronaldo',
-    asks: "messi or ronaldo | favorite player | favorite footballer | goat | ronaldo | messi | siuuu | siu | who is the best player | number 7 | are you a ronaldo fan | messi is better",
-    answer: "There's a Number 7 shirt upstairs in Off hours. Tap it with the sound on.",
+    asks: "messi or ronaldo | favorite player | favorite footballer | goat | ronaldo | messi | siuuu | siu | who is the best player | number 7 | why do you wear number 7 | who inspires you | who is your role model | who did you look up to | are you a ronaldo fan | messi is better",
+    answer:
+      "Ronaldo. He was my goat growing up, and he is why I wear number 7. His hunger to keep becoming a better version of himself still inspires me, and nobody handles pressure like him. My shirt is upstairs in Off hours. Tap it with the sound on.",
     links: [],
   },
   {
     id: 'guitar',
-    asks: "do you play guitar | music | do you play an instrument | do you sing | guitar | favorite song | band | what instrument do you play | are you musical",
-    answer: 'Yes. I played solo at a farewell event, and the guitar upstairs in Off hours works if you step up to it.',
+    asks: "do you play guitar | music | do you play an instrument | do you sing | guitar | favorite song | band | what instrument do you play | are you musical | what song did you play at the farewell | what were you playing on stage | what do you play on guitar | nepali music",
+    answer:
+      'Yes. I played "Chaubandi Cholo" solo at a farewell event, inspired by the Nepali band Mukti and Revival. The guitar upstairs in Off hours works if you step up to it.',
     links: [],
   },
   {
