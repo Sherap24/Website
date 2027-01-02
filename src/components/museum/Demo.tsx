@@ -121,7 +121,7 @@ function Cast({ state, act }: { state: Jutsu; act: Act }) {
   const { cast } = state;
   return (
     <div className="demo">
-      <p aria-live="polite">{cast.length === MOVES.length ? 'All six. Now do it with your own hands: the online one reads them from your webcam.' : 'Pick a move. The real one reads your hands. This one takes your word for it.'}</p>
+      <p aria-live="polite">{cast.length === MOVES.length ? 'All six. Jutsunami Online is a duel with its own hand signs, and it reads those from your webcam.' : 'Pick a move. The real one reads your hands. This one takes your word for it.'}</p>
       <ul className="demo-moves">
         {MOVES.map((m, i) => (
           <li key={m}>
