@@ -284,6 +284,13 @@ export const talk: Note[] = [
 
   // ── The projects, from the outside ──
   {
+    id: 'listening',
+    asks: "can i see a project where talking to users changed what you built | have you talked to users | user research | customer discovery | did you do user interviews | how do you find out what people need | have you built something from user feedback | how did feedback shape your project | who did you ask before you built it | do you listen to customers | validate an idea | a time customer feedback mattered",
+    answer:
+      "Airball is the one where I asked around. I talked to about 15 people who play basketball. Two already filmed themselves for highlights and review. They didn't want to pay for a service, and they wished for slow motion. I'm still the only one testing the app, so I can't show you their verdict on it yet.",
+    links: [airball],
+  },
+  {
     id: 'users',
     asks: "who uses your projects | do you have users | how many users | real users | traction | customers of your projects | anyone using it | does anyone use this | adoption | how many people use your apps | is anybody using your projects | do real people use what you built | how popular are your projects | is anybody playing with your stuff",
     answer:

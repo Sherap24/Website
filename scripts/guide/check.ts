@@ -4,7 +4,7 @@ import { guideNotes } from '@/content/guide';
 import { closest, DIALS, INDEX, texts } from '@/lib/guide';
 import { meaning, pack } from '@/lib/meaning';
 import { createSearch } from '@/lib/search';
-import { held, outside, tune } from './questions';
+import { held, outside, tune, visitors } from './questions';
 
 async function main() {
   const index: Record<string, string> = {};
@@ -43,5 +43,14 @@ async function main() {
       `${name}: ${right} of ${answerable} right (${near} in the top three, ${silent} left unanswered), ${refused} of ${set.length - answerable} refused. Word search alone: ${old}.`,
     );
   }
+
+  let led = 0;
+  for (const [question, good, href] of visitors) {
+    for (const id of good) if (!ids.has(id)) throw new Error(`No note called ${id}`);
+    const [{ note, score }] = await closest(question);
+    if (score >= DIALS.sure && good.includes(note.id) && (!href || note.links.some((l) => l.href === href))) led++;
+    else console.log(`  wrong: ${question} -> ${note.id} ${score.toFixed(2)}, ${note.links.map((l) => l.href).join(' ')}`);
+  }
+  console.log(`visitors: ${led} of ${visitors.length} right, and leading to the right page.`);
 }
 main();
