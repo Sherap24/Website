@@ -9,7 +9,7 @@ import { getAllProjects } from '@/content/projects';
 export const metadata = pageMetadata({
   title: 'Projects',
   description:
-    'Jutsunami, NotADegen and Airball: a webcam gesture game, a football forecaster and a shot-tracking app, with results and limits.',
+    'NotADegen, Jutsunami and Airball: a football forecaster, a two-player webcam game and a shot-tracking app, with the tools, results and limits of each.',
   path: '/projects',
 });
 
@@ -21,7 +21,7 @@ export default function ProjectsPage() {
       </PageHeader>
       {getAllProjects().map((p, i) => (
         <section key={p.slug} aria-labelledby={p.slug} className="overflow-x-clip pb-20 md:pb-28">
-          <div className="wrap grid items-center gap-x-6 gap-y-8 lg:grid-cols-12">
+          <div className="wrap grid items-center gap-x-6 gap-y-16 lg:grid-cols-12">
             <div className={i === 1 ? 'lg:order-2 lg:col-span-5 lg:pl-12' : 'lg:col-span-5 lg:pr-12'}>
               <h2 id={p.slug} className="wide size-project">
                 <Link href={`/projects/${p.slug}`} className="no-underline hover:underline">
@@ -31,6 +31,7 @@ export default function ProjectsPage() {
               <p className="lead mt-5">{p.tagline}</p>
               {p.glance && <p className="mt-5 max-w-[52ch]">{p.glance.result}</p>}
               <p className="ui mt-5">{p.statusLabel}</p>
+              {p.stack && <p className="ui mt-1 max-w-[44ch] !font-normal">{p.stack}</p>}
               <p className="links ui mt-2">
                 <Link href={`/projects/${p.slug}`}>{p.title} case study</Link>
                 {(p.actions ?? []).map((a) => (
@@ -38,7 +39,7 @@ export default function ProjectsPage() {
                     {a.label}
                   </a>
                 ))}
-                {p.repo && <a href={p.repo}>{p.slug === 'jutsunami' ? 'Desktop code' : 'Code'}</a>}
+                {p.repo && <a href={p.repo}>Code</a>}
               </p>
             </div>
             <div className={`on-play on-play-${projectPlay(p.slug)} lg:col-span-7`}>

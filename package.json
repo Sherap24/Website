@@ -7,6 +7,7 @@
   },
   "scripts": {
     "museum:pictures": "npx --yes esbuild scripts/museum/pictures.ts --bundle --platform=node --packages=external --alias:@=./src --outfile=node_modules/.cache/pictures.cjs --log-level=error && node node_modules/.cache/pictures.cjs",
+    "guide:check": "npx --yes esbuild scripts/guide/check.ts --bundle --platform=node --external:onnxruntime-web --alias:@=./src --outfile=node_modules/.cache/guide.cjs --log-level=error && node node_modules/.cache/guide.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -15,6 +16,7 @@
   "dependencies": {
     "@formspree/react": "^3.0.0",
     "next": "^16.5.3",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"

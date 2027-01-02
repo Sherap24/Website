@@ -42,6 +42,7 @@ export default function ContactPage() {
                 </a>
               </p>
             )}
+            <p className="mt-6">{personal.relocation}</p>
             <p className="mt-8">Rather use your own inbox?</p>
             <p className="ui break-words !text-xl !font-bold">
               <a href={`mailto:${personal.email}`}>{personal.email}</a>

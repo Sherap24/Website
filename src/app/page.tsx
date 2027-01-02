@@ -83,9 +83,9 @@ export default function HomePage() {
                 </span>
               </span>
             </Link>
-            <p className="statement mt-14 max-w-[30ch] md:mt-20">
-              There&apos;s also <Link href="/research">three research posters</Link> and{' '}
-              <Link href="/about">a page about me</Link>.
+            <p className="statement mt-14 max-w-[34ch] md:mt-20">
+              I&apos;ve also done <Link href="/about#experience">a quant internship in Kathmandu and three research jobs</Link>, with{' '}
+              <Link href="/research">a poster from each lab</Link>.
             </p>
           </div>
         </nav>

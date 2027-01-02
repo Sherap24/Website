@@ -4,7 +4,11 @@ export type Note = {
   /** Ways someone might ask for it. Matched more strongly than the answer. */
   asks: string;
   answer: string;
+  /** Other ways to say it. The guide picks one, so small talk doesn't repeat. */
+  more?: string[];
   links: { label: string; href: string }[];
+  /** Always answered word for word, and never offered as a suggestion */
+  fixed?: true;
   /** The project or study it belongs to, so "what are its limits?" can follow on */
   about?: string;
 };
@@ -14,6 +18,6 @@ export const guideStarters = [
   'What are you looking for?',
   'Which project should I see first?',
   'Tell me about a failure',
-  'How accurate is Airball?',
-  'Do you use AI to code?',
+  'When was an AI wrong?',
+  "What's up?",
 ];

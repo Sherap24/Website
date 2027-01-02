@@ -34,7 +34,8 @@ npm run build    # production build
 |---|---|
 | `src/content/stats.ts` | Every result shown on the site. Change a number here and it updates everywhere |
 | `src/content/gallery.ts` | Rooms and exhibits in the museum. After adding, removing or reshaping one, rebuild the rooms: `scripts/museum/README.md`. After adding or swapping a picture, run `npm run museum:pictures` |
-| `src/content/guide.ts` | What the museum guide can answer. Add a note here to teach it something new |
+| `src/content/guide-talk.ts` | What the museum guide says to small talk and interview questions. Add a note here to teach it something new, then run `npm run guide:check` |
+| `src/content/guide.ts` | What the guide says about the work. Most of it is built from the project and research pages |
 | `src/content/projects.ts` | Project case studies, order and visibility |
 | `src/content/research.ts` | Research entries |
 | `src/content/siteData.ts` | Profile, navigation, about and contact text |
@@ -44,3 +45,19 @@ npm run build    # production build
 | `public/` | Images, demo clips, posters and CV PDFs |
 
 Set `hidden: true` on a project to take it off the site without deleting it.
+
+## The museum guide
+
+`/api/guide` compares a question with every note by meaning and answers with the closest one. The model is
+[all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (Apache 2.0), stored in `models/guide` and run on the
+site's own server, so there is no key and no bill. If the server can't answer, the page searches the notes by their words.
+
+`npm run guide:check` rebuilds `models/guide/index.json` and asks the guide every question in `scripts/guide/questions.ts`.
+
+To let an AI write an answer when no note fits exactly, add two environment variables in Vercel. Stay on Cloudflare's
+**Workers Free** plan: it stops at the daily limit instead of charging, and the guide goes back to its notes.
+
+| Variable | Where to find it |
+| --- | --- |
+| `GUIDE_AI_ACCOUNT` | Cloudflare dashboard, Workers AI, Use REST API, Account ID |
+| `GUIDE_AI_TOKEN` | The same page, Create a Workers AI API Token. Keep it secret: never put it in this repository |

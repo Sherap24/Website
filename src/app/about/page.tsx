@@ -80,6 +80,45 @@ export default function AboutPage() {
           </div>
         </div>
 
+        <section aria-labelledby="experience" className="mt-20 md:mt-28">
+          <h2 id="experience" className="wide size-section">
+            Where I&apos;ve worked
+          </h2>
+          <ol className="mt-8">
+            {about.experience.map((e) => (
+              <li key={e.role} className="grid gap-x-6 gap-y-2 border-t-2 border-pine py-6 md:grid-cols-12">
+                <div className="md:col-span-5">
+                  <h3 className="text-2xl leading-tight">{e.role}</h3>
+                  <p className="ui mt-1">
+                    {e.place}
+                    <span className="block !font-normal">{e.dates}</span>
+                  </p>
+                </div>
+                <p className="measure md:col-span-6 md:col-start-7">
+                  {e.did}
+                  {e.link && (
+                    <>
+                      {' '}
+                      <Link href={e.link.href} aria-label={`${e.link.label}: ${e.role}`}>
+                        {e.link.label}
+                      </Link>
+                    </>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <h3 className="statement mt-12 md:mt-16">What I work with</h3>
+          <dl className="mt-6 grid gap-x-6 gap-y-6 md:grid-cols-2">
+            {about.skills.map((s) => (
+              <div key={s.area}>
+                <dt className="ui !text-xl !font-bold">{s.area}</dt>
+                <dd className="mt-1 max-w-[48ch]">{s.tools}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         <section aria-labelledby="results" className="mt-20 md:mt-28">
           <h2 id="results" className="wide size-section">
             Scoreboard
@@ -106,7 +145,7 @@ export default function AboutPage() {
           <h2 id="moments" className="wide size-section">
             Moments I remember
           </h2>
-          <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-3">
+          <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2 md:gap-x-16">
             {about.moments.map((m) => (
               <div key={m.title}>
                 <h3 className="text-2xl leading-tight">{m.title}</h3>

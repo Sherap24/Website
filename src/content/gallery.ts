@@ -75,7 +75,7 @@ const project = (slug: string, size: [number, number], plays: 'hoops' | 'match' 
   return {
     kind: 'picture',
     hang: 'large',
-    src: p.image,
+    src: p.origin?.poster ?? p.image,
     alt,
     size,
     title: p.title,
