@@ -86,7 +86,7 @@ export const gild = (skin: THREE.ShaderMaterial, on: boolean) => {
   skin.uniforms.shine.value = on ? 1 : 0;
 };
 
-export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targets: THREE.Object3D[], photo: (src: string, width: number, then: (t: THREE.Texture) => void) => void) {
+export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targets: THREE.Object3D[], photo: (src: string, own: boolean, then: (t: THREE.Texture) => void) => void) {
   const { keep, flat, mesh, plane, ghost, draw } = kit;
 
   const skin = ballSkin(kit);
@@ -252,7 +252,7 @@ export function createBall(kit: Kit, into: (set: string) => THREE.Object3D, targ
   const board = new THREE.Group();
   keeper.add(board);
   const figure = mesh(board, plane(KEEPER.width, KEEPER.height), flat('#fff', undefined, { transparent: true, opacity: 0 }), 0, 0.24 + KEEPER.height / 2, 0);
-  photo('/museum/keeper.webp', 0, (t) => (figure.material = flat('#fff', t, { transparent: true, alphaTest: 0.35, side: THREE.DoubleSide })));
+  photo('/museum/keeper.webp', false, (t) => (figure.material = flat('#fff', t, { transparent: true, alphaTest: 0.35, side: THREE.DoubleSide })));
   mesh(keeper, new THREE.BoxGeometry(0.86, 0.2, 0.34), flat(INK.orange), 0, 0.14, 0);
   for (const s of [-1, 1]) {
     const wheel = mesh(keeper, new THREE.CylinderGeometry(0.09, 0.09, 0.05, 20), flat(INK.pine), s * 0.28, 0.08, 0.18);

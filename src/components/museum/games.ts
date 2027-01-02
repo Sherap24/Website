@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Hands } from './chess';
 import { INK, type Kit } from './kit';
+import { picture as load } from './pictures';
 
 /**
  * Three small games, played on the pictures in Projects: shoot at the hoop Airball watches, call matches against
@@ -22,13 +23,6 @@ export type Game = {
   tick: (dt: number) => boolean;
 };
 
-const load = (src: string) =>
-  new Promise<HTMLImageElement>((done, fail) => {
-    const i = new Image();
-    i.onload = () => done(i);
-    i.onerror = fail;
-    i.src = `/_next/image?url=${encodeURIComponent(src)}&w=1200&q=75`;
-  });
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 const ease = (t: number) => t * t * (3 - 2 * t);
 type Pen = CanvasRenderingContext2D;
@@ -49,6 +43,9 @@ const easel = (kit: Kit, play: Play) => {
   texture.anisotropy = 8;
   return { c, size, texture };
 };
+
+/** Fetched ahead of time, so a game is there when you step up to it */
+export const prepare = () => ['/projects/basketball-all-net-ai/court.jpg', '/projects/notadegen/pitch.jpg', '/projects/jutsunami/alone.png'].forEach((src) => void load(src).catch(() => {}));
 
 /** What hangs there until you step up: the picture, and a button that says it is a game */
 export async function attract(play: Play, still: string, kit: Kit) {
@@ -697,4 +694,13 @@ async function jutsu(kit: Kit, tell: (s: GameState) => void, hear: (what: Heard)
   };
 }
 
-export const startGame = (play: Play, kit: Kit, tell: (s: GameState) => void, hear: (what: Heard) => void, quick: boolean) => ({ hoops, match, jutsu })[play](kit, tell, hear, quick);
+const OPENING: Record<Play, GameState> = {
+  hoops: { kind: 'hoops', taken: 0, made: 0, call: null, flying: false },
+  match: { kind: 'match', at: 0, you: 0, model: 0, picked: null, over: false },
+  jutsu: { kind: 'jutsu', cast: [], doing: null },
+};
+export async function startGame(play: Play, kit: Kit, tell: (s: GameState) => void, hear: (what: Heard) => void, quick: boolean) {
+  const game = await { hoops, match, jutsu }[play](kit, tell, hear, quick);
+  tell(OPENING[play]);
+  return game;
+}

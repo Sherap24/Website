@@ -7,16 +7,31 @@ import { FIXTURES, MOVES, choices, wentTo, type Calls, type GameState, type Hoop
 type Act = (what: string, n?: number) => void;
 
 /** Buttons for the game on the wall, so it can be played without touching the picture */
-export function Demo({ play, state, act }: { play: Play; state?: GameState; act: Act }) {
-  if (play === 'hoops') return <Shoot state={state as Hoops | undefined} act={act} />;
-  if (play === 'match') return <Call state={state as Calls | undefined} act={act} />;
-  return <Cast state={state as Jutsu | undefined} act={act} />;
+export function Demo({ play, state, act, retry }: { play: Play; state?: GameState | null; act: Act; retry: () => void }) {
+  if (state === null)
+    return (
+      <p className="demo" role="status">
+        The game didn&apos;t load.{' '}
+        <button type="button" className="text-button ui" onClick={retry}>
+          Try again
+        </button>
+      </p>
+    );
+  if (!state)
+    return (
+      <p className="demo" role="status">
+        Setting up the game…
+      </p>
+    );
+  if (play === 'hoops') return <Shoot state={state as Hoops} act={act} />;
+  if (play === 'match') return <Call state={state as Calls} act={act} />;
+  return <Cast state={state as Jutsu} act={act} />;
 }
 
-function Shoot({ state, act }: { state?: Hoops; act: Act }) {
+function Shoot({ state, act }: { state: Hoops; act: Act }) {
   const [power, setPower] = useState(40);
   const [film, setFilm] = useState(false);
-  const { taken = 0, made = 0, call = null, flying = false } = state ?? {};
+  const { taken, made, call, flying } = state;
   return (
     <div className="demo">
       <p aria-live="polite">
@@ -64,8 +79,8 @@ function Shoot({ state, act }: { state?: Hoops; act: Act }) {
   );
 }
 
-function Call({ state, act }: { state?: Calls; act: Act }) {
-  const { at = 0, you = 0, model = 0, picked = null, over = false } = state ?? {};
+function Call({ state, act }: { state: Calls; act: Act }) {
+  const { at, you, model, picked, over } = state;
   const f = FIXTURES[at];
   const row = useRef<HTMLParagraphElement>(null);
   return (
@@ -102,8 +117,8 @@ function Call({ state, act }: { state?: Calls; act: Act }) {
   );
 }
 
-function Cast({ state, act }: { state?: Jutsu; act: Act }) {
-  const cast = state?.cast ?? [];
+function Cast({ state, act }: { state: Jutsu; act: Act }) {
+  const { cast } = state;
   return (
     <div className="demo">
       <p aria-live="polite">{cast.length === MOVES.length ? 'All six. Now do it with your own hands: the online one reads them from your webcam.' : 'Pick a move. The real one reads your hands. This one takes your word for it.'}</p>

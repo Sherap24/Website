@@ -63,7 +63,7 @@ export function Museum() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const plan = useRef<HTMLDialogElement>(null);
   const scene = useRef<MuseumScene | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'none'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'none' | 'failed'>('loading');
   const [pose, setPose] = useState<Pose>(OUTSIDE);
   const [asking, setAsking] = useState(false);
   const [dip, setDip] = useState(false);
@@ -80,7 +80,9 @@ export function Museum() {
   const [busy, setBusy] = useState(false);
   const [shots, setShots] = useState<boolean[]>([]);
   const [report, setReport] = useState(false);
-  const [games, setGames] = useState<Record<string, GameState>>({});
+  const [games, setGames] = useState<Record<string, GameState | null>>({});
+  /** Counts up when the drawing has to start over */
+  const [take, setTake] = useState(0);
   const [match, setMatch] = useState<Match | null>(null);
   /** The card that was picked: it is always the first degree */
   const [card, setCard] = useState<number | null>(null);
@@ -171,7 +173,7 @@ export function Museum() {
     const start = async () => {
       book.current = recall();
       setVisit(book.current);
-      setBack(book.current.passed.length > 0);
+      if (!take) setBack(book.current.passed.length > 0);
       try {
         if (localStorage.getItem('museum-paused')) setPaused(true);
       } catch {
@@ -199,6 +201,11 @@ export function Museum() {
           onMove: (x, y, z, yaw) => stage.current && markYou(stage.current, x, y, z, yaw),
           onStep: sound.step,
           onHear: sound.heard,
+          onLost: () => {
+            if (off) return;
+            setGames({});
+            setTake((n) => n + 1);
+          },
           onGame: (piece, s) => setGames((all) => ({ ...all, [piece]: s })),
           onChess: (m) => {
             setMatch(m);
@@ -222,11 +229,12 @@ export function Museum() {
         }
         made.live(!still());
         made.rest.then(() => made?.chess()?.trophies(book.current.solved)).catch(() => {});
-        await made.go(live.current, { right: 0, bottom: 0 }, 'cut');
+        await made.go(live.current, cover(Boolean(live.current.piece)), 'cut');
+        if (live.current.piece) void made.begin(live.current.piece);
         if (!off) setState('ready');
       } catch {
-        // No WebGL: the same collection hangs further down the page
-        if (!off) setState('none');
+        // No WebGL, or the rooms never arrived: the same collection hangs further down the page
+        if (!off) setState(document.createElement('canvas').getContext('webgl2') ? 'failed' : 'none');
       }
     };
     start();
@@ -244,7 +252,7 @@ export function Museum() {
       made?.dispose();
       scene.current = null;
     };
-  }, [cover, note]);
+  }, [cover, note, take]);
 
   /* ── What the arrows do from here ── */
 
@@ -548,7 +556,7 @@ export function Museum() {
   return (
     <section ref={stage} tabIndex={-1} className="stage on-white" aria-label="Walk-through museum" onKeyDown={onKeyDown} data-state={state} data-at={pose.at} data-piece={piece ? '' : undefined} data-report={report || undefined}>
       <Image src="/museum/front.jpg" alt="" fill preload sizes="100vw" className="object-cover object-[50%_40%]" />
-      <canvas ref={canvas} className="stage-canvas" aria-hidden onPointerDown={() => stage.current?.focus({ preventScroll: true })} />
+      <canvas key={take} ref={canvas} className="stage-canvas" aria-hidden onPointerDown={() => stage.current?.focus({ preventScroll: true })} />
       <div className="stage-dip" data-on={dip || undefined} />
 
       <p className="sr-only" aria-live="polite">
@@ -562,7 +570,10 @@ export function Museum() {
             {piece.id === 'case' && unlocked ? "It's open" : piece.exhibit.title}
           </h2>
           {piece.exhibit.date && <p className="ui mt-2">{piece.exhibit.date}</p>}
-          {piece.exhibit.kind === 'picture' && piece.exhibit.plays && <Demo play={piece.exhibit.plays} state={games[piece.id]} act={(what, n) => scene.current?.act(piece.id, what, n)} />}
+          {piece.exhibit.kind === 'picture' && piece.exhibit.plays && <Demo play={piece.exhibit.plays} state={games[piece.id]} act={(what, n) => scene.current?.act(piece.id, what, n)} retry={() => {
+            setGames(({ [piece.id]: _, ...rest }) => rest);
+            void scene.current?.begin(piece.id);
+          }} />}
           {piece.id !== 'case' && piece.id !== 'chess' && <p className="mt-3">{piece.exhibit.text}</p>}
           {piece.id === 'guitar' && <Guitar />}
           {piece.id === 'chess' && match && <Chess match={match} solved={visit.solved} board={() => scene.current?.chess()} />}
@@ -654,7 +665,9 @@ export function Museum() {
           <p className="lead mt-3">
             {state === 'none'
               ? "Your browser can't draw the rooms, but the whole collection is on one wall just below."
-              : 'Two floors of research, projects, trophies and home, with me as your guide. There is a gold ball locked up in the hall, and four of my numbers let it out.'}
+              : state === 'failed'
+                ? "The rooms didn't load. That is usually the connection."
+                : 'Two floors of research, projects, trophies and home, with me as your guide. There is a gold ball locked up in the hall, and four of my numbers let it out.'}
           </p>
           <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             {state === 'none' ? (
@@ -662,8 +675,16 @@ export function Museum() {
                 See the collection
               </a>
             ) : (
-              <button type="button" className="btn" onClick={() => walkIn(true)} disabled={state !== 'ready'}>
-                {state === 'ready' ? 'Walk in with music' : 'Opening the doors…'}
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  if (state !== 'failed') return walkIn(true);
+                  setState('loading');
+                  setTake((n) => n + 1);
+                }}
+                disabled={state === 'loading'}>
+                {{ ready: 'Walk in with music', failed: 'Try again', loading: 'Opening the doors…' }[state]}
               </button>
             )}
             {state === 'ready' && (

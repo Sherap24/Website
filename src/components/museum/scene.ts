@@ -3,10 +3,11 @@ import { createBall, softShade, type Side } from './ball';
 import { createChess, type Chess, type Hands, type Match } from './chess';
 import { createCurtain } from './curtain';
 import { createDarkRoom } from './darkroom';
-import { INVITE, attract, startGame, type Game, type GameState, type Heard } from './games';
+import { INVITE, attract, prepare, startGame, type Game, type GameState, type Heard } from './games';
 import { INK, createKit } from './kit';
 import { bringToLife, type Moving } from './moving';
-import { bitmap, light, part, type Part } from './parts';
+import { bitmap, hung, light, part, type Part } from './parts';
+import { COLUMNS, CELL, PICTURES, thumbs as fetchThumbs } from './pictures';
 import { CURTAIN, EYE, GOAL, UP, areas, lanterns, oak, stops, type Piece, type Point, type Stop } from './plan';
 import { createShowcase } from './showcase';
 import { hangSigns } from './signs';
@@ -29,8 +30,10 @@ type Options = {
   /** Where the visitor is, every frame, for the map */
   onMove: (x: number, y: number, z: number, yaw: number) => void;
   onStep: () => void;
-  /** A game on a wall has news */
-  onGame: (piece: string, state: GameState) => void;
+  /** A game on a wall has news. Null if it could not be fetched. */
+  onGame: (piece: string, state: GameState | null) => void;
+  /** The phone took the graphics memory back. Nothing here can be drawn any more: make a new one. */
+  onLost: () => void;
   onChess: (match: Match) => void;
   onHear: (what: Heard) => void;
 };
@@ -131,7 +134,7 @@ const SHAFT = {
 };
 
 /** Draws the museum and moves through it. Frames are only drawn when something changes. */
-export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, onTurn, onMove, onStep, onGame, onChess, onHear }: Options) {
+export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, onTurn, onMove, onStep, onGame, onChess, onHear, onLost }: Options) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const small = window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) < 700;
   type Loaded = { name: string; shape: Part; lit: THREE.Texture; under: THREE.Texture };
@@ -142,8 +145,9 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   let first: Loaded[];
   let boards: THREE.Texture;
   let grass: THREE.Texture;
+  let thumbs: HTMLImageElement | null;
   try {
-    [first, boards, grass] = await Promise.all([Promise.all(FIRST.map(fetchSet)), light('oak'), light('grass')]);
+    [first, boards, grass, thumbs] = await Promise.all([Promise.all(FIRST.map(fetchSet)), light('oak'), light('grass'), fetchThumbs().catch(() => null)]);
   } catch (e) {
     renderer.dispose();
     throw e;
@@ -316,7 +320,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   const signs = hangSigns(kit, into, targets);
   const wizard = createWizard(kit, targets, softShade(kit));
   // On the side of the stairs, where he can keep an eye on everyone, and by the games
-  wizard.stand(into('hall'), 1.24, 1.13, -9.15, -0.14, 1.05);
+  wizard.stand(into('hall'), 1.06, 1.13, -9.15, -0.12, 1.25);
   wizard.stand(into('projects'), 3.05, 0, -18.75, 0.42);
 
   /* ── Sunbeams ── */
@@ -403,8 +407,15 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   // Pictures are decoded off the main thread, then handed to the graphics card one at a time while you stand
   // still, so none of that work lands in the middle of a walk.
   const ready: (() => void)[] = [];
-  const photo = (src: string, width: number, then: (t: THREE.Texture) => void) => {
-    bitmap(width ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src).then(
+  /** A small, soft version of a picture that hangs in its frame from the start */
+  const thumb = (src: string) => {
+    const i = PICTURES.indexOf(src);
+    if (!thumbs || i < 0) return null;
+    const sheet = thumbs;
+    return draw(CELL, CELL, (c) => c.drawImage(sheet, (i % COLUMNS) * CELL, Math.floor(i / COLUMNS) * CELL, CELL, CELL, 0, 0, CELL, CELL));
+  };
+  const photo = (src: string, own: boolean, then: (t: THREE.Texture) => void) => {
+    (own ? hung : bitmap)(src).then(
       (image) => {
         if (gone) return image.close();
         ready.push(() => {
@@ -419,7 +430,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
         });
         wake();
       },
-      () => {}, // The frame stays blank, and its panel still opens
+      () => {}, // The soft one stays up, and its panel still opens
     );
   };
 
@@ -442,7 +453,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     o.userData.pick = 'guide';
     targets.push(o);
   }
-  photo('/museum/guide.webp', 0, (t) => {
+  photo('/museum/guide.webp', false, (t) => {
     guide.material = flat('#f6efe9', t, { transparent: true, alphaTest: 0.02 });
   });
 
@@ -484,7 +495,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       mesh(g, new THREE.CircleGeometry(1.2, 72), over(pitch), 0, 0.35, -0.498);
       const figure = mesh(g, plane(w, h), flat('#fff', undefined, { transparent: true, opacity: 0 }));
       mesh(g, plane(1.5, 0.6), ghost(), 0, -1.35, 0.44);
-      photo('/asahi-striker.webp', 0, (t) => (figure.material = flat('#f6efe9', t, { transparent: true, alphaTest: 0.05 })));
+      photo('/asahi-striker.webp', false, (t) => (figure.material = flat('#f6efe9', t, { transparent: true, alphaTest: 0.05 })));
       return;
     }
     if (e.kind === 'plaque') {
@@ -500,10 +511,15 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       });
       mesh(g, plane(w, h), flat('#fff', words, { transparent: true, depthWrite: false }), 0, 0, 0.09);
     } else {
-      const o = mesh(g, plane(w, h), ghost(), 0, 0, 0.074);
+      const soon = thumb(e.src);
+      const o = mesh(g, plane(w, h), soon ? over(soon) : ghost(), 0, 0, 0.074);
+      const hanging = { o, still: o.material as THREE.Material };
+      pictures.set(p.id, hanging);
       const put = (t: THREE.Texture) => {
-        o.material = over(t);
-        pictures.set(p.id, { o, still: o.material });
+        const last = hanging.still;
+        hanging.still = over(t);
+        // Unless a game has started on it in the meantime
+        if (o.material === last) o.material = hanging.still;
       };
       if (e.plays)
         attract(e.plays, e.src, kit).then(
@@ -514,7 +530,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
           },
           () => {},
         );
-      else photo(e.src, 1200, put);
+      else photo(e.src, true, put);
     }
     // The table stands in front of the portrait's label, and the sign over it says enough
     if (p.id === 'degrees-0') return;
@@ -871,7 +887,13 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       stride = 0;
       if (between) onStep();
     }
-    if (ready.length && left() < 0.05) ready.shift()!();
+    if (ready.length && left() < 0.05) {
+      try {
+        ready.shift()!();
+      } catch {
+        // One picture less. Everything else goes on.
+      }
+    }
     signs.tell();
     camera.position.set(feet[0], feet[1] + EYE + lift, feet[2]);
     camera.rotation.set(view.pitch, view.yaw, 0);
@@ -1124,10 +1146,12 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     }
   };
 
+  const starting = new Set<string>();
   /** Starts the game on a picture, or carries on with it */
   const begin = async (piece: string) => {
     const work = stops[here.at].pieces.find((p) => p.id === piece)?.exhibit;
-    if (work?.kind !== 'picture' || !work.plays || games.has(piece)) return;
+    if (work?.kind !== 'picture' || !work.plays || games.has(piece) || starting.has(piece)) return;
+    starting.add(piece);
     try {
       const game = await startGame(work.plays, kit, (s) => onGame(piece, s), onHear, gentle());
       const p = pictures.get(piece);
@@ -1138,7 +1162,9 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       canvas.style.touchAction = game.drags ? 'none' : '';
       wake();
     } catch {
-      // The picture stays as it was
+      if (!gone) onGame(piece, null);
+    } finally {
+      starting.delete(piece);
     }
   };
 
@@ -1255,6 +1281,20 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', cancel);
+  /** Waits until someone is looking, because a hidden page may not be given the memory */
+  const lost = (e: Event) => {
+    e.preventDefault();
+    gone = true;
+    cancelAnimationFrame(frame);
+    const again = () => {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', again);
+      onLost();
+    };
+    document.addEventListener('visibilitychange', again);
+    again();
+  };
+  canvas.addEventListener('webglcontextlost', lost);
   const watch = new IntersectionObserver(([e]) => {
     onScreen = e.isIntersecting;
     if (onScreen) wake();
@@ -1286,6 +1326,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     hangIn(SECOND);
     if (!between) warm();
     wake();
+    prepare();
   });
   rest.catch(() => {});
 
@@ -1343,6 +1384,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up);
       canvas.removeEventListener('pointercancel', cancel);
+      canvas.removeEventListener('webglcontextlost', lost);
       trash.forEach((t) => t.dispose());
       renderer.dispose();
     },

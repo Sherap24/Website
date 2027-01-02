@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { persist, sourceFor } from './pictures';
 
 /**
  * The building comes from Blender with its light already worked out, which is what lets a phone draw it.
@@ -14,14 +15,16 @@ const images = new THREE.ImageBitmapLoader();
 images.setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' });
 
 /** Decoded away from the main thread */
-export const bitmap = (src: string) => images.loadAsync(src);
+export const bitmap = (src: string) => persist(() => images.loadAsync(src));
+/** The museum's own copy of a picture */
+export const hung = (src: string) => persist((n) => images.loadAsync(sourceFor(src, n)));
 
 /** Phones get the rooms' light at half size, a quarter of the memory. On a small screen it looks the same. */
 const halved = new THREE.ImageBitmapLoader();
 halved.setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' });
 
 export async function light(name: string, small = false) {
-  const t = new THREE.Texture(await (small ? halved : images).loadAsync(`${HOME}${name}.webp`));
+  const t = new THREE.Texture(await persist(() => (small ? halved : images).loadAsync(`${HOME}${name}.webp`)));
   t.flipY = false;
   t.colorSpace = THREE.SRGBColorSpace;
   t.generateMipmaps = false;
@@ -36,7 +39,8 @@ const linear = Uint16Array.from({ length: 256 }, (_, i) => {
   return Math.round((c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) * 65535);
 });
 
-export async function part(name: string): Promise<Part> {
+export const part = (name: string) => persist(() => fetchPart(name));
+async function fetchPart(name: string): Promise<Part> {
   const res = await fetch(`${HOME}${name}.bin`);
   if (!res.ok || !res.body) throw new Error(`${name}: ${res.status}`);
   const data = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

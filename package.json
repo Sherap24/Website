@@ -6,6 +6,7 @@
     "node": ">=20.9"
   },
   "scripts": {
+    "museum:pictures": "npx --yes esbuild scripts/museum/pictures.ts --bundle --platform=node --packages=external --alias:@=./src --outfile=node_modules/.cache/pictures.cjs --log-level=error && node node_modules/.cache/pictures.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

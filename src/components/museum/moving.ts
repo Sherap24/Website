@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { INK, type Kit } from './kit';
+import { picture as load } from './pictures';
 
 /**
  * Pictures that come to life once when you step up to them, the way their covers do elsewhere on the site. Each
@@ -7,13 +8,6 @@ import { INK, type Kit } from './kit';
  */
 export type Moving = { texture: THREE.Texture; /** Paints the next frame. False when it is over. */ tick: (seconds: number) => boolean; stop: () => void };
 
-const load = (src: string) =>
-  new Promise<HTMLImageElement>((done, fail) => {
-    const i = new Image();
-    i.onload = () => done(i);
-    i.onerror = fail;
-    i.src = `/_next/image?url=${encodeURIComponent(src)}&w=1200&q=75`;
-  });
 const ease = (t: number) => t * t * (3 - 2 * t);
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 

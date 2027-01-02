@@ -33,7 +33,7 @@ npm run build    # production build
 | File | Content |
 |---|---|
 | `src/content/stats.ts` | Every result shown on the site. Change a number here and it updates everywhere |
-| `src/content/gallery.ts` | Rooms and exhibits in the museum. After adding, removing or reshaping one, rebuild the rooms: `scripts/museum/README.md` |
+| `src/content/gallery.ts` | Rooms and exhibits in the museum. After adding, removing or reshaping one, rebuild the rooms: `scripts/museum/README.md`. After adding or swapping a picture, run `npm run museum:pictures` |
 | `src/content/guide.ts` | What the museum guide can answer. Add a note here to teach it something new |
 | `src/content/projects.ts` | Project case studies, order and visibility |
 | `src/content/research.ts` | Research entries |
