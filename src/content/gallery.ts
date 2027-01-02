@@ -27,7 +27,9 @@ export type Exhibit = Label &
         size: [width: number, height: number];
         hang: 'large' | 'small';
         /** Comes to life when you step up to it: see src/components/museum/moving.ts */
-        moves?: 'shot' | 'match' | 'clones' | 'paths';
+        moves?: 'paths';
+        /** A game you can play on it: see games.ts */
+        plays?: 'hoops' | 'match' | 'jutsu';
       }
     | { kind: 'plaque'; words: string }
   );
@@ -68,7 +70,7 @@ const poster = (slug: string, date: string, text: string): Exhibit => {
   };
 };
 
-const project = (slug: string, size: [number, number], moves: 'shot' | 'match' | 'clones', text: string, alt: string): Exhibit => {
+const project = (slug: string, size: [number, number], plays: 'hoops' | 'match' | 'jutsu', text: string, alt: string): Exhibit => {
   const p = getProject(slug)!;
   return {
     kind: 'picture',
@@ -79,7 +81,7 @@ const project = (slug: string, size: [number, number], moves: 'shot' | 'match' |
     title: p.title,
     date: p.year,
     text,
-    moves,
+    plays,
     href: `/projects/${slug}`,
   };
 };
@@ -141,13 +143,13 @@ export const rooms: Room[] = [
     name: 'Projects',
     short: 'Projects',
     floor: 1,
-    intro: 'Things that watch, predict and keep score. Step up and they move.',
+    intro: 'Things that watch, predict and keep score.',
     ground: 'white',
     exhibits: [
       project(
         'basketball-all-net-ai',
         [1760, 990],
-        'shot',
+        'hoops',
         `Finds the ball in a phone video. ${basketball.balls.found} of ${basketball.balls.total} spotted near the rim, up from ${basketball.balls.beforeTraining} before training. It used to be called Basketball All Net AI. Photo: Ricardo Diaz, CC BY 2.0.`,
         'A player on a rooftop court at sunset, the ball stopped just above the rim, with the words: Made? Missed? It won\'t guess.',
       ),
@@ -161,7 +163,7 @@ export const rooms: Room[] = [
       project(
         'jutsunami',
         [1760, 990],
-        'clones',
+        'jutsu',
         `Knows ${jutsunami.moves} anime moves, recognized from a webcam and drawn in code.`,
         'Halftone print of Asahi and two shadow clones, each holding a glowing Rasengan',
       ),
@@ -295,8 +297,8 @@ export const rooms: Room[] = [
     name: 'Two degrees',
     short: 'Degrees',
     floor: 2,
-    intro: 'Mississippi State. One major turned out not to be enough.',
-    ground: 'pink',
+    intro: 'For my next trick: one student, two degrees, and a queen that disappears.',
+    ground: 'pine',
     exhibits: [
       {
         kind: 'picture',
@@ -307,16 +309,28 @@ export const rooms: Room[] = [
         title: 'Portrait of the student',
         date: 'Starkville, MS',
         text: 'Resident Advisor, Data Science Club treasurer and debate champion.',
+        aside: true,
       },
       photo('datathon-talk', [1400, 887], 'Asahi at a lectern in a classroom, pointing at two charts on the screen', {
         title: 'B.S. Computer Science (AI) and B.S. Mathematics',
         date: 'Expected May 2027',
         text: 'Shackouls Honors College. Overall GPA 3.86 out of 4.00. Here both are at work: my charts on where teachers should go, at the 2024 datathon.',
       }),
+      photo('chess-puzzles', [1080, 1677], 'Chess puzzle statistics: a rating of 1681, and 3,534 puzzles tried, 2,340 of them solved', {
+        title: '3,534 chess puzzles',
+        date: 'Since June 2023',
+        text: 'And 2,340 of them solved. The other 1,194 were excellent practice at being wrong.',
+      }),
+      photo('chess-streak', [1052, 252], 'Three chess badges: 780 days, Legend and Crystal', {
+        title: '780 days of chess',
+        date: 'January 2027',
+        text: 'The flame counts my daily streak. It does not take days off.',
+      }),
       photo('campus', [933, 1400], 'Asahi in a dark suit and tie on the brick plaza in front of a campus building', {
         title: 'On campus',
         date: 'Starkville, MS',
         text: 'The same kind of suit as at the front desk, with better weather.',
+        aside: true,
       }),
     ],
   },

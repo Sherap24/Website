@@ -2,6 +2,7 @@ import { rooms } from '@/content/gallery';
 import { stats } from '@/content/stats';
 import { LOCKS, given } from './lock';
 import { pieceById } from './plan';
+import { PUZZLES } from './puzzles';
 
 /**
  * Pass the ball: one football goes round every room and out to the goal in the garden. Each kick comes off the wall
@@ -19,8 +20,8 @@ export const LINES: Record<string, { work: string; line: string }> = {
 };
 
 /** `done` once the penalties have been taken. `got` are the case's numbers: see lock.ts. */
-export type Visit = { seen: string[]; passed: string[]; ball: string; done: boolean; got: string[] };
-export const START: Visit = { seen: [], passed: [], ball: 'hall', done: false, got: given };
+export type Visit = { seen: string[]; passed: string[]; ball: string; done: boolean; got: string[]; /** Chess puzzles */ solved: string[] };
+export const START: Visit = { seen: [], passed: [], ball: 'hall', done: false, got: given, solved: [] };
 
 /** Where the ball goes from here: the next room it hasn't been in, and the goal after the last one */
 export const nextFor = (passed: string[]) => rooms.find((r) => !passed.includes(r.id))?.id ?? 'garden';
@@ -41,7 +42,7 @@ export function recall(): Visit {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     const passed = list(v.passed).filter((id) => id in LINES);
     const got = LOCKS.map((l) => l.id).filter((id) => given.includes(id) || (Array.isArray(v.got) && v.got.includes(id)));
-    return { seen: list(v.seen), passed, ball: known.has(v.ball) ? v.ball : 'hall', done: v.done === true, got };
+    return { seen: list(v.seen), passed, ball: known.has(v.ball) ? v.ball : 'hall', done: v.done === true, got, solved: PUZZLES.map((p) => p.id).filter((id) => Array.isArray(v.solved) && v.solved.includes(id)) };
   } catch {
     return START;
   }

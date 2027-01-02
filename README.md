@@ -24,7 +24,7 @@ npm run build    # production build
 | `/projects`, `/projects/[slug]` | Project list and case studies |
 | `/research`, `/research/[slug]` | Research posters, methods and limits |
 | `/about` | About me |
-| `/museum` | A museum on two floors that you walk through with arrows or a map: research, projects, trophies, work and off hours, a locked case to open, a ball to follow round, a guide who answers questions, and both PDFs (`/cv` redirects here, `/resume` to the PDF) |
+| `/museum` | A museum on two floors that you walk through with arrows or a map: research, projects, trophies, work and off hours, projects you can play, a locked case to open, chess puzzles behind a red curtain, a ball to follow round, a guide who answers questions, and both PDFs (`/cv` redirects here, `/resume` to the PDF) |
 | `/contact` | Contact form |
 | `/llms.txt` | A plain-text guide for AI assistants, built from the same content |
 

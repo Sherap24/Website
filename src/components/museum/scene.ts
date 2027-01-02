@@ -1,12 +1,17 @@
 import * as THREE from 'three';
 import { createBall, softShade, type Side } from './ball';
+import { createChess, type Chess, type Hands, type Match } from './chess';
+import { createCurtain } from './curtain';
+import { createDarkRoom } from './darkroom';
+import { INVITE, attract, startGame, type Game, type GameState, type Heard } from './games';
 import { INK, createKit } from './kit';
 import { bringToLife, type Moving } from './moving';
 import { bitmap, light, part, type Part } from './parts';
-import { EYE, GOAL, UP, areas, lanterns, oak, stops, type Piece, type Point, type Stop } from './plan';
+import { CURTAIN, EYE, GOAL, UP, areas, lanterns, oak, stops, type Piece, type Point, type Stop } from './plan';
 import { createShowcase } from './showcase';
 import { hangSigns } from './signs';
 import { Path, chase, corners } from './walk';
+import { createWizard } from './wizard';
 
 export type Pose = { at: string; yaw: number; piece?: string };
 /** How much of the stage the panels cover, so the work can be centred in the rest */
@@ -24,6 +29,10 @@ type Options = {
   /** Where the visitor is, every frame, for the map */
   onMove: (x: number, y: number, z: number, yaw: number) => void;
   onStep: () => void;
+  /** A game on a wall has news */
+  onGame: (piece: string, state: GameState) => void;
+  onChess: (match: Match) => void;
+  onHear: (what: Heard) => void;
 };
 
 const nearest = (to: number, from: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -48,10 +57,11 @@ const setOf = (stop: string) => (stop === 'trophies' ? 'stairs' : stop === 'gard
 /** What the front door needs, and what can follow while you look at it */
 const FIRST = ['front', 'hall', 'stairs', 'research', 'projects'];
 const SECOND = ['degrees', 'work', 'off'];
+const gentle = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOW = ['front', 'hall', 'stairs', 'research', 'projects'];
 const HIGH = ['stairs', 'work', 'off', 'degrees'];
 /** Panelling dark enough to need light lettering */
-const DARK = new Set(['research', 'trophies']);
+const DARK = new Set(['research', 'trophies', 'degrees']);
 
 const FLOOR = {
   vertexShader: /* glsl */ `
@@ -121,7 +131,7 @@ const SHAFT = {
 };
 
 /** Draws the museum and moves through it. Frames are only drawn when something changes. */
-export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, onTurn, onMove, onStep }: Options) {
+export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPick, onTurn, onMove, onStep, onGame, onChess, onHear }: Options) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const small = window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) < 700;
   type Loaded = { name: string; shape: Part; lit: THREE.Texture; under: THREE.Texture };
@@ -250,9 +260,17 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     return m;
   };
   let doorLight: THREE.Texture;
+  const gloom = createDarkRoom(kit, into('degrees'), targets, breeze, shared, gloss.high);
+  const curtain = createCurtain(kit, into('stairs'), breeze, sun);
   const build = ({ name, shape, lit, under }: Loaded) => {
     keep(lit);
     keep(under);
+    if (name === 'degrees') {
+      gloom.build(shape, lit);
+      const [x0, x1, z0, z1] = oak.degrees.parts[0];
+      ground(name, gloom.ground(under), x1 - x0, z0 - z1, (x0 + x1) / 2, oak.degrees.y, (z0 + z1) / 2);
+      return;
+    }
     const inside = name !== 'front';
     const walls = keep(new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: lit, lightMapIntensity: Math.PI, dithering: true }));
     // Canvases get a little more than the wall, the way a picture light would do it
@@ -286,7 +304,8 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   gate('projects', 'research:projects', 1.6, 2.4, 2.2, 0, -17.5, Math.PI / 2);
   gate('stairs', 'trophies:work', 1.8, 2.9, -3.6, UP, -18.6, Math.PI / 2);
   gate('stairs', 'trophies:off', 1.8, 2.9, 3.6, UP, -18.6, Math.PI / 2);
-  gate('stairs', 'trophies:degrees', 2, 3.1, 0, UP, -21.2);
+  gate('stairs', 'trophies:degrees', CURTAIN.width, 3.1, 0, UP, CURTAIN.at[2] + 0.12);
+  gate('degrees', 'trophies:degrees', 2, 3.1, 0, UP, -21.3);
   gate('front', 'hall:garden', 3, 3.6, 0, 0, 0.3);
   // The stairs, going up and looking down
   const climb = mesh(into('stairs'), plane(3.2, 9.8), ghost(), 0, UP / 2, -11.6);
@@ -295,6 +314,10 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   targets.push(climb);
 
   const signs = hangSigns(kit, into, targets);
+  const wizard = createWizard(kit, targets, softShade(kit));
+  // On the side of the stairs, where he can keep an eye on everyone, and by the games
+  wizard.stand(into('hall'), 1.24, 1.13, -9.15, -0.14, 1.05);
+  wizard.stand(into('projects'), 3.05, 0, -18.75, 0.42);
 
   /* ── Sunbeams ── */
 
@@ -428,6 +451,9 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   /** The picture on a wall, for the ones that move */
   const pictures = new Map<string, { o: THREE.Mesh; still: THREE.Material }>();
   let showcase: ReturnType<typeof createShowcase> | undefined;
+  let chess: Chess | undefined;
+  /** The games on the walls: one starts when you first step up to it, and keeps its score */
+  const games = new Map<string, { game: Game; paint: THREE.Material }>();
   const hang = (p: Piece, stop: Stop) => {
     const [w, h] = p.size;
     const g = new THREE.Group();
@@ -442,6 +468,16 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       showcase = createShowcase(kit, g, p.at[1], softShade(kit));
       return;
     }
+    if (p.id === 'chess') {
+      g.position.set(0, 0, 0);
+      g.rotation.y = 0;
+      chess = createChess(kit, g, gloom.lamps, gloom.dim, onChess, onHear);
+      chess.quick(gentle());
+      // From across the room the whole table is the exhibit
+      mesh(g, new THREE.BoxGeometry(1.9, 0.5, 1.1), ghost(), p.at[0], p.at[1] + 0.1, p.at[2]);
+      return;
+    }
+    if (p.id === 'cards') return;
     if (p.id === 'guitar') return void mesh(g, plane(w, h), ghost(), 0, 0, 0.3);
     if (p.id === 'striker') {
       // A statue on a plinth, in front of its own pitch
@@ -465,27 +501,42 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       mesh(g, plane(w, h), flat('#fff', words, { transparent: true, depthWrite: false }), 0, 0, 0.09);
     } else {
       const o = mesh(g, plane(w, h), ghost(), 0, 0, 0.074);
-      photo(e.src, 1200, (t) => {
+      const put = (t: THREE.Texture) => {
         o.material = over(t);
         pictures.set(p.id, { o, still: o.material });
-      });
+      };
+      if (e.plays)
+        attract(e.plays, e.src, kit).then(
+          (t) => {
+            if (gone) return;
+            ready.push(() => (renderer.initTexture(t), put(t)));
+            wake();
+          },
+          () => {},
+        );
+      else photo(e.src, 1200, put);
     }
+    // The table stands in front of the portrait's label, and the sign over it says enough
+    if (p.id === 'degrees-0') return;
     // Words go on the panelling, pictures above it
     const lw = Math.max(1.15, Math.min(w, 2.4));
     const label = draw(Math.round(lw * 420), 176, (c) => {
       const max = c.canvas.width - 12;
-      c.fillStyle = DARK.has(stop.id) ? INK.pink : INK.pine;
+      c.fillStyle = stop.id === 'degrees' ? INK.paper : DARK.has(stop.id) ? INK.pink : INK.pine;
       c.textAlign = 'center';
       let px = 62;
       do plain(c, (px -= 2));
       while (px > 34 && c.measureText(e.title).width > max);
       c.fillText(e.title, c.canvas.width / 2, 74, max);
       plain(c, Math.min(px, 48), 500);
-      if (e.date) c.fillText(e.date, c.canvas.width / 2, 138, max);
+      const below = e.kind === 'picture' && e.plays ? `Touch to play: ${INVITE[e.plays].toLowerCase()}` : e.date;
+      if (below) c.fillText(below, c.canvas.width / 2, 138, max);
     });
     const low = stop.at[1] - p.at[1] + (stop.id === 'hall' ? 0.95 : 0.5);
     const deep = p.id === 'projects-0' ? -0.18 : 0.05;
-    mesh(g, plane(lw, (lw * 176) / (lw * 420)), flat('#fff', label, { transparent: true, depthWrite: false }), 0, low, deep);
+    const printed = flat('#fff', label, { transparent: true, depthWrite: false });
+    mesh(g, plane(lw, (lw * 176) / (lw * 420)), printed, 0, low, deep);
+    if (stop.id === 'degrees') gloom.dim(printed, 3);
   };
 
   /* ── Prayer flags: strung high, plain cloth, in the order they always hang ── */
@@ -811,7 +862,10 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     }
     const living = live(dt, now);
     const opening = showcase?.tick(dt, clock) ?? false;
-    moving = walking || rolling || opening || playing.length > 0;
+    const show1 = [curtain.tick(dt, parted), gloom.tick(dt), wizard.tick(dt), chess?.tick(dt) ?? false, games.get(here.piece ?? '')?.game.tick(dt) ?? false];
+    if (curtain.open.value > 0.55) behind?.();
+    if (veil() !== veiled) show(seen);
+    moving = walking || rolling || opening || playing.length > 0 || show1.includes(true);
     stride += Math.hypot(feet[0] - was[0], feet[2] - was[2]);
     if (stride > 1.5) {
       stride = 0;
@@ -825,6 +879,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     leaves[0].rotation.y = view.doors * 1.75;
     leaves[1].rotation.y = -view.doors * 1.75;
     signs.wayOut.visible = view.doors > 0.9;
+    signs.wayBack.visible = feet[2] < CURTAIN.at[2] - 0.5;
     for (const a of arrows) a.scale.setScalar(Math.max(0.001, view.marks) * 0.85);
     onMove(feet[0], feet[1], feet[2], view.yaw);
     paint();
@@ -843,9 +898,17 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   /** Eye height above or below the usual, to stand square to a work */
   let lift = 0;
 
-  const show = (names: Iterable<string>) => {
+  /* The curtain: open while someone walks through it, and shut behind them. Shut, neither side draws the other. */
+  let parted = false;
+  let behind: (() => void) | null = null;
+  const inside = () => feet[2] < CURTAIN.at[2] && feet[1] > UP / 2 && Math.abs(feet[0]) < 3.2;
+  const veil = () => (curtain.open.value > 0 ? 'open' : inside() ? 'inside' : 'outside');
+  let veiled = '';
+  const show = (names: Iterable<string>, all = false) => {
     const want = new Set(names);
-    for (const [name, s] of sets) if (name !== 'ball') s.stands.visible = s.lies.visible = want.has(name);
+    veiled = veil();
+    const hidden = (name: string) => !all && (veiled === 'outside' ? name === 'degrees' : veiled === 'inside' && name !== 'degrees' && name !== 'stairs');
+    for (const [name, s] of sets) if (name !== 'ball') s.stands.visible = s.lies.visible = want.has(name) && !hidden(name);
   };
   let seen: string[] = [];
   const paint = (all = false) => {
@@ -864,7 +927,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       if (!moving && !all && drawn % 4) continue;
       const lying = scene.children.filter((o) => o !== world && o.visible);
       const standing = all ? [...sets.keys()] : seen;
-      show(standing.filter((n) => (level ? HIGH : LOW).includes(n)));
+      show(standing.filter((n) => (level ? HIGH : LOW).includes(n)), all);
       lying.forEach((o) => (o.visible = false));
       world.scale.y = -1;
       world.position.y = 2 * level;
@@ -874,7 +937,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       world.scale.y = 1;
       world.position.y = 0;
       lying.forEach((o) => (o.visible = true));
-      show(standing);
+      show(standing, all);
     }
     renderer.render(scene, camera);
   };
@@ -882,6 +945,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     renderer.getDrawingBufferSize(shared.screen.value);
     mirror.setSize(Math.ceil(shared.screen.value.x / 3), Math.ceil(shared.screen.value.y / 3));
     dust.scale(shared.screen.value.y / 700);
+    gloom.scale(shared.screen.value.y / 700);
   };
 
   /** Where a pose puts you, and how you look from there */
@@ -895,8 +959,19 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       const freeW = Math.max(0.3, 1 - cover.right / size.w);
       const room = areas[at];
       const deep = Math.abs(Math.sin(work.faces)) > 0.5 ? room.x[1] - room.x[0] : room.z[0] - room.z[1];
-      const away = Math.min(7, deep - 0.5, 1.14 * Math.max((h + 0.7) / (2 * half * freeH), (w + 0.3) / (2 * half * (size.w / size.h) * freeW)));
+      // A phone needs the board as big as it will go, for fingers
+      const [roomH, roomW] = work.down && tall() ? [-0.1, 0] : [0.7, 0.3];
+      const away = Math.min(7, deep - 0.5, 1.14 * Math.max((h + roomH) / (2 * half * freeH), (w + roomW) / (2 * half * (size.w / size.h) * freeW)));
       const [x, y, z] = work.at;
+      if (work.down) {
+        // On a table: from in front of it, looking down
+        const flat = away * Math.cos(work.down);
+        return {
+          spot: [x + Math.sin(work.faces) * flat, stop.at[1], z + Math.cos(work.faces) * flat],
+          lift: y + away * Math.sin(work.down) - stop.at[1] - EYE,
+          now: { s: 0, yaw: work.faces, pitch: -work.down, ...cover, doors: 1, marks: 0 },
+        };
+      }
       return {
         spot: [x + Math.sin(work.faces) * away, stop.at[1], z + Math.cos(work.faces) * away],
         lift: y - 0.12 - stop.at[1] - EYE,
@@ -918,10 +993,22 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     lift = liftTo = v;
   };
 
+  let latest = 0;
   /** Goes there: on foot, backwards, or straight away. Done when you have arrived. */
   const go = async (pose: Pose, cover: Cover, gait: Gait) => {
     if (SECOND.some((n) => SEES[pose.at].includes(n) && setOf(pose.at) === n)) await rest;
-    if (gone) return;
+    const mine = ++latest;
+    // Through the curtain: it has to open first
+    const through = gait !== 'cut' && pose.at !== here.at && (pose.at === 'degrees') !== (here.at === 'degrees') && !gentle();
+    parted = through;
+    if (gait === 'cut') curtain.open.value = 0;
+    if (through) {
+      stir();
+      await new Promise<void>((open) => (behind = open));
+      behind = null;
+    }
+    if (gone || mine !== latest) return;
+    if (pose.at === 'degrees') gloom.lights(true, gentle());
     const next = place(pose, cover);
     const leaving = pose.at !== here.at;
     const old = path;
@@ -957,6 +1044,12 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       dust.goTo(pose.at);
     }
     here = pose;
+    for (const [id, { game }] of games) {
+      const p = pictures.get(id);
+      if (p && id !== pose.piece) p.o.material = p.still;
+      else if (p && game) p.o.material = games.get(id)!.paint;
+    }
+    canvas.style.touchAction = pose.piece && games.get(pose.piece)?.game.drags ? 'none' : '';
     pointWays(pose.at);
     ball.thirds.forEach((t) => (t.userData.pick = pose.at === 'garden' ? t.userData.aim : ''));
     show(seen);
@@ -966,6 +1059,8 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     return new Promise<void>((done) => {
       arrived = () => {
         seen = SEES[here.at];
+        parted = false;
+        if (here.at !== 'degrees') gloom.lights(false);
         show(seen);
         done();
       };
@@ -1029,6 +1124,24 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     }
   };
 
+  /** Starts the game on a picture, or carries on with it */
+  const begin = async (piece: string) => {
+    const work = stops[here.at].pieces.find((p) => p.id === piece)?.exhibit;
+    if (work?.kind !== 'picture' || !work.plays || games.has(piece)) return;
+    try {
+      const game = await startGame(work.plays, kit, (s) => onGame(piece, s), onHear, gentle());
+      const p = pictures.get(piece);
+      if (gone || !p || games.has(piece)) return;
+      games.set(piece, { game, paint: over(game.texture) });
+      if (here.piece !== piece) return;
+      p.o.material = games.get(piece)!.paint;
+      canvas.style.touchAction = game.drags ? 'none' : '';
+      wake();
+    } catch {
+      // The picture stays as it was
+    }
+  };
+
   /* ── Pointer: drag to look round, click to choose ── */
 
   const ray = new THREE.Raycaster();
@@ -1054,12 +1167,40 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   let drag: { x: number; y: number; yaw: number; pitch: number; at: number; flick: number; moved: boolean } | null = null;
   let hover: PointerEvent | null = null;
   const free = () => here.at !== 'front' && !here.piece;
+  /** The board or the game you are standing at, and where on it the pointer is */
+  const handsAt = (e: PointerEvent, anywhere = false): { hands: Hands; u: number; v: number } | null => {
+    const game = here.piece ? games.get(here.piece) : undefined;
+    const o = here.piece === 'chess' ? chess?.surface : game && pictures.get(here.piece!)?.o;
+    const hands = here.piece === 'chess' ? chess?.hands : game?.game.hands;
+    if (!o || !hands) return null;
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+    const local = ray.ray.clone().applyMatrix4(o.matrixWorld.clone().invert());
+    const far = -local.origin.z / local.direction.z;
+    if (!(far > 0)) return null;
+    const at = local.at(far, new THREE.Vector3());
+    const { width, height } = (o.geometry as THREE.PlaneGeometry).parameters;
+    const [u, v] = [at.x / width + 0.5, 0.5 - at.y / height];
+    return anywhere || (u >= 0 && u <= 1 && v >= 0 && v <= 1) ? { hands, u, v } : null;
+  };
+  let grip: Hands | null = null;
   const down = (e: PointerEvent) => {
     if (e.button) return;
     stir();
+    const touch = left() < 0.05 ? handsAt(e) : null;
+    if (touch?.hands.down(touch.u, touch.v)) {
+      grip = touch.hands;
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
     drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, at: e.timeStamp, flick: 0, moved: false };
   };
   const move = (e: PointerEvent) => {
+    if (grip) {
+      const at = handsAt(e, true);
+      if (at) grip.move?.(at.u, at.v);
+      return stir();
+    }
     if (!drag) {
       if (e.pointerType !== 'mouse') return;
       hover = e;
@@ -1093,6 +1234,11 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   };
   const up = (e: PointerEvent) => {
     canvas.style.cursor = '';
+    if (grip) {
+      grip.up?.(0, 0);
+      grip = null;
+      return stir();
+    }
     if (drag?.moved) release(e);
     else if (drag && left() < 0.5) {
       const what = pickAt(e);
@@ -1101,6 +1247,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     drag = null;
   };
   const cancel = (e: PointerEvent) => {
+    if (grip) return up(e);
     release(e);
     drag = null;
   };
@@ -1122,7 +1269,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
       o.frustumCulled = false;
     });
     fit();
-    show(sets.keys());
+    show(sets.keys(), true);
     paint(true);
     culled.forEach((o) => (o.frustumCulled = true));
     show(seen);
@@ -1152,6 +1299,15 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     /** The far rooms failed to load if this rejects */
     rest,
     animate,
+    begin,
+    act: (piece: string, what: string, n?: number) => (games.get(piece)?.game.act(what, n), stir()),
+    /** The table in Two degrees: undefined until its room is there */
+    chess: () => {
+      stir();
+      return chess;
+    },
+    poke: (which: number) => (wizard.poke(which, gentle()), stir()),
+    flip: (card: number, first: boolean) => (gloom.flip(card, first, gentle()), stir()),
     live: (on: boolean) => {
       alive = on;
       stir();

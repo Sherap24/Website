@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { INK, type Kit } from './kit';
-import { UP, stops } from './plan';
+import { CURTAIN, UP, stops } from './plan';
 
 /**
  * The signs, the way a library does them: raised letters name the room you are in, a plate with an arrow hangs in
@@ -83,7 +83,9 @@ export function hangSigns(kit: Kit, into: (set: string) => THREE.Object3D, targe
   inArch('hall', 'door:hall:trophies', 0, 4.95, -10.2, 0, 1.9, 0.42, ['Floor 2', 'stairs'], ['Floor 1', 'stairs'], 2.7);
   inArch('stairs', 'door:trophies:work', -3.6, UP + 2.36, -18.6, E, 1.36, 0.27, ['Work and campus', 'up'], ['Trophies', 'up'], 0.5);
   inArch('stairs', 'door:trophies:off', 3.6, UP + 2.36, -18.6, -E, 1.36, 0.27, ['Off hours', 'up'], ['Trophies', 'up'], 0.5);
-  inArch('stairs', 'door:trophies:degrees', 0, UP + 2.5, -21.2, 0, 1.45, 0.3, ['Two degrees', 'up'], ['Trophies', 'up'], 0.6);
+  // One in front of the curtain, and one behind it that only shows on your way out
+  inArch('stairs', 'door:trophies:degrees', 0, UP + 2.62, CURTAIN.at[2] + 0.26, 0, 1.45, 0.3, ['Two degrees', 'up'], ['Two degrees', null], 0.62);
+  const wayBack = inArch('degrees', 'door:trophies:degrees', 0, UP + 2.5, -21.3, Math.PI, 1.45, 0.3, ['Trophies', 'up'], ['Trophies', null], 0.6);
   inArch('research', 'door:research:projects', -2.235, 2.78, -17.5, -E, 1.2, 0.27, ['Projects', 'up'], ['Projects', 'up'], 0);
   inArch('projects', 'door:research:projects', 2.235, 2.78, -17.5, E, 1.2, 0.27, ['Research', 'up'], ['Research', 'up'], 0);
   const wayOut = inArch('front', 'door:hall:garden', 0, 2.95, -0.1, Math.PI, 1.5, 0.32, ['Garden', 'up'], ['Hall', 'up'], 0.5);
@@ -152,18 +154,6 @@ export function hangSigns(kit: Kit, into: (set: string) => THREE.Object3D, targe
     row('hall'), row('research'), row('projects'), row('garden'),
   ]);
 
-  // The one house rule
-  const rule = draw(760, 200, (c) => {
-    c.fillStyle = INK.pink;
-    c.fillRect(0, 0, 760, 200);
-    c.fillStyle = INK.pine;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    plain(c, 62);
-    c.fillText('Please touch the exhibits', 380, 104, 700);
-  });
-  mesh(into('projects'), plane(0.95, 0.25), flat('#fff', rule), 8.15, 1.5, -19.18);
-
   /* ── Two clocks over the striker ── */
 
   const clocks = [
@@ -224,5 +214,5 @@ export function hangSigns(kit: Kit, into: (set: string) => THREE.Object3D, targe
   };
   tell();
 
-  return { tell, wayOut };
+  return { tell, wayOut, wayBack };
 }

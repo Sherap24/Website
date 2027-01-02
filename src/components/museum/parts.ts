@@ -6,7 +6,7 @@ import * as THREE from 'three';
  */
 const HOME = '/museum/rooms/';
 type Slice = [at: number, count: number];
-type Group = { position: Slice; color: Slice; index: Slice; uv?: Slice };
+type Group = { position: Slice; color: Slice; index: Slice; uv?: Slice; /** In the dark room: how much of each of its four lights */ glow?: Slice };
 type Header = { z: number; step: number; groups: Record<string, Group> };
 export type Part = { z: number; step: number; groups: Record<string, THREE.BufferGeometry> };
 
@@ -49,6 +49,7 @@ export async function part(name: string): Promise<Part> {
     geo.setAttribute('position', new THREE.BufferAttribute(new Int16Array(data, from + g.position[0], g.position[1]), 3));
     const paint = new Uint8Array(data, from + g.color[0], g.color[1]);
     geo.setAttribute('color', new THREE.BufferAttribute(Uint16Array.from(paint, (c) => linear[c]), 3, true));
+    if (g.glow) geo.setAttribute('glow', new THREE.BufferAttribute(Uint16Array.from(new Uint8Array(data, from + g.glow[0], g.glow[1]), (c) => linear[c]), 4, true));
     if (g.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(data, from + g.uv[0], g.uv[1]), 2, true));
     geo.setIndex(new THREE.BufferAttribute(new Uint16Array(data, from + g.index[0], g.index[1]), 1));
     groups[key] = geo;

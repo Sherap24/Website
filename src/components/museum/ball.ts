@@ -13,8 +13,9 @@ const R = 0.19;
 const REST: Record<string, Point> = Object.fromEntries(
   Object.values(stops).map((s) => {
     // Where the room is deep enough, out of the way of what the guide says on a phone
-    const ahead = s.id === 'research' || s.id === 'projects' || s.id === 'degrees' ? 3.7 : 3.1;
-    const side = -0.66;
+    // In Two degrees the magician's table is in the way
+    const ahead = s.id === 'degrees' ? 1.5 : s.id === 'research' || s.id === 'projects' ? 3.7 : 3.1;
+    const side = s.id === 'degrees' ? -1.75 : -0.66;
     const [x, y, z] = s.at;
     return [s.id, [x - Math.sin(s.front) * ahead + Math.cos(s.front) * side, y, z - Math.cos(s.front) * ahead - Math.sin(s.front) * side]];
   }),

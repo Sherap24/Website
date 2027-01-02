@@ -217,7 +217,7 @@ const written: Note[] = [
     id: 'museum',
     asks: 'how do I get around | where is the map | what is in this museum | which rooms are there | how many floors | where do I find research | where are the trophies | I am lost',
     answer:
-      "Research and projects are through the arches on floor 1. Trophies, work, off hours and my two degrees are up the stairs on floor 2, and there is a goal in the garden. Pick any room on the map to go straight there.",
+      "Research and projects are through the arches on floor 1. Trophies, work, off hours and my two degrees are up the stairs on floor 2, and there is a goal in the garden. The three projects are games you can play. Pick any room on the map to go straight there.",
     links: [],
   },
   {
@@ -229,16 +229,30 @@ const written: Note[] = [
   },
   {
     id: 'case',
-    asks: 'how do I open the case | the locked case | gold ball | glass box on the desk | what are the numbers | the code | puzzle',
+    asks: 'how do I open the case | the locked case | gold ball | glass box on the desk | what are the numbers | the code',
     answer:
       'It takes four of my numbers, and the first one is done. The other three are written beside the works on the walls. Step up to the case and press Show me next to a number, and I will take you to it.',
     links: [],
   },
   {
-    id: 'music',
-    asks: 'what song is playing | what is this music | background music | turn off the sound | mute | soundtrack',
+    id: 'chess',
+    asks: 'do you play chess | chess puzzles | chess streak | how do I solve the chess puzzle | the magician | what is behind the curtain | red curtain | dark room',
     answer:
-      "It opens with Satie's Gymnopédie No. 1 from 1888, on the voices of an old handheld console, and goes on into a tune written for this museum. The speaker button beside the arrows turns it off.",
+      'Every day, or close to it: 3,534 puzzles since June 2023, and I got 2,340 of them right. Three are set up on the table behind the red curtain on floor 2. Give your queen away and see what happens.',
+    links: [],
+  },
+  {
+    id: 'games',
+    asks: 'what can I touch | can I touch the exhibits | playable demo | can I try your projects | the wizard | are there games',
+    answer:
+      'All of it. Step up to a project to play it: shoot a hoop for Airball, call five matches against NotADegen, or cast all six jutsus. The wizard insists.',
+    links: [{ label: 'The real projects', href: '/projects' }],
+  },
+  {
+    id: 'music',
+    asks: 'what song is playing | what is this music | background music | turn off the sound | mute | soundtrack | boss music | boss fight music',
+    answer:
+      `It opens with Satie's Gymnopédie No. 1 from 1888, on the voices of an old handheld console, and goes on into a tune written for this museum. Behind the red curtain it is Grieg's "In the Hall of the Mountain King" from 1875. The speaker button beside the arrows turns it off.`,
     links: [],
   },
   {

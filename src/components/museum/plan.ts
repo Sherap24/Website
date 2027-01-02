@@ -18,6 +18,8 @@ export type Piece = {
   at: Point;
   faces: number;
   size: [width: number, height: number];
+  /** Lies on a table: how far down you look at it, in radians */
+  down?: number;
   /** What to call it on the arrows */
   name: string;
 };
@@ -75,8 +77,19 @@ export const lanterns: Record<string, Area & { top: number; floor: number; wall:
   projects: { x: [3.2, 8], z: [-10.8, -12.5], top: 8.2, floor: 0, wall: -19.2 },
   work: { x: [-9.4, -4.6], z: [-16.8, -18], top: 8.2, floor: UP, wall: -22.6 },
   off: { x: [4.6, 9.4], z: [-16.8, -18], top: 8.2, floor: UP, wall: -22.6 },
-  degrees: { x: [-1.2, 1.2], z: [-22.8, -25], top: 8.2, floor: UP, wall: -27.4 },
 };
+
+/**
+ * Two degrees has no window. What light there is comes from strips along its walls, in two lines: one under the
+ * ceiling, one along the panelling. Each runs from a to b with the room on its left.
+ */
+export const DARK_ROOM = { top: UP + 3.62, rail: UP + 0.93, in: 0.1, lines: [[-3.2, -21.4, -3.2, -27.4], [-3.2, -27.4, 3.2, -27.4], [3.2, -27.4, 3.2, -21.4]] as [number, number, number, number][] };
+/** The magician's table: the middle of its top, and how big that is */
+export const TABLE = { at: [0, UP + 0.82, -25.15] as Point, size: [2.1, 1.24] as [number, number], board: 0.98 };
+/** Hangs in front of the arch to Two degrees */
+export const CURTAIN = { at: [0, UP, -20.86] as Point, width: 2.56, height: 3.42 };
+/** Where the two cards float, over their stand */
+export const CARDS: Point = [-2.05, UP + 1.62, -26.05];
 
 /** The oak, in rectangles: west, east, south, north. Doorways are part of the room you come from. */
 export const oak: Record<string, { y: number; parts: [number, number, number, number][] }> = {
@@ -125,6 +138,22 @@ const showcase: Exhibit = {
   title: 'The locked case',
   text: 'Four of my numbers open it. They are all written on the walls.',
   aside: true,
+};
+
+/** On the magician's table: see Chess.tsx */
+const chess: Exhibit = {
+  kind: 'plaque',
+  words: '',
+  title: 'Lose the queen',
+  text: 'Three chess puzzles, and the same trick wins all of them.',
+};
+
+/** Two playing cards, face down: see Cards.tsx */
+const cards: Exhibit = {
+  kind: 'plaque',
+  words: '',
+  title: 'Pick a card',
+  text: 'Each one is a degree. Touch the one I chose.',
 };
 
 const farewell: Exhibit = {
@@ -180,9 +209,11 @@ const spots: Record<string, Spot[]> = {
     spot(4.75, UP + 2.05, -16.2, SOUTH, 1.2, 1.75),
   ],
   degrees: [
-    spot(0, UP + 2.12, -27.4, NORTH, 1.45, 2.05),
-    spot(-3.2, UP + 1.95, -23.3, WEST, 2.5, 1.35),
-    spot(3.2, UP + 2.05, -23.3, EAST, 1.5, 1.9),
+    spot(0, UP + 2.02, -27.4, NORTH, 1.35, 1.8),
+    spot(-3.2, UP + 1.95, -23.5, WEST, 2.3, 1.35),
+    spot(3.2, UP + 2.1, -23.3, EAST, 1.25, 1.95),
+    spot(3.2, UP + 1.95, -25.6, EAST, 1.9, 0.5),
+    spot(-2.28, UP + 2.02, -21.4, SOUTH, 1.1, 1.6),
   ],
 };
 
@@ -245,13 +276,19 @@ const bases: Base[] = [
     short: r.short,
     floor: r.floor,
     // At the top of the stairs a phone only shows the door ahead
-    says: r.id === 'trophies' ? `${r.intro} Work and campus is left, Off hours right, Two degrees ahead.` : r.intro,
+    says: { trophies: `${r.intro} Work and campus is left, Off hours right. Behind the curtain: a surprise.`, projects: 'Real museums say do not touch. Here, you shall. All three of these are games.' }[r.id] ?? r.intro,
     ...stands[r.id],
     pieces: [
       ...r.exhibits.map((x, n) => {
         const { at, faces, most } = spots[r.id][n];
         return { id: `${r.id}-${n}`, exhibit: x, at, faces, size: fit(x, most), name: x.kind === 'plaque' && x.words ? x.words : x.title };
       }),
+      ...(r.id === 'degrees'
+        ? [
+            { id: 'chess', exhibit: chess, at: TABLE.at, faces: NORTH, size: [1.16, 1.0] as [number, number], down: deg(54), name: 'the chess puzzles' },
+            { id: 'cards', exhibit: cards, at: CARDS, faces: deg(34), size: [1.45, 1.05] as [number, number], name: 'the cards' },
+          ]
+        : []),
       ...(r.id === 'off' ? [{ id: 'guitar', exhibit: guitar, at: [10.4, UP + 1.25, -18.75] as Point, faces: EAST, size: [1.7, 1.3] as [number, number], name: 'the guitar' }] : []),
     ],
   })),

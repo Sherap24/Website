@@ -7,11 +7,16 @@ import { flushSync } from 'react-dom';
 import type { Side } from './ball';
 import { Ask } from './Ask';
 import { Case } from './Case';
+import { Chess } from './Chess';
+import type { Match } from './chess';
+import { Demo } from './Demo';
 import { Ball, FloorMap, markYou } from './FloorMap';
+import type { GameState } from './games';
 import { LOCKS, isOpen, lockFor } from './lock';
 import { LINES, START, nextFor, recall, remember, worksHit, type Visit } from './pass';
 import { pieceById, route, stops, type Piece } from './plan';
 import type { Cover, Gait, MuseumScene, Pose } from './scene';
+import { PUZZLES } from './puzzles';
 import { CHORDS, STRINGS, sound } from './sound';
 
 const OUTSIDE: Pose = { at: 'front', yaw: 0 };
@@ -75,6 +80,11 @@ export function Museum() {
   const [busy, setBusy] = useState(false);
   const [shots, setShots] = useState<boolean[]>([]);
   const [report, setReport] = useState(false);
+  const [games, setGames] = useState<Record<string, GameState>>({});
+  const [match, setMatch] = useState<Match | null>(null);
+  /** The card that was picked: it is always the first degree */
+  const [card, setCard] = useState<number | null>(null);
+  const [both, setBoth] = useState(false);
   const live = useRef(pose);
   /** The ball says hello the first time you walk in */
   const met = useRef(false);
@@ -121,6 +131,12 @@ export function Museum() {
         await wait(still() ? 0 : 220);
       }
       // Two quick presses: only the last one counts
+      if (live.current === next) {
+        // The music turns as the curtain opens
+        const inside = next.at === 'degrees';
+        if (inside !== (from.at === 'degrees') && !cut) sound.curtain();
+        sound.mood(inside ? 'boss' : 'calm');
+      }
       if (live.current === next) await scene.current?.go(next, cover(Boolean(next.piece)), cut ? 'cut' : gait).catch(() => {});
       setDip(false);
       if (live.current !== next) return;
@@ -143,6 +159,7 @@ export function Museum() {
         if (book.current.ball === 'hall' && !still()) void scene.current?.ball.drop();
       }
       if (next.piece === SHIRT) sound.siu();
+      if (next.piece) void scene.current?.begin(next.piece);
       if (next.piece && !still() && !calm.current) void scene.current?.animate(next.piece);
     },
     [cover, note],
@@ -181,6 +198,15 @@ export function Museum() {
           },
           onMove: (x, y, z, yaw) => stage.current && markYou(stage.current, x, y, z, yaw),
           onStep: sound.step,
+          onHear: sound.heard,
+          onGame: (piece, s) => setGames((all) => ({ ...all, [piece]: s })),
+          onChess: (m) => {
+            setMatch(m);
+            const { id } = PUZZLES[m.puzzle];
+            if (m.step !== 2 || book.current.solved.includes(id)) return;
+            note({ solved: [...book.current.solved, id] });
+            made?.chess()?.trophies(book.current.solved);
+          },
         });
         // Left while it was loading
         if (off) return built.dispose();
@@ -195,6 +221,7 @@ export function Museum() {
           made.ball.gold(true);
         }
         made.live(!still());
+        made.rest.then(() => made?.chess()?.trophies(book.current.solved)).catch(() => {});
         await made.go(live.current, { right: 0, bottom: 0 }, 'cut');
         if (!off) setState('ready');
       } catch {
@@ -217,7 +244,7 @@ export function Museum() {
       made?.dispose();
       scene.current = null;
     };
-  }, [cover]);
+  }, [cover, note]);
 
   /* ── What the arrows do from here ── */
 
@@ -249,7 +276,7 @@ export function Museum() {
           up: facing?.piece
             ? { label: `Step up to ${facing.name}`, to: { ...pose, piece: facing.piece } }
             : facing?.way
-              ? { label: `${facing.way.to === 'trophies' && pose.at === 'hall' ? 'Climb' : 'Walk'} to ${facing.name}`, to: { at: facing.way.to, yaw: facing.way.arrive } }
+              ? { label: facing.way.to === 'degrees' ? 'Open the curtain' : `${facing.way.to === 'trophies' && pose.at === 'hall' ? 'Climb' : 'Walk'} to ${facing.name}`, to: { at: facing.way.to, yaw: facing.way.arrive } }
               : undefined,
           left: turn(-1),
           right: turn(1),
@@ -262,9 +289,15 @@ export function Museum() {
     go(move.to, move.gait);
   };
   /** Picked from a map or a board: walk next door, or be there */
-  const visitRoom = (id: string) => {
+  const visitRoom = async (id: string) => {
     plan.current?.close();
     setAsking(false);
+    // The first time, everyone gets to open the curtain
+    if (id === 'degrees' && !book.current.seen.includes(id) && !still() && !near(pose.at, id)) {
+      await go({ at: 'trophies', yaw: front('trophies') }, 'cut');
+      if (live.current.at !== 'trophies') return;
+      return void go({ at: id, yaw: front(id) });
+    }
     if (id === pose.at) return void go({ at: id, yaw: front(id) });
     go({ at: id, yaw: front(id) }, near(pose.at, id) ? 'walk' : 'cut');
   };
@@ -339,6 +372,9 @@ export function Museum() {
     picked.current = (what) => {
       if (what === 'guide') return setAsking(true);
       if (what === 'ball') return void (pose.at === 'garden' ? shoot('middle') : kick());
+      if (what.startsWith('wizard:')) return (sound.heard('knock'), scene.current?.poke(Number(what.slice(7))));
+      if (what.startsWith('card:') && pose.piece === 'cards') return choose(Number(what.slice(5)));
+      if (what.startsWith('card:')) what = 'cards';
       if (what.startsWith('aim:')) return void shoot(what.slice(4) as Side);
       setAsking(false);
       if (what.startsWith('go:')) return visitRoom(what.slice(3));
@@ -350,6 +386,15 @@ export function Museum() {
       go({ at: pose.at, yaw: yawTo(p, pose.at), piece: what });
     };
   });
+
+  /* ── Pick a card ── */
+
+  const choose = (i: number) => {
+    sound.heard('throw');
+    scene.current?.flip(i, card === null);
+    if (card === null) setCard(i);
+    else if (i !== card) setBoth(true);
+  };
 
   /* ── The locked case ── */
 
@@ -517,8 +562,26 @@ export function Museum() {
             {piece.id === 'case' && unlocked ? "It's open" : piece.exhibit.title}
           </h2>
           {piece.exhibit.date && <p className="ui mt-2">{piece.exhibit.date}</p>}
-          {piece.id !== 'case' && <p className="mt-3">{piece.exhibit.text}</p>}
+          {piece.exhibit.kind === 'picture' && piece.exhibit.plays && <Demo play={piece.exhibit.plays} state={games[piece.id]} act={(what, n) => scene.current?.act(piece.id, what, n)} />}
+          {piece.id !== 'case' && piece.id !== 'chess' && <p className="mt-3">{piece.exhibit.text}</p>}
           {piece.id === 'guitar' && <Guitar />}
+          {piece.id === 'chess' && match && <Chess match={match} solved={visit.solved} board={() => scene.current?.chess()} />}
+          {piece.id === 'cards' && (
+            <>
+              <p className="mt-3" aria-live="polite">
+                {card === null ? 'Go on. I will know which one you take.' : both ? 'And mathematics. Trick question: I took both.' : 'Computer science, with a concentration in AI. I knew it. Now look at the other one.'}
+              </p>
+              {!both && (
+                <p className="mt-4 flex flex-wrap gap-3">
+                  {[0, 1].filter((i) => i !== card).map((i) => (
+                    <button key={i} type="button" className="btn btn-small" onClick={() => choose(i)}>
+                      {card === null ? (i ? 'The right one' : 'The left one') : 'Turn the other one'}
+                    </button>
+                  ))}
+                </p>
+              )}
+            </>
+          )}
           {piece.id === SHIRT && (
             <p className="mt-4">
               <button type="button" className="btn btn-small" onClick={() => sound.siu(true)}>
