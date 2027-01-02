@@ -260,7 +260,7 @@ const bases: Base[] = [
     name: 'Hall',
     short: 'Hall',
     floor: 1,
-    says: "Welcome in, I'm Asahi. See the gold ball on my desk? Four of my numbers open its case.",
+    says: "I'm Asahi. My projects are on the right, research is on the left, and the guitar upstairs works. Where should we start?",
     at: [0, 0, -3.4],
     tall: [0, 0, -1],
     front: NORTH,

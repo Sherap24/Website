@@ -71,6 +71,20 @@ export function Gallery() {
 
   return (
     <section aria-label="Gallery" className="gallery">
+      <ul className="links ui wrap wall-rooms" aria-label="Rooms">
+        {rooms.map((r, i) => (
+          <li key={r.id}>
+            <button
+              type="button"
+              onClick={() => enter(i)}
+              aria-current={i === room ? 'true' : undefined}
+              className="room-link"
+            >
+              {r.name}
+            </button>
+          </li>
+        ))}
+      </ul>
       <div
         ref={wall}
         onScroll={look}
@@ -87,16 +101,18 @@ export function Gallery() {
               </h3>
               <p className="lead mt-5">{r.intro}</p>
             </header>
-            {r.exhibits.map((x) => (
-              <figure key={x.title} className="exhibit">
-                <Work exhibit={x} />
-                <figcaption className="wall-label">
-                  <h4 className="ui !font-bold">{x.href ? <Link href={x.href}>{x.title}</Link> : x.title}</h4>
-                  {x.date && <p className="ui !font-medium">{x.date}</p>}
-                  <p className="mt-1.5">{x.text}</p>
-                </figcaption>
-              </figure>
-            ))}
+            <div className="room-works">
+              {r.exhibits.map((x) => (
+                <figure key={x.title} className="exhibit">
+                  <Work exhibit={x} />
+                  <figcaption className="wall-label">
+                    <h4 className="ui !font-bold">{x.href ? <Link href={x.href}>{x.title}</Link> : x.title}</h4>
+                    {x.date && <p className="ui !font-medium">{x.date}</p>}
+                    <p className="mt-1.5">{x.text}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </section>
         ))}
       </div>
@@ -113,21 +129,7 @@ export function Gallery() {
             style={{ left: `${walked * 100}%`, transform: `translateX(-${walked * 100}%)` }}
           />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 pt-4">
-          <ul className="links ui">
-            {rooms.map((r, i) => (
-              <li key={r.id}>
-                <button
-                  type="button"
-                  onClick={() => enter(i)}
-                  aria-current={i === room ? 'true' : undefined}
-                  className="room-link"
-                >
-                  {r.name}
-                </button>
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-wrap items-center justify-end gap-x-10 gap-y-3 pt-4">
           <p className="flex gap-3">
             <button type="button" className="btn" onClick={() => step(-1)} disabled={walked <= 0.001}>
               Back

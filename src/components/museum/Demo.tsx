@@ -41,7 +41,7 @@ function Shoot({ state, act }: { state: Hoops; act: Act }) {
             ? 'Nothing but net.'
             : call === 'missed'
               ? 'Short, long or unlucky. It still goes in the log.'
-              : 'Pull the ball back on the picture and let go, or set the power here.'}
+              : 'Play a simulated shot: pull the ball back on the picture and let go, or set the power here.'}
       </p>
       {call === 'unsure' ? (
         <p className="demo-row">
@@ -72,7 +72,7 @@ function Shoot({ state, act }: { state: Hoops; act: Act }) {
         <video className="demo-film" src="/projects/basketball-all-net-ai/airball-demo.mp4" controls autoPlay muted playsInline aria-label="Airball judging a real shooting session" />
       ) : (
         <button type="button" className="text-button ui" onClick={() => setFilm(true)}>
-          Watch it judge a real session
+          Watch Airball judge a real session
         </button>
       )}
     </div>

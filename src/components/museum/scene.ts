@@ -154,6 +154,9 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   }
 
   const kit = createKit({ sans, serif });
+  /** Nothing behind the front door competes with opening it: the rest is asked for when you walk in, or after a moment */
+  let enter = () => {};
+  const later = new Promise<void>((go) => (enter = go));
   const { trash, keep, draw, flat, mesh, plane, over, ghost, wide, plain, wrap } = kit;
   const scene = new THREE.Scene();
   /** Everything the floor mirrors */
@@ -522,7 +525,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
         if (o.material === last) o.material = hanging.still;
       };
       if (e.plays)
-        attract(e.plays, e.src, kit).then(
+        later.then(() => attract(e.plays!, e.src, kit)).then(
           (t) => {
             if (gone) return;
             ready.push(() => (renderer.initTexture(t), put(t)));
@@ -530,7 +533,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
           },
           () => {},
         );
-      else photo(e.src, true, put);
+      else void (soon ? later.then(() => gone || photo(e.src, true, put)) : photo(e.src, true, put));
     }
     // The table stands in front of the portrait's label, and the sign over it says enough
     if (p.id === 'degrees-0') return;
@@ -1004,7 +1007,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
     return {
       spot: stand(stop),
       lift: 0,
-      now: { s: 0, yaw, pitch: front ? 0.13 : 0, right: front && size.w >= 900 ? size.w * -0.3 : 0, bottom: front ? 0 : tall() ? size.h * 0.45 : size.h < 480 ? size.h * 0.3 : size.w < 1100 ? size.h * 0.25 : 0, doors: front ? 0 : 1, marks: front ? 0 : 1 },
+      now: { s: 0, yaw, pitch: front ? 0.13 : 0, right: front && size.w >= 900 ? size.w * -0.3 : 0, bottom: front ? (tall() ? size.h * 0.36 : 0) : tall() ? size.h * 0.45 : size.h < 480 ? size.h * 0.3 : size.w < 1100 ? size.h * 0.25 : 0, doors: front ? 0 : 1, marks: front ? 0 : 1 },
     };
   };
 
@@ -1018,6 +1021,7 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   let latest = 0;
   /** Goes there: on foot, backwards, or straight away. Done when you have arrived. */
   const go = async (pose: Pose, cover: Cover, gait: Gait) => {
+    if (pose.at !== 'front') enter();
     if (SECOND.some((n) => SEES[pose.at].includes(n) && setOf(pose.at) === n)) await rest;
     const mine = ++latest;
     // Through the curtain: it has to open first
@@ -1319,8 +1323,9 @@ export async function createScene(canvas: HTMLCanvasElement, { sans, serif, onPi
   hangIn(FIRST);
   seen = SEES.front;
   warm();
-  /** The far rooms arrive while you are still at the door */
-  const rest = Promise.all(SECOND.map(fetchSet)).then((more) => {
+  // Someone saving data decides first
+  if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) setTimeout(enter, 2000);
+  const rest = later.then(() => (gone ? [] : Promise.all(SECOND.map(fetchSet)))).then((more) => {
     if (gone) return more.forEach((m) => (m.lit.dispose(), m.under.dispose()));
     more.forEach(build);
     hangIn(SECOND);

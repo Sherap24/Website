@@ -111,7 +111,7 @@ export const held: [string, string[]][] = [
   ['are you a frontend or backend person', ['skills']],
   ['have you trained neural nets yourself', ['training']],
   ['how do you check whether a model works', ['evaluation']],
-  ['which project taught you the most', ['hardest', 'weakness', 'where-to-start']],
+  ['which project taught you the most', ['hardest', 'weakness', 'where-to-start', 'first-project']],
   ['tell me about jumping into an unfamiliar field', ['hardest']],
   ['biggest screw up', ['weakness']],
   ['how do you keep your team informed', ['teamwork']],
@@ -210,4 +210,28 @@ export const outside: [string, string[]][] = [
   ['What do you know about our company?', []],
   ['Do you have questions for us?', []],
   ['What current trends do you see in this industry?', []],
+];
+
+/**
+ * What a hiring visitor came for, with the page the answer has to lead to. A plausible answer to the wrong question is
+ * the kind nobody reports, so the link is checked as well as the note. First run, 2 January 2027: 14 of 17.
+ */
+export const visitors: [question: string, good: string[], href: string][] = [
+  ['Which project should I see first?', ['first-project'], '/projects/notadegen#ask-claude'],
+  ['I have two minutes, what should I open', ['first-project'], '/projects/notadegen#ask-claude'],
+  ['what is the one thing you would show me', ['first-project'], '/projects/notadegen#ask-claude'],
+  ['can you give me a list of everything you made', ['where-to-start'], '/projects/jutsunami'],
+  ['Can I see a project where talking to users changed what you built?', ['listening'], '/projects/basketball-all-net-ai'],
+  ['did you speak to anyone before building', ['listening', 'airball-interviews'], '/projects/basketball-all-net-ai'],
+  ['tell me about a time customer feedback mattered', ['listening', 'airball-interviews'], '/projects/basketball-all-net-ai'],
+  ['how do you decide what users want', ['listening', 'airball-interviews', 'product'], '/projects/basketball-all-net-ai'],
+  ['what did the basketball players say', ['airball-interviews', 'listening'], '/projects/basketball-all-net-ai'],
+  ['How many users do you have?', ['users'], '/projects'],
+  ['has anyone signed up', ['users'], '/projects'],
+  ['do your friends use any of it', ['users'], '/projects'],
+  ['Tell me about a failure', ['weakness'], '/research/construction-worker-activity#story'],
+  ['where does the construction model fall short', ['construction-worker-activity-limits', 'weakness'], '/research/construction-worker-activity'],
+  ['what can airball not do yet', ['basketball-all-net-ai-limits', 'airball-release', 'airball-accuracy'], '/projects/basketball-all-net-ai'],
+  ['What roles are you looking for and when do you graduate?', ['looking'], '/resume.pdf'],
+  ['are you free to work full time in june 2027', ['start-date', 'looking'], '/resume.pdf'],
 ];

@@ -82,10 +82,17 @@ const written: Note[] = [
     links: [{ label: 'GitHub', href: personal.github }, { label: 'Projects', href: '/projects' }],
   },
   {
-    id: 'where-to-start',
-    asks: 'best project | favorite project | most impressive | what should i look at first | where should i start | which project | list your projects | what have you built | projects | portfolio | what do you build | apps',
+    id: 'first-project',
+    asks: 'which project should i see first | best project | favorite project | most impressive project | what should i look at first | where should i start | which project | i only have five minutes | show me one thing | what is your strongest work | pick one project for me',
     answer:
-      'Three to start with. NotADegen is live: football forecasts with a public record that AI assistants can look up. Airball turns a phone video into a shot log, from app to model. Jutsunami reads hand signs from your webcam, and you can play it in the browser.',
+      "Start with NotADegen. You can watch Claude look up one of its football forecasts, cite the record, and turn down a question the data can't answer.",
+    links: [{ label: 'See it answer', href: '/projects/notadegen#ask-claude' }, { label: 'All projects', href: '/projects' }],
+  },
+  {
+    id: 'where-to-start',
+    asks: 'list your projects | what have you built | projects | portfolio | what do you build | apps | what projects have you done | show me all your projects',
+    answer:
+      'Three main ones. NotADegen is live: football forecasts with a public record that AI assistants can look up. Airball turns a phone video into a shot log, from app to model. Jutsunami reads hand signs from your webcam, and you can play it in the browser.',
     links: getAllProjects().map((p) => ({ label: p.title, href: `/projects/${p.slug}` })),
   },
   {
@@ -247,7 +254,7 @@ const written: Note[] = [
     asks: "how did you make this website | how was this site built | this museum | three.js | next.js | who designed this site | how did you build this 3d place | what is this website made with",
     answer:
       'With Next.js, TypeScript and Tailwind, and three.js for these rooms. There is an easter egg too: type "rasengan" on any page, or hold the football on the front one.',
-    links: [{ label: 'Source', href: 'https://github.com/Sherap24/Website' }],
+    links: [{ label: 'How the museum works', href: '/museum/how-it-works' }, { label: 'Source', href: 'https://github.com/Sherap24/Website' }],
   },
 ];
 
@@ -281,7 +288,7 @@ const fromProjects = getAllProjects().flatMap((p): Note[] => {
     note('how', 'how does ~ work | what is the architecture of ~ | how did you build ~ | which model does ~ use', joined(p.approach, 4)),
     note('stack', 'what is ~ built with | what is the tech stack of ~ | which languages and tools does ~ use', `${p.title} is built with ${p.tags.join(', ')}.`),
     ...(p.glance ? [note('result', 'how well does ~ work | how accurate is ~ | what are the results of ~ | how did you test ~ | how fast is ~', `${p.glance.result} ${p.glance.evaluated}`)] : []),
-    note('limits', 'what are the limits of ~ | what does ~ get wrong | what are the problems with ~', joined(p.limitations, 3)),
+    note('limits', 'what are the limits of ~ | what does ~ get wrong | what are the problems with ~ | what can ~ not do yet', joined(p.limitations, 3)),
     note('decisions', 'what decisions did you make on ~ | what were the trade-offs in ~', joined(p.decisions, 3)),
     note('status', 'can I try ~ | is ~ live | is there a demo of ~', `${p.statusLabel}. ${p.whatItDoes?.[0] ?? p.tagline}`, p.actions?.slice(0, 2)),
   ];
