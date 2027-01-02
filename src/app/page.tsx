@@ -42,13 +42,13 @@ export default function HomePage() {
                 <CopyEmailButton className="text-button min-h-[2.75rem]" />
                 <a href={personal.resumePath}>Résumé (PDF)</a>
                 {/* On a phone the grass is below the fold, so the link sits up here */}
-                <a href="#work" className="md:hidden">
+                <a href="#work" className="cover-jump">
                   What I built ↓
                 </a>
               </div>
             </div>
             <div className="cover-ground" aria-hidden />
-            <a href="#work" className="cover-down ui max-md:hidden">
+            <a href="#work" className="cover-down ui">
               See what I built
               <svg viewBox="0 0 18 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
                 <path d="M10 2C7 9 11 14 9 22M9 22l-6-7M9 22l7-6" strokeLinecap="round" strokeLinejoin="round" />

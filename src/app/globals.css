@@ -670,7 +670,17 @@
   border-radius: 50% 50% 0 0 / clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 5vw, 5rem) 0 0;
   background: var(--pine);
 }
-/* Written on the grass, clear of the player */
+/* One link to the work: written on the grass, or beside the résumé on a phone */
+@media (min-width: 768px) {
+  .cover-actions a.cover-jump {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .cover .cover-down {
+    display: none;
+  }
+}
 .cover-down {
   position: absolute;
   z-index: 2;
