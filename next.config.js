@@ -37,6 +37,14 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The museum guide runs a small language model on the server. Its files have to travel with that one function.
+  serverExternalPackages: ['onnxruntime-web'],
+  outputFileTracingIncludes: {
+    '/api/guide': ['./models/guide/**', './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}'],
+  },
+  outputFileTracingExcludes: {
+    '/api/guide': ['./node_modules/onnxruntime-web/dist/*.{jsep,jspi,asyncify}.*', './public/**'],
+  },
   // The NotADegen pages are plain static files in public/notadegen.
   async rewrites() {
     return [

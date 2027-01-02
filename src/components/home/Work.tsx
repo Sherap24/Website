@@ -4,11 +4,13 @@ import { Playbook, type Play } from '@/components/site/Playbook';
 import { ClonePicture } from '@/components/work/ClonePicture';
 import { MatchPicture } from '@/components/work/MatchPicture';
 import { ShotPicture } from '@/components/work/ShotPicture';
-import { JUTSUNAMI_DEMO, JUTSUNAMI_ONLINE } from '@/content/projects';
+import { getProject, JUTSUNAMI_DEMO, JUTSUNAMI_ONLINE } from '@/content/projects';
 import { stats } from '@/content/stats';
 
 const { mcp } = stats.notadegen;
 const { shots, makes, misses } = stats.basketball;
+const { matchesAtOnce } = stats.jutsunami.online;
+const stack = (slug: string) => getProject(slug)?.stack;
 const called = makes.correct + misses.correct;
 
 /** A project's picture, sitting on its own play. */
@@ -67,7 +69,8 @@ export function Work() {
               Soccer forecasts Claude can look up and cite. My MCP server got {mcp.right} of {mcp.questions} test
               questions right in one run, including {mcp.refused} it had to refuse.
             </p>
-            <p className="links ui mt-4">
+            <p className="ui mt-4 max-w-[46ch]">{stack('notadegen')}</p>
+            <p className="links ui mt-3">
               <Link href="/projects/notadegen#ask-claude">See it answer</Link>
               <Link href="/projects/notadegen">Case study</Link>
               <a href="/notadegen/live">Live forecasts</a>
@@ -89,13 +92,14 @@ export function Work() {
               Jutsunami Online
             </h3>
             <p className="mt-4 max-w-[46ch]">
-              A live two-player game that reads hand signs from your webcam, in the browser. The demo doesn&apos;t need a
-              camera.
+              A live two-player game that reads hand signs from your webcam. In a local test, {matchesAtOnce} matches ran
+              at once and all finished. The demo doesn&apos;t need a camera.
             </p>
+            <p className="ui mt-4 max-w-[46ch]">{stack('jutsunami')}</p>
             <p className="links ui mt-3">
               <a href={JUTSUNAMI_DEMO}>Watch the demo</a>
               <a href={JUTSUNAMI_ONLINE}>Play it</a>
-              <Link href="/projects/jutsunami">How the original works</Link>
+              <Link href="/projects/jutsunami">Case study</Link>
             </p>
           </article>
           <article aria-labelledby="work-airball">
@@ -117,6 +121,7 @@ export function Work() {
               Turns a phone video into a shot log you can correct. On the clips it was developed on, it found all{' '}
               {shots.found} shots, called {called} correctly and marked {shots.found - called} uncertain.
             </p>
+            <p className="ui mt-4 max-w-[46ch]">{stack('basketball-all-net-ai')}</p>
             <p className="links ui mt-3">
               <Link href="/projects/basketball-all-net-ai">Case study</Link>
             </p>

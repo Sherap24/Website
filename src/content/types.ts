@@ -79,6 +79,8 @@ export type ProjectEntry = {
   category: string; // e.g. "Computer vision"
   year: string;
   tags: string[];
+  /** One line of main tools, the same as on the résumé. Shown on the cards. */
+  stack?: string;
   metrics: Metric[];
   /** What a person using it can do, step by step. Shown first in the case study. */
   whatItDoes?: string[];
@@ -99,6 +101,10 @@ export type ProjectEntry = {
   /** Links to the exact report, branch or file that backs featured numbers. */
   evidence?: Link[];
   image: string; // /projects/<slug>.png or .jpg|gif
+  /** A JPEG for link previews, when `image` is a format some apps can't show */
+  cardImage?: string;
+  /** The earlier version it grew out of, told near the end of the page with the gallery. */
+  origin?: { title: string; paragraphs: string[]; video: string; poster: string; repo: string; stack: string };
   gallery?: Figure[];
   /** Demo clip (mp4). Plays on click, with `image` as its still. */
   video?: string;

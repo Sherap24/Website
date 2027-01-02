@@ -46,6 +46,28 @@ def picture(name, where, q):
     im = Image.fromarray((np.clip(srgb(curve(a, where)), 0, 1)[::-1] * 255 + .5).astype(np.uint8))
     im.save(f'{out}/{name}.webp', quality=q, method=6)
 
+def unbury(light, at, reach=1.5):
+    """A short moulding can have both its ends inside other walls, so its visible face bakes black. Those corners take the light of the nearest lit ones."""
+    lum = light.mean(1); dark = lum < .01 * np.median(lum); lit = np.flatnonzero(~dark); light = light.copy()
+    for i in np.flatnonzero(dark):
+        far = np.linalg.norm(at[lit] - at[i], axis=1); near = np.argsort(far)[:6]
+        if far[near[0]] < reach: light[i] = light[lit[near]].mean(0)
+    return light
+
+# Two degrees is baked once for each kind of lamp. The four are stored as shares of their own brightest light, side
+# by side in one grey picture, and the site decides how bright and what colour each of them is.
+GLOW = ('cove', 'rail', 'table', 'works')
+def peaks(name):
+    return [max(1e-6, float(np.percentile(np.load(f'{raw}/{name}~{g}.clean.npz')['a'].astype(np.float32).mean(-1), 99.5))) for g in GLOW]
+def four(name, floor):
+    d = np.load(f'{raw}/{name}.npz'); quads = []
+    for g, top in zip(GLOW, peaks(name)):
+        a = np.load(f'{raw}/{name}{floor}~{g}.clean.npz')['a'].astype(np.float32)
+        if not floor: a = thin(tidy(a, d), d)
+        quads.append(a.mean(-1) / top)
+    a = np.vstack([np.hstack(quads[:2]), np.hstack(quads[2:])])
+    Image.fromarray((np.clip(srgb(a), 0, 1)[::-1] * 255 + .5).astype(np.uint8)).save(f'{out}/{name}{floor}.webp', quality=90, method=6)
+
 STEP = 1 / 500  # metres
 def part(f):
     name = os.path.basename(f)[:-4]; where = where_is(name)
@@ -53,7 +75,8 @@ def part(f):
     to3 = lambda v: np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)  # Blender's axes to three.js's
     v, pv = to3(d['v']), to3(d['pv'])
     # Read a dot in from each edge, clear of the half-lit ones
-    uv = d['uv'].copy(); size = len(np.load(f'{raw}/{name}.npy', mmap_mode='r'))
+    dark = os.path.exists(f'{raw}/{name}~cove.npy')
+    uv = d['uv'].copy(); size = len(np.load(f'{raw}/{name}{"~cove" if dark else ""}.npy', mmap_mode='r'))
     for p in pieces(d):
         lo, hi = uv[p].min(0), uv[p].max(0); span = np.maximum(hi - lo, 1e-9); by = np.minimum(1.2 / size, span * .3)
         uv[p] = lo + by + (uv[p] - lo) * (span - 2 * by) / span
@@ -68,13 +91,16 @@ def part(f):
     for tag in dict.fromkeys(d['tags']):
         tri = d['tri'][d['tags'][d['tri'][:, 0]] == tag]; used, idx = np.unique(tri, return_inverse=True)
         head['groups'][str(tag)] = {'position': add(pos(v[used]), 'i2'), 'uv': add(np.round(uv[used] * 65535), 'u2'), 'color': add(col(d['col'][used]), 'u1'), 'index': add(idx.reshape(-1), 'u2')}
-    light = curve(d['plight'].astype(np.float32), where) * d['pcol']
+    light = d['plight'].astype(np.float32)
+    glow = unbury(light, pv) / np.array(peaks(name), np.float32) if dark else None
+    light = d['pcol'] if dark else curve(unbury(light, pv) if where == 'in' else light, where) * d['pcol']
     # Leaves are apart from the rest, because the site moves them
     still = int(d['still']); tri = d['ptri']; loose = tri[:, 0] >= still
     for key, lo, hi, t in (('props', 0, still, tri[~loose]), ('leaves', still, len(pv), tri[loose] - still)):
         if not len(t): continue
         assert hi - lo < 65536, f'{name} {key}: too many corners to count in 16 bits'
         head['groups'][key] = {'position': add(pos(pv[lo:hi]), 'i2'), 'color': add(col(light[lo:hi]), 'u1'), 'index': add(t.reshape(-1), 'u2')}
+        if dark: head['groups'][key]['glow'] = add(col(glow[lo:hi]), 'u1')
     h = json.dumps(head).encode(); h += b' ' * (-(len(h) + 4) % 4)
     open(f'{out}/{name}.bin', 'wb').write(gzip.compress(len(h).to_bytes(4, 'little') + h + b''.join(blobs), 9, mtime=0))
 
@@ -105,5 +131,7 @@ def grass(size=1024):
 for f in sorted(glob.glob(f'{raw}/*.npz')):
     if not f.endswith('.clean.npz'): part(f)
 for f in sorted(glob.glob(f'{raw}/*.clean.npz')):
-    n = os.path.basename(f)[:-10]; picture(n, where_is(n), 90)
+    n = os.path.basename(f)[:-10]
+    if '~' not in n: picture(n, where_is(n), 90)
+if os.path.exists(f'{raw}/degrees~cove.npy'): four('degrees', ''); four('degrees', '-floor')
 oak(); grass()

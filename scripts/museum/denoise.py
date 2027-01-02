@@ -20,7 +20,7 @@ for f in sorted(glob.glob(f'{raw}/*.npy')):
     clean = f[:-4] + '.clean.npz'
     if os.path.exists(clean) and os.path.getmtime(clean) > os.path.getmtime(f): continue
     a = np.load(f).astype(np.float32); h, w, _ = a.shape
-    if not f.endswith('floor.npy'): a = skirt(a, np.load(f[:-4] + '.npz'))
+    if '-floor' not in f: a = skirt(a, np.load(f[:-4].split('~')[0] + '.npz'))
     im = bpy.data.images.new('i', w, h, float_buffer=True); im.colorspace_settings.name = 'Non-Color'
     im.pixels.foreach_set(np.dstack([a, np.ones((h, w, 1), np.float32)]).ravel()); im.update(); i.image = im
     S.render.resolution_x = w; S.render.resolution_y = h; S.render.filepath = f'/tmp/museum-denoise-{os.getpid()}.exr'

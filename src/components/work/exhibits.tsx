@@ -7,13 +7,13 @@ import type { Play } from '@/components/site/Playbook';
 import { AskClaude } from './AskClaude';
 import { Clip } from './Clip';
 import { ClonePicture } from './ClonePicture';
+import { DuelMap } from './DuelMap';
 import { ForecastGame } from './ForecastGame';
 import { GrowingPicture } from './GrowingPicture';
 import { MatchPicture } from './MatchPicture';
 import type { Still } from './MovingPicture';
 import { ShotPicture } from './ShotPicture';
 import { ShotLog } from './ShotLog';
-import { SignStrip } from './SignStrip';
 
 const PLAYS: Record<string, Play> = {
   notadegen: 'pitch',
@@ -25,7 +25,7 @@ const PLAYS: Record<string, Play> = {
 const PICTURES: Record<string, ComponentType<Still>> = {
   notadegen: MatchPicture,
   'basketball-all-net-ai': ShotPicture,
-  jutsunami: ClonePicture,
+  jutsunami: (still) => <ClonePicture game {...still} />,
 };
 
 /** Each project owns one play wherever it appears. */
@@ -147,6 +147,6 @@ export function ProjectExhibit({ slug }: { slug: string }) {
       </div>
     );
   if (slug === 'basketball-all-net-ai') return <ShotLog />;
-  if (slug === 'jutsunami') return <SignStrip />;
+  if (slug === 'jutsunami') return <DuelMap />;
   return null;
 }

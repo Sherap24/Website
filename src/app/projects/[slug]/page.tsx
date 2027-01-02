@@ -6,6 +6,7 @@ import { Playbook } from '@/components/site/Playbook';
 import { Shell } from '@/components/site/Shell';
 import { CaseSection, SourceLinks, Stages, TextList } from '@/components/work/CaseParts';
 import { Clip } from '@/components/work/Clip';
+import { SignStrip } from '@/components/work/SignStrip';
 import { ProjectExhibit, ProjectMedia, projectPlay } from '@/components/work/exhibits';
 import { pageMetadata } from '@/content/pageMetadata';
 import { getAllProjects, getProject } from '@/content/projects';
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const p = getProject(slug);
   if (!p || p.hidden) return { title: 'Project not found' };
-  return pageMetadata({ title: p.title, description: p.summary, path: `/projects/${p.slug}`, image: p.image });
+  return pageMetadata({ title: p.title, description: p.summary, path: `/projects/${p.slug}`, image: p.cardImage ?? p.image });
 }
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
@@ -56,7 +57,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                       {a.label}
                     </a>
                   ))}
-                  {project.repo && <a href={project.repo}>{slug === 'jutsunami' ? 'Desktop code' : 'Code on GitHub'}</a>}
+                  {project.repo && <a href={project.repo}>Code on GitHub</a>}
                 </p>
               </div>
             </div>
@@ -105,6 +106,33 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           <div className="on-white mt-14 md:mt-20">
             <ProjectExhibit slug={slug} />
           </div>
+
+          {project.origin && (
+            <>
+              <CaseSection id="origin" title={project.origin.title}>
+                <div className="space-y-4">
+                  {project.origin.paragraphs.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                  <p className="ui">{project.origin.stack}</p>
+                  <p className="links ui">
+                    <a href={project.origin.repo}>Code for the desktop version</a>
+                  </p>
+                </div>
+              </CaseSection>
+              <div className="mt-8 md:ml-auto md:mt-12 md:w-10/12">
+                <Clip
+                  src={project.origin.video}
+                  poster={project.origin.poster}
+                  label={`${project.title} on the desktop`}
+                  className="aspect-video"
+                />
+              </div>
+              <div className="mt-10 md:mt-16">
+                <SignStrip />
+              </div>
+            </>
+          )}
 
           {project.gallery && project.gallery.length > 0 && (
             <section aria-labelledby="gallery" className="pt-14 md:pt-20">

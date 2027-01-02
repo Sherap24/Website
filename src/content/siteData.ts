@@ -16,6 +16,7 @@ export const siteData = {
     academicCvPath: "/academic-cv.pdf",
     headshot: "/headshot.png",
     location: "Starkville, MS",
+    relocation: "Happy to work from any location.",
   },
 
   nav: [
@@ -35,6 +36,48 @@ export const siteData = {
       "So far that has meant three research posters: rare particle events in 3D point clouds, sleep EEG for ADHD with collaborators at UMMC, and construction-worker activity from video. It has also meant projects that see, predict and keep score. I like building the whole product, so Airball, my basketball shot tracker, has a server, a background worker and a phone app around its model.",
       "I like to start from products that already exist. I read what their users praise, and pay even more attention to the bad reviews and to what people wish the product did. That's where I try to add something.",
       "Off the clock it's too much anime (see Jutsunami), too many football opinions (see NotADegen), pickup hoops, and a standing offer to debate any of it.",
+    ],
+    /** The jobs and skills on the one-page résumé. Keep the two in step. */
+    experience: [
+      {
+        role: "Undergraduate Researcher",
+        place: "Building Construction Science, Mississippi State",
+        dates: "June to August 2026",
+        did: "Taught a model to read five construction activities from video. It got 94% right on lab videos of people it had never seen, then stumbled on my own phone clips, so I rebuilt its features around the body.",
+        link: { label: "The study", href: "/research/construction-worker-activity" },
+      },
+      {
+        role: "Machine Learning Research Assistant",
+        place: "Physics & Astronomy, Mississippi State",
+        dates: "November 2024 to August 2025",
+        did: "My first time near particle physics. I learned the detector data from its documentation and built the team an interactive 3D viewer for 5,000 collision events recorded at Notre Dame.",
+        link: { label: "The study", href: "/research/x17-boson" },
+      },
+      {
+        role: "Applied ML Research Assistant",
+        place: "Industrial & Systems Engineering, Mississippi State",
+        dates: "September 2024 to August 2025",
+        did: "Processed sleep EEG from 107 participants alongside PhD candidates, and reported to them in regular standups.",
+        link: { label: "The study", href: "/research/adhd-sleep-biosignals" },
+      },
+      {
+        role: "Quantitative Research Intern",
+        place: "LonePine Investments, Kathmandu",
+        dates: "May to August 2024",
+        did: "Stress-tested portfolios with Monte Carlo simulation, automated the market data and backtesting, and built the research dashboards.",
+      },
+      {
+        role: "Resident Advisor",
+        place: "Mississippi State",
+        dates: "2025 to now",
+        did: "Look after more than 100 residents: events, mediation and crisis response.",
+      },
+    ] as { role: string; place: string; dates: string; did: string; link?: { label: string; href: string } }[],
+    skills: [
+      { area: "Working with AI", tools: "Claude Code, Codex, Cursor, MCP servers, LLM evaluation" },
+      { area: "Full stack", tools: "Python, TypeScript, SQL, React, Next.js, React Native, FastAPI, WebSockets" },
+      { area: "Machine learning", tools: "PyTorch, scikit-learn, ONNX Runtime, MediaPipe, OpenCV" },
+      { area: "Hosting", tools: "Cloudflare Workers, Durable Objects, Vercel, Docker, Git, GitHub Actions" },
     ],
     photos: {
       debate: {
@@ -64,13 +107,17 @@ export const siteData = {
         text: "At one of my research posters, a machine learning engineer interrogated me about the decisions behind my model. My answers impressed them.",
       },
       {
+        title: "Past, present, future",
+        text: "On the sleep EEG team I worked with PhD candidates who knew far more about the research than I did. I ran my standups in three parts: what I'd been asked to do, where things stood, and what my mentor and I wanted to improve. They praised the slides and my Python charts, and we learned from each other.",
+      },
+      {
         title: "A photo for later",
         text: "At another poster, a woman asked for a picture with me, so she could say she knew me before I was famous.",
       },
     ],
     currentFocus: [
       "NotADegen: growing its public record toward the 100 matches its own rules ask for before any verdict.",
-      "Airball (formerly Basketball All Net AI): it finds the shots in my test clips now, so next come real phones and new courts.",
+      "Airball (formerly Basketball All Net AI): it finds the shots in my test clips, and now I'm testing it myself before I let anyone else in.",
       "Jutsunami: collecting sessions from separate people to measure live accuracy and latency.",
       "Following up the construction poster with domain adaptation for pose-based activity recognition.",
     ],

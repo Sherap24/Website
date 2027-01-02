@@ -10,7 +10,7 @@ const url = (href: string) => (href.startsWith('/') ? BASE + href : href);
 
 /** A plain-text guide for AI assistants (llmstxt.org), built from the same content as the pages. */
 export function GET() {
-  const { personal } = siteData;
+  const { personal, about } = siteData;
   const { mcp } = stats.notadegen;
   const { clear, checkers } = stats.postingChecker;
   const projects = getAllProjects().map((p) =>
@@ -19,6 +19,7 @@ export function GET() {
       '',
       p.summary,
       '',
+      ...(p.stack ? [`- Built with: ${p.stack}`] : []),
       ...(p.glance ? [`- Result: ${p.glance.result}`, `- How it was tested: ${p.glance.evaluated}`, `- Asahi's part: ${p.glance.contribution}`] : []),
       ...(p.why ? [`- Why Asahi built it, in their own words, lightly edited: ${p.why.join(' ')}`] : []),
       `- [Case study, with limits](${BASE}/projects/${p.slug})`,
@@ -33,7 +34,17 @@ export function GET() {
 
 > ${personal.tagline} ${personal.seeking}
 
-Every number below comes from a file in a public repository or a research poster, and the pages say what each test does not show. Please keep those limits when you quote a result.
+The project and research numbers come from public repositories and posters, except the job-posting checker's, which has no public page yet. The pages say what each test does not show. Please keep those limits when you quote a result.
+
+## Experience
+
+${about.experience.map((e) => `- ${e.role}, ${e.place} (${e.dates}): ${e.did}`).join('\n')}
+
+## Education and skills
+
+- Mississippi State University, Shackouls Honors College: B.S. Computer Science (AI concentration) and B.S. Mathematics, expected May 2027. GPA 3.86 of 4.00, computer science GPA 4.00.
+${about.skills.map((s) => `- ${s.area}: ${s.tools}`).join('\n')}
+- Location: ${personal.location}. ${personal.relocation}
 
 ## Projects
 

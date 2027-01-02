@@ -79,13 +79,13 @@ export default function HomePage() {
               <span className="museum-words">
                 <span className="wide size-project block">Walk through my museum</span>
                 <span className="lead mt-3 block max-w-[36ch]">
-                  Two floors to explore, a football to follow, and a guide in a suit who answers questions.
+                  Two floors to explore, a gold ball to set free, and a guide in a suit who answers questions.
                 </span>
               </span>
             </Link>
-            <p className="statement mt-14 max-w-[30ch] md:mt-20">
-              There&apos;s also <Link href="/research">three research posters</Link> and{' '}
-              <Link href="/about">a page about me</Link>.
+            <p className="statement mt-14 max-w-[34ch] md:mt-20">
+              I&apos;ve also done <Link href="/about#experience">a quant internship in Kathmandu and three research jobs</Link>, with{' '}
+              <Link href="/research">a poster from each lab</Link>.
             </p>
           </div>
         </nav>

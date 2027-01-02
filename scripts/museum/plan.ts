@@ -1,10 +1,14 @@
 /** Prints the floor plan as JSON, so bake.py builds exactly the rooms the site walks through. */
-import { GOAL, UP, areas, lanterns, oak, stops } from '../../src/components/museum/plan';
+import { CARDS, CURTAIN, DARK_ROOM, GOAL, TABLE, UP, areas, lanterns, oak, stops } from '../../src/components/museum/plan';
 
 console.log(
   JSON.stringify({
     UP,
     GOAL,
+    DARK_ROOM,
+    TABLE,
+    CARDS,
+    CURTAIN,
     areas,
     lanterns,
     oak,

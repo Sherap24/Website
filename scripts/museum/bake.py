@@ -21,6 +21,7 @@ os.makedirs(RAW, exist_ok=True)
 DOOR, SPRING, UP, T = 3.0, 2.2, plan['UP'], 0.2  # the front door, the height of the upper floor, half a wall's thickness
 PINE, WHITE, ORANGE, PINK, ROSE = '#0f4a38', '#fcf8f4', '#ff6a3d', '#f4b6cd', '#f3bccf'
 OAK, GOLD = '#b98352', '#e0a93e'
+NIGHT, VELVET = '#4a4062', '#a3203a'  # Two degrees is the one dark room
 SUN = (math.radians(40), math.radians(-17), 0)
 
 def lin(h):
@@ -348,7 +349,7 @@ for side in 'WE':
     for z in (-2.5, -5, -7.5): R.pilaster(side, z)
 for x in (-5, 5): beam(hall, .25, .3, 10, WHITE, place(x, 8.45, -5), skip='t')
 for z in (-1, -8.4): beam(hall, 15, .3, .25, WHITE, place(0, 8.45, z), 12, 't')
-hang(hall, 'hall', 8.6, ('striker',))
+hang(hall, 'hall', 8.6, ('striker', 'case'))
 
 # Stairs: two flights in one line, with a landing between them
 RISE, TREAD = UP / 26, .3
@@ -399,7 +400,7 @@ for z in (-10.75, -13.3, -15.85):  # Ribs under the vault
 # Trophies, at the top
 side_door = dict(a=-18.6, w=1.8, top=UP + 2.1, deep=.4, through=ROSE)
 T_ = Room(stair, *area['trophies'], UP, 8.6, dado=PINE, rail=None, lantern=LIGHT['trophies'], low={'S': UP}, doors={
-    'S': [dict(a=0, w=3.6, top=6.2, base=UP, band=False)], 'W': [side_door], 'E': [dict(side_door, through=WHITE)], 'N': [dict(a=0, w=2, top=UP + 2.2, deep=.4, through=ROSE)]})
+    'S': [dict(a=0, w=3.6, top=6.2, base=UP, band=False)], 'W': [side_door], 'E': [dict(side_door, through=WHITE)], 'N': [dict(a=0, w=2, top=UP + 2.2, deep=.4, through=NIGHT)]})
 for x in (-1, 1):
     # A niche with a cup in it
     at = place(x * 3.4, UP, -16.98, -x * math.pi / 2)
@@ -517,12 +518,64 @@ hang(off, 'off', 8.2, ('guitar',))
 off.tree(9.75, -16.65, .65, 33, y=UP)
 rug = lambda a, b, d=0: (7.1 + a, UP + .012, -19.2 - b); off.poly(rug, [(1.5 * a, 1.05 * b) for a, b in circle(1, 48)], ROSE, dens=.8); off.poly(lambda a, b, d=0: (7.1 + a, UP + .016, -19.2 - b), [(1.3 * a, .86 * b) for a, b in circle(1, 48)], PINK, dens=.8)
 
-# Two degrees
+# Two degrees: a magician's room. It is baked four times, once for each kind of lamp, and the site mixes the four
 deg_ = part('degrees')
-Room(deg_, *area['degrees'], UP, UP + 4.0, ROSE, skirt=True, dado=ROSE, cornice=False, slope=UP + 4.0 - .001, lantern=LIGHT['degrees'], up=.6, doors={'S': [dict(a=0, w=2, top=UP + 2.2)]})
-deg_.words('Two degrees', .38, PINE, place(0, UP + 3.5, -27.4), 4)
-hang(deg_, 'degrees', UP + 4)
-for x in (-1, 1): deg_.tree(x * 2.6, -26.8, .95, 36 + x, y=UP)
+DARK = plan['DARK_ROOM']; GLOW = ('cove', 'rail', 'table', 'works')
+Room(deg_, *area['degrees'], UP, UP + 4.0, NIGHT, skirt=True, dado=NIGHT, cornice=False, ceiling='#2c2640', doors={'S': [dict(a=0, w=2, top=UP + 2.2, trim=NIGHT)]})
+for ax, az, bx, bz in DARK['lines'] + [[3.2, -21.4, 1.2, -21.4], [-1.2, -21.4, -3.2, -21.4], [1.2, -21.4, -1.2, -21.4]]:
+    L = math.hypot(bx - ax, bz - az); tx, tz = (bx - ax) / L, (bz - az) / L; nx, nz = -tz, tx  # into the room
+    mx, mz = (ax + bx) / 2, (az + bz) / 2; turn = math.atan2(nx, nz); wall = place(mx, 0, mz, turn)
+    # A shelf under the ceiling. The strip sits on it and washes the wall and the ceiling above
+    extrude(deg_, wall, [(0, DARK['top'] - .1), (.09, DARK['top'] - .1), (.14, DARK['top'] - .04), (.14, DARK['top']), (.0, DARK['top'])], -L / 2, L / 2, NIGHT)
+    lamp('AREA', wall(0, DARK['top'] + .05, .12), 9 * L, size=L - .1, size_y=.03, to=wall(0, UP + 4.6, .02), group='cove')
+    lamp('AREA', wall(0, DARK['top'] - .02, .2), 2.5 * L, size=L - .1, size_y=.03, to=wall(0, UP + 1, 1.2), group='cove')
+    if L < 2.2 and abs(mx) < .5: continue  # the way in
+    lamp('AREA', wall(0, DARK['rail'] + .1, .12), 5 * L, size=L - .1, size_y=.03, to=wall(0, UP + 4, .3), group='rail')
+    lamp('AREA', wall(0, DARK['rail'] - .1, .11), 2.2 * L, size=L - .1, size_y=.03, to=wall(0, UP, .02), group='rail')
+    lamp('AREA', wall(0, UP + .2, .1), 3.5 * L, size=L - .1, size_y=.03, to=wall(0, UP - .6, 1.2), group='rail')
+# The table, in a cloth that hangs in folds
+tx_, ty_, tz_ = plan['TABLE']['at']; tw, td = plan['TABLE']['size']; top_ = ty_ - UP
+def hem(u, out_):
+    """A rounded rectangle, and how far the cloth stands off it"""
+    r = .14; w, d = tw / 2 - r, td / 2 - r; sides = [2 * w, math.pi / 2 * r, 2 * d, math.pi / 2 * r] * 2; q = u * sum(sides)
+    spots_ = [((-w, d + r), (1, 0)), ((w, d), 0), ((w + r, d), (0, -1)), ((w, -d), 1), ((w, -d - r), (-1, 0)), ((-w, -d), 2), ((-w - r, -d), (0, 1)), ((-w, d), 3)]
+    for k, L in enumerate(sides):
+        if q <= L or k == 7:
+            p, way = spots_[k]
+            if k % 2 == 0: n = (-way[1], way[0]); return p[0] + way[0] * q + n[0] * out_, p[1] + way[1] * q + n[1] * out_
+            a = math.pi / 2 - (way * math.pi / 2 + q / r); return p[0] + math.cos(a) * (r + out_), p[1] + math.sin(a) * (r + out_)
+        q -= L
+folds = 46
+def cloth(u, v):
+    fall = 1 - v; a, b = hem(u % 1, .012 + fall * (.05 + .035 * math.sin(u * folds * 2 * math.pi)) if v < 1 else 0)
+    return tx_ + a, UP + .015 + (top_ - .015) * v, tz_ + b
+deg_.grid(cloth, folds * 6, 7, 5.4, top_, VELVET, prop=True)
+deg_.poly(lambda a, b, d=0: (tx_ + a, ty_, tz_ - b), [hem(k / 120, 0) for k in range(120)][::-1], '#3a1120')
+deg_.surfaces[-1]['p'] = [(p[0], p[1], 2 * tz_ - p[2]) for p in deg_.surfaces[-1]['p']]; deg_.surfaces[-1]['f'] = [f[::-1] for f in deg_.surfaces[-1]['f']]
+ring_ = [hem(k / 240, .012) for k in range(241)]
+deg_.grid(lambda u, v: (tx_ + ring_[round(u * 240)][0], ty_ - .035 + .035 * v, tz_ + ring_[round(u * 240)][1]), 240, 1, 5.4, .035, GOLD, prop=True)
+# The top hat, on the right of the board
+hat = place(tx_ + .8, ty_, tz_ - .1)
+deg_.lathe([(0, .006), (.2, .006), (.215, .018), (.205, .03), (.125, .03)], '#2a2438', hat, 40)
+deg_.lathe([(.125, .03), (.118, .12), (.128, .27), (.132, .275), (.122, .27), (.112, .12)], '#2a2438', hat, 40); deg_.lathe([(.1255, .032), (.1215, .075)], VELVET, hat, 40)
+deg_.lathe([(0, .12), (.112, .12)], '#0b0910', hat, 40)
+# A stand for the two cards, and a bigger one across from it for the queen
+cx_, cy_, cz_ = plan['CARDS']
+for x, h_, r_0 in ((cx_, .82, .3), (-cx_, .5, .42)):
+    at = place(x, UP, cz_ - .05)
+    deg_.lathe([(r_0, 0), (r_0, .07), (r_0 - .04, .09), (r_0 * .72, .12), (r_0 * .68, h_ - .1), (r_0 * .9, h_ - .05), (r_0 * .92, h_ - .02), (r_0 * .9, h_), (0, h_)], NIGHT, at, 48)
+    deg_.lathe([(r_0 * .925, h_ - .045), (r_0 * .945, h_ - .03), (r_0 * .925, h_ - .015)], GOLD, at, 48)
+lamp('SPOT', (tx_, UP + 3.9, tz_ + .25), 190, size=.1, to=(tx_, ty_, tz_), angle=.62, group='table')
+lamp('SPOT', (tx_ - .9, UP + 3.9, tz_ + 1.6), 60, size=.1, to=(tx_, UP + .4, tz_), angle=.75, group='table')
+for p in plan['stops']['degrees']['pieces']:
+    if p['kind'] == 'plaque': continue
+    frame(deg_, p); away = place(*p['at'], p['faces'])
+    lamp('SPOT', away(0, min(1.75, UP + 3.9 - p['at'][1]), 1.7), 62, size=.08, to=away(0, -.1, 0), angle=1.0, group='works')
+for x in (-1, 1): lamp('SPOT', (x * 1.5, UP + 3.9, cz_ + 1.3), 70, size=.08, to=(x * 2.05, UP + 1.2, cz_), angle=.6, group='works')
+# The curtain keeps the daylight out. It is only here for its shadow: the site hangs the one that opens
+m_ = bpy.data.meshes.new('curtain'); cu = plan['CURTAIN']; w_ = cu['width'] / 2
+m_.from_pydata([(x, -cu['at'][2], cu['at'][1] + y) for x, y in ((-w_, .02), (w_, .02), (w_, cu['height']), (-w_, cu['height']))], [], [(0, 1, 2, 3)]); m_.materials.append(mat(VELVET))
+curtain = bpy.data.objects.new('curtain', m_); S.collection.objects.link(curtain)
 
 # The guide's desk and the striker
 DX, DZ, DT = -3.1, -8.5, .32
@@ -616,7 +669,7 @@ sets.append(out)
 flip = lambda p: (p[0], -p[2], p[1])
 def pack(s, size):
     """Shelves, tallest first, at the most dots per metre that fits"""
-    pad = max(2, size // 512)
+    pad = 4 if s is deg_ else max(2, size // 512)
     def attempt(dpm):
         x = y = shelf = 0; spots = {}
         for n in sorted(range(len(s.surfaces)), key=lambda n: -s.surfaces[n]['h'] * s.surfaces[n]['dens']):
@@ -634,7 +687,7 @@ def pack(s, size):
     return attempt(lo)
 
 def build(s):
-    spots = pack(s, SIZE); v, f, uv, mi, sm, cols = [], [], [], [], [], []
+    SIZE = s.size; spots = pack(s, SIZE); v, f, uv, mi, sm, cols = [], [], [], [], [], []
     s.ranges = []; names = []
     for n, q in enumerate(s.surfaces):
         o = len(v); x, y, w, h = spots[n]
@@ -662,7 +715,7 @@ def build(s):
     m.polygons.foreach_set('material_index', mi); m.polygons.foreach_set('use_smooth', sm)
     m.color_attributes.new('light', 'FLOAT_COLOR', 'POINT'); m.color_attributes.active_color_index = 0
     s.propmesh = bpy.data.objects.new(s.name + '-props', m); S.collection.objects.link(s.propmesh); s.pv, s.pf, s.pc = v, f, cols
-for s in sets: build(s)
+for s in sets: s.size = SIZE // 2 if s is deg_ else SIZE; build(s)
 
 def ground(name, x0, x1, z0, z1, color, image=None):
     m = bpy.data.meshes.new(name); m.from_pydata([(x0, -z0, 0), (x1, -z0, 0), (x1, -z1, 0), (x0, -z1, 0)], [], [(0, 1, 2, 3)])
@@ -725,9 +778,19 @@ for n, s in enumerate(sets):
     t = time.time(); inside = s is not facade
     # Indoors the sky only comes in where a lamp stands for it, and the front doors stand open
     sky.inputs[1].default_value = 0 if inside else 1.15
-    for o, g in lamps: o.hide_render = not inside
+    for o, g in lamps: o.hide_render = not inside or g in GLOW
     for k in sets: k.mesh.hide_render = k.propmesh.hide_render = (k is facade) if inside else k not in (facade, hall)
     for f in floors: f.hide_render = (f is lawn) == inside
+    curtain.hide_render = s is not stair; so.hide_render = s is deg_
+    if s is deg_:
+        # One kind of lamp at a time, and only how much of it there is
+        lights = []
+        for g_ in GLOW:
+            for o, g in lamps: o.hide_render = g != g_
+            light = bake_corners(s.propmesh, s.name)
+            if s.twins: to, by = np.array(s.twins).T; light[to] = light[by]
+            lights.append(light.mean(1)); bake_image(s.mesh, SIZE // 2, SIZE // 2, SPP * 2, f'{s.name}~{g_}'); bake_image(floors[n], SIZE // 4, SIZE // 4, SPP * 2, f'{s.name}-floor~{g_}')
+        write(s, np.array(lights).T); print(s.name, round(time.time() - t), 's', flush=True); continue
     light = bake_corners(s.propmesh, s.name); a = time.time()
     if s.twins: to, by = np.array(s.twins).T; light[to] = light[by]
     write(s, light)

@@ -59,6 +59,12 @@ const SUBJECTS: Record<string, string> = {
   'adhd-sleep-biosignals': 'adhd sleep eeg',
 };
 const subjects = Object.entries(SUBJECTS).map(([id, names]) => ({ id, names: new Set(words(names)) }));
+/** The project or study a question names, if it does */
+export const subjectOf = (question: string) => {
+  const query = words(question);
+  const best = subjects.map((s) => ({ id: s.id, hits: query.filter((w) => s.names.has(w)).length })).sort((a, b) => b.hits - a.hits)[0];
+  return best.hits ? best.id : undefined;
+};
 /** Words that only point at the thing already named */
 const FILLER = new Set(words('project app research study poster paper thing game system tool data experiment work model'));
 

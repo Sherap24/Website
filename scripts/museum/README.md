@@ -11,6 +11,7 @@ has to show them, which is why a phone can.
 | `edges.py` | Keeps grain off the cut edges and the thin faces of the arches, for the two scripts around it |
 | `encode.py` | Evens out the brightness and writes `public/museum/rooms`: shapes (`.bin`), light (`.webp`), the oak floor and the lawn |
 | `run.mjs` | Runs all four |
+| `pictures.ts` | Makes `public/museum/wall`, the museum's own copies of the pictures: `npm run museum:pictures` after adding or swapping one |
 
 Run it again after changing a room's name or colour, adding or removing a work, or swapping a picture for one of a
 different shape. Text, links, door plates, the two boards, the
@@ -18,6 +19,9 @@ map and pictures of the same shape need nothing: the site draws those itself.
 
 Rooms, doors and the paths between them are in `src/components/museum/plan.ts`. The map, the walk, the boards and the
 model all read that file, so a door moved there moves everywhere.
+
+Two degrees is a dark room. Its four kinds of light are saved apart from each other, as four grey pictures in one, and
+`src/components/museum/darkroom.ts` mixes and colours them. The LED strips can change colour without a rebuild.
 
 ```bash
 python3 -m venv ~/museum && ~/museum/bin/pip install bpy pillow numpy   # Blender as a Python package

@@ -18,6 +18,8 @@ export type Piece = {
   at: Point;
   faces: number;
   size: [width: number, height: number];
+  /** Lies on a table: how far down you look at it, in radians */
+  down?: number;
   /** What to call it on the arrows */
   name: string;
 };
@@ -75,8 +77,19 @@ export const lanterns: Record<string, Area & { top: number; floor: number; wall:
   projects: { x: [3.2, 8], z: [-10.8, -12.5], top: 8.2, floor: 0, wall: -19.2 },
   work: { x: [-9.4, -4.6], z: [-16.8, -18], top: 8.2, floor: UP, wall: -22.6 },
   off: { x: [4.6, 9.4], z: [-16.8, -18], top: 8.2, floor: UP, wall: -22.6 },
-  degrees: { x: [-1.2, 1.2], z: [-22.8, -25], top: 8.2, floor: UP, wall: -27.4 },
 };
+
+/**
+ * Two degrees has no window. What light there is comes from strips along its walls, in two lines: one under the
+ * ceiling, one along the panelling. Each runs from a to b with the room on its left.
+ */
+export const DARK_ROOM = { top: UP + 3.62, rail: UP + 0.93, in: 0.1, lines: [[-3.2, -21.4, -3.2, -27.4], [-3.2, -27.4, 3.2, -27.4], [3.2, -27.4, 3.2, -21.4]] as [number, number, number, number][] };
+/** The magician's table: the middle of its top, and how big that is */
+export const TABLE = { at: [0, UP + 0.82, -25.15] as Point, size: [2.1, 1.24] as [number, number], board: 0.98 };
+/** Hangs in front of the arch to Two degrees */
+export const CURTAIN = { at: [0, UP, -20.86] as Point, width: 2.56, height: 3.42 };
+/** Where the two cards float, over their stand */
+export const CARDS: Point = [-2.05, UP + 1.62, -26.05];
 
 /** The oak, in rectangles: west, east, south, north. Doorways are part of the room you come from. */
 export const oak: Record<string, { y: number; parts: [number, number, number, number][] }> = {
@@ -91,6 +104,9 @@ export const oak: Record<string, { y: number; parts: [number, number, number, nu
 
 /** The goal on the lawn: its middle, on the grass, and how big it is. It faces -x. */
 export const GOAL = { at: [15, 0, 8] as Point, width: 5, height: 2.1, spot: [9, 0, 8] as Point };
+
+/** Where the glass case stands on the front desk: the middle of it */
+export const CASE: Point = [-3.85, 1.42, -8.15];
 
 const deg = (d: number) => (d * Math.PI) / 180;
 const [NORTH, WEST, EAST, SOUTH] = [0, deg(90), deg(-90), Math.PI];
@@ -115,6 +131,31 @@ const guitar: Exhibit = {
   text: 'Six strings, all in tune. Touch one and it plays out loud.',
 };
 
+/** Glass, on the front desk, with a gold ball in it: see Case.tsx */
+const showcase: Exhibit = {
+  kind: 'plaque',
+  words: '',
+  title: 'The locked case',
+  text: 'Four of my numbers open it. They are all written on the walls.',
+  aside: true,
+};
+
+/** On the magician's table: see Chess.tsx */
+const chess: Exhibit = {
+  kind: 'plaque',
+  words: '',
+  title: 'Lose the queen',
+  text: 'Three chess puzzles, and the same trick wins all of them.',
+};
+
+/** Two playing cards, face down: see Cards.tsx */
+const cards: Exhibit = {
+  kind: 'plaque',
+  words: '',
+  title: 'Pick a card',
+  text: 'Each one is a degree. Touch the one I chose.',
+};
+
 const farewell: Exhibit = {
   kind: 'plaque',
   words: "Let's talk",
@@ -137,6 +178,7 @@ const spots: Record<string, Spot[]> = {
     spot(-9, 2.12, -11.75, WEST, 1.4, 1.65),
     spot(-2.2, 2.12, -14, EAST, 2.7, 2.1),
     spot(-2.2, 2.12, -11.75, EAST, 1.4, 1.65),
+    spot(-3.25, 2.12, -10.4, SOUTH, 1.45, 1.2),
   ],
   projects: [
     spot(5.6, 1.98, -19.2 + 0.24, NORTH, 3, 2),
@@ -146,25 +188,32 @@ const spots: Record<string, Spot[]> = {
   trophies: [
     spot(-2.24, UP + 2.05, -21, NORTH, 1.8, 1.8),
     spot(-3.4, UP + 2.0, -20.25, WEST, 1.05, 1.45),
-    spot(3.4, UP + 2.0, -20.25, EAST, 1.2, 0.85),
+    spot(3.4, UP + 2.0, -20.25, EAST, 1.2, 1.2),
   ],
   work: [
-    spot(-10.2, UP + 1.75, -16.85, WEST, 0.95, 0.72),
+    spot(-10.2, UP + 1.8, -16.87, WEST, 0.95, 0.72),
     spot(-10.2, UP + 1.75, -20.95, WEST, 1.9, 0.95),
     spot(-9.1, UP + 2.02, -22.6, NORTH, 1.75, 1.7),
     spot(-7, UP + 2.02, -22.6, NORTH, 1.55, 1.7),
     spot(-5, UP + 2.02, -22.6, NORTH, 1.4, 1.7),
-    spot(-3.8, UP + 2.02, -21.15, EAST, 1.3, 1.5),
+    spot(-3.8, UP + 2.02, -21.8, EAST, 1.1, 1.5),
+    spot(-3.8, UP + 2.02, -20.42, EAST, 1.08, 1.5),
+    spot(-9.3, UP + 2.02, -16.2, SOUTH, 1.4, 1.4),
   ],
   off: [
     spot(5, UP + 2.05, -22.6, NORTH, 1.5, 1.9),
     spot(7, UP + 2.05, -22.6, NORTH, 1.5, 1.9),
     spot(9, UP + 2.05, -22.6, NORTH, 1.5, 1.9),
+    spot(3.8, UP + 2.05, -20.42, WEST, 1.06, 1.65),
+    spot(3.8, UP + 2.05, -21.8, WEST, 1.1, 1.65),
+    spot(4.75, UP + 2.05, -16.2, SOUTH, 1.2, 1.75),
   ],
   degrees: [
-    spot(0, UP + 2.12, -27.4, NORTH, 1.45, 2.05),
-    spot(-3.2, UP + 1.95, -23.3, WEST, 2.5, 1.35),
-    spot(3.2, UP + 2.05, -23.3, EAST, 1.5, 1.9),
+    spot(0, UP + 2.02, -27.4, NORTH, 1.35, 1.8),
+    spot(-3.2, UP + 1.95, -23.5, WEST, 2.3, 1.35),
+    spot(3.2, UP + 2.1, -23.3, EAST, 1.25, 1.95),
+    spot(3.2, UP + 1.95, -25.6, EAST, 1.9, 0.5),
+    spot(-2.28, UP + 2.02, -21.4, SOUTH, 1.1, 1.6),
   ],
 };
 
@@ -211,12 +260,13 @@ const bases: Base[] = [
     name: 'Hall',
     short: 'Hall',
     floor: 1,
-    says: "Welcome in, I'm Asahi. Research is left, Projects right, and the rest of me is up the stairs.",
+    says: "Welcome in, I'm Asahi. See the gold ball on my desk? Four of my numbers open its case.",
     at: [0, 0, -3.4],
     tall: [0, 0, -1],
     front: NORTH,
     pieces: [
       { id: 'striker', exhibit: striker, at: [3.1, 1.65, -9], faces: NORTH, size: [1.55, 2.1], name: 'the striker' },
+      { id: 'case', exhibit: showcase, at: CASE, faces: deg(8), size: [0.62, 0.62], name: 'the locked case' },
       { id: 'farewell', exhibit: farewell, at: [4.5, 2.05, 0], faces: SOUTH, size: [2.8, 1.6], name: "Let's talk" },
     ],
   },
@@ -226,13 +276,19 @@ const bases: Base[] = [
     short: r.short,
     floor: r.floor,
     // At the top of the stairs a phone only shows the door ahead
-    says: r.id === 'trophies' ? `${r.intro} Work and campus is left, Off hours right, Two degrees ahead.` : r.intro,
+    says: { trophies: `${r.intro} Work and campus is left, Off hours right. Behind the curtain: a surprise.`, projects: 'Real museums say do not touch. Here, you shall. All three of these are games.' }[r.id] ?? r.intro,
     ...stands[r.id],
     pieces: [
       ...r.exhibits.map((x, n) => {
         const { at, faces, most } = spots[r.id][n];
         return { id: `${r.id}-${n}`, exhibit: x, at, faces, size: fit(x, most), name: x.kind === 'plaque' && x.words ? x.words : x.title };
       }),
+      ...(r.id === 'degrees'
+        ? [
+            { id: 'chess', exhibit: chess, at: TABLE.at, faces: NORTH, size: [1.16, 1.0] as [number, number], down: deg(54), name: 'the chess puzzles' },
+            { id: 'cards', exhibit: cards, at: CARDS, faces: deg(34), size: [1.45, 1.05] as [number, number], name: 'the cards' },
+          ]
+        : []),
       ...(r.id === 'off' ? [{ id: 'guitar', exhibit: guitar, at: [10.4, UP + 1.25, -18.75] as Point, faces: EAST, size: [1.7, 1.3] as [number, number], name: 'the guitar' }] : []),
     ],
   })),

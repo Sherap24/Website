@@ -48,7 +48,12 @@ export const stats = {
   },
 
   /** Source: Jutsunami README and demo recording */
-  jutsunami: { moves: 6, fps: 6 },
+  jutsunami: {
+    moves: 6,
+    fps: 6,
+    /** Source: Jutsunami-Online/CLOUDFLARE.md, December 2026. 300 matches ran on one computer, not on Cloudflare. */
+    online: { matchesAtOnce: 300, matchesPerDay: 'About 4,000', reconnectSeconds: 45 },
+  },
 
   /** Source: the construction poster and rula-worker-activity/TASKS_WEEK8.md */
   construction: {

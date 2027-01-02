@@ -6,14 +6,23 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Side } from './ball';
 import { Ask } from './Ask';
+import { Case } from './Case';
+import { Chess } from './Chess';
+import type { Match } from './chess';
+import { Demo } from './Demo';
 import { Ball, FloorMap, markYou } from './FloorMap';
+import type { GameState } from './games';
+import { LOCKS, isOpen, lockFor } from './lock';
 import { LINES, START, nextFor, recall, remember, worksHit, type Visit } from './pass';
 import { pieceById, route, stops, type Piece } from './plan';
 import type { Cover, Gait, MuseumScene, Pose } from './scene';
+import { PUZZLES } from './puzzles';
 import { CHORDS, STRINGS, sound } from './sound';
 
 const OUTSIDE: Pose = { at: 'front', yaw: 0 };
 const KICKS = 3;
+/** The number 7 shirt, which has its own sound */
+const SHIRT = 'off-2';
 type Key = 'up' | 'left' | 'right' | 'down';
 type Move = { label: string; to: Pose; gait?: Gait };
 const norm = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -54,12 +63,14 @@ export function Museum() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const plan = useRef<HTMLDialogElement>(null);
   const scene = useRef<MuseumScene | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'none'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'none' | 'failed'>('loading');
   const [pose, setPose] = useState<Pose>(OUTSIDE);
   const [asking, setAsking] = useState(false);
   const [dip, setDip] = useState(false);
   const [quiet, setQuiet] = useState(false);
   const [noise, setNoise] = useState(false);
+  /** Scrolled down to the rest of the page, out of reach of the sound button */
+  const [away, setAway] = useState(false);
   const [paused, setPaused] = useState(false);
   const [visit, setVisit] = useState<Visit>(START);
   /** Back after an earlier visit, and told so once */
@@ -69,6 +80,13 @@ export function Museum() {
   const [busy, setBusy] = useState(false);
   const [shots, setShots] = useState<boolean[]>([]);
   const [report, setReport] = useState(false);
+  const [games, setGames] = useState<Record<string, GameState | null>>({});
+  /** Counts up when the drawing has to start over */
+  const [take, setTake] = useState(0);
+  const [match, setMatch] = useState<Match | null>(null);
+  /** The card that was picked: it is always the first degree */
+  const [card, setCard] = useState<number | null>(null);
+  const [both, setBoth] = useState(false);
   const live = useRef(pose);
   /** The ball says hello the first time you walk in */
   const met = useRef(false);
@@ -115,6 +133,12 @@ export function Museum() {
         await wait(still() ? 0 : 220);
       }
       // Two quick presses: only the last one counts
+      if (live.current === next) {
+        // The music turns as the curtain opens
+        const inside = next.at === 'degrees';
+        if (inside !== (from.at === 'degrees') && !cut) sound.curtain();
+        sound.mood(inside ? 'boss' : 'calm');
+      }
       if (live.current === next) await scene.current?.go(next, cover(Boolean(next.piece)), cut ? 'cut' : gait).catch(() => {});
       setDip(false);
       if (live.current !== next) return;
@@ -136,6 +160,8 @@ export function Museum() {
         met.current = true;
         if (book.current.ball === 'hall' && !still()) void scene.current?.ball.drop();
       }
+      if (next.piece === SHIRT) sound.siu();
+      if (next.piece) void scene.current?.begin(next.piece);
       if (next.piece && !still() && !calm.current) void scene.current?.animate(next.piece);
     },
     [cover, note],
@@ -147,7 +173,7 @@ export function Museum() {
     const start = async () => {
       book.current = recall();
       setVisit(book.current);
-      setBack(book.current.passed.length > 0);
+      if (!take) setBack(book.current.passed.length > 0);
       try {
         if (localStorage.getItem('museum-paused')) setPaused(true);
       } catch {
@@ -174,6 +200,20 @@ export function Museum() {
           },
           onMove: (x, y, z, yaw) => stage.current && markYou(stage.current, x, y, z, yaw),
           onStep: sound.step,
+          onHear: sound.heard,
+          onLost: () => {
+            if (off) return;
+            setGames({});
+            setTake((n) => n + 1);
+          },
+          onGame: (piece, s) => setGames((all) => ({ ...all, [piece]: s })),
+          onChess: (m) => {
+            setMatch(m);
+            const { id } = PUZZLES[m.puzzle];
+            if (m.step !== 2 || book.current.solved.includes(id)) return;
+            note({ solved: [...book.current.solved, id] });
+            made?.chess()?.trophies(book.current.solved);
+          },
         });
         // Left while it was loading
         if (off) return built.dispose();
@@ -182,24 +222,37 @@ export function Museum() {
         made.resize({ right: 0, bottom: 0 });
         made.ball.colour(book.current.passed.length);
         made.ball.rest(book.current.ball);
+        made.showcase.numbers(book.current.got);
+        if (isOpen(book.current.got)) {
+          made.showcase.open(true);
+          made.ball.gold(true);
+        }
         made.live(!still());
-        await made.go(live.current, { right: 0, bottom: 0 }, 'cut');
+        made.rest.then(() => made?.chess()?.trophies(book.current.solved)).catch(() => {});
+        await made.go(live.current, cover(Boolean(live.current.piece)), 'cut');
+        if (live.current.piece) void made.begin(live.current.piece);
         if (!off) setState('ready');
       } catch {
-        // No WebGL: the same collection hangs further down the page
-        if (!off) setState('none');
+        // No WebGL, or the rooms never arrived: the same collection hangs further down the page
+        if (!off) setState(document.createElement('canvas').getContext('webgl2') ? 'failed' : 'none');
       }
     };
     start();
     const watch = new ResizeObserver(() => made?.resize(cover(Boolean(live.current.piece))));
-    if (stage.current) watch.observe(stage.current);
+    const inSight = new IntersectionObserver(([e]) => setAway(!e.isIntersecting));
+    if (stage.current) {
+      watch.observe(stage.current);
+      inSight.observe(stage.current);
+    }
     return () => {
       off = true;
+      sound.music(false);
+      inSight.disconnect();
       watch.disconnect();
       made?.dispose();
       scene.current = null;
     };
-  }, [cover]);
+  }, [cover, note, take]);
 
   /* ── What the arrows do from here ── */
 
@@ -231,7 +284,7 @@ export function Museum() {
           up: facing?.piece
             ? { label: `Step up to ${facing.name}`, to: { ...pose, piece: facing.piece } }
             : facing?.way
-              ? { label: `${facing.way.to === 'trophies' && pose.at === 'hall' ? 'Climb' : 'Walk'} to ${facing.name}`, to: { at: facing.way.to, yaw: facing.way.arrive } }
+              ? { label: facing.way.to === 'degrees' ? 'Open the curtain' : `${facing.way.to === 'trophies' && pose.at === 'hall' ? 'Climb' : 'Walk'} to ${facing.name}`, to: { at: facing.way.to, yaw: facing.way.arrive } }
               : undefined,
           left: turn(-1),
           right: turn(1),
@@ -244,9 +297,15 @@ export function Museum() {
     go(move.to, move.gait);
   };
   /** Picked from a map or a board: walk next door, or be there */
-  const visitRoom = (id: string) => {
+  const visitRoom = async (id: string) => {
     plan.current?.close();
     setAsking(false);
+    // The first time, everyone gets to open the curtain
+    if (id === 'degrees' && !book.current.seen.includes(id) && !still() && !near(pose.at, id)) {
+      await go({ at: 'trophies', yaw: front('trophies') }, 'cut');
+      if (live.current.at !== 'trophies') return;
+      return void go({ at: id, yaw: front(id) });
+    }
     if (id === pose.at) return void go({ at: id, yaw: front(id) });
     go({ at: id, yaw: front(id) }, near(pose.at, id) ? 'walk' : 'cut');
   };
@@ -321,6 +380,9 @@ export function Museum() {
     picked.current = (what) => {
       if (what === 'guide') return setAsking(true);
       if (what === 'ball') return void (pose.at === 'garden' ? shoot('middle') : kick());
+      if (what.startsWith('wizard:')) return (sound.heard('knock'), scene.current?.poke(Number(what.slice(7))));
+      if (what.startsWith('card:') && pose.piece === 'cards') return choose(Number(what.slice(5)));
+      if (what.startsWith('card:')) what = 'cards';
       if (what.startsWith('aim:')) return void shoot(what.slice(4) as Side);
       setAsking(false);
       if (what.startsWith('go:')) return visitRoom(what.slice(3));
@@ -333,9 +395,46 @@ export function Museum() {
     };
   });
 
+  /* ── Pick a card ── */
+
+  const choose = (i: number) => {
+    sound.heard('throw');
+    scene.current?.flip(i, card === null);
+    if (card === null) setCard(i);
+    else if (i !== card) setBoth(true);
+  };
+
+  /* ── The locked case ── */
+
+  const unlocked = isOpen(visit.got);
+  const gotNumber = (id: string) => {
+    const got = [...visit.got, id];
+    note({ got });
+    scene.current?.showcase.numbers(got);
+    if (!isOpen(got)) return sound.right();
+    sound.opened();
+    scene.current?.showcase.open(still());
+    scene.current?.ball.gold(true);
+  };
+  /** To a work, from wherever you are */
+  const visitWork = async (id: string) => {
+    const home = Object.values(stops).find((s) => s.pieces.some((p) => p.id === id))!.id;
+    const pose = { at: home, yaw: yawTo(pieceById(id)!, home) };
+    setAsking(false);
+    if (live.current.at !== home) await go(pose, near(live.current.at, home) ? 'walk' : 'cut');
+    // Somewhere else by now: the visitor changed their mind on the way
+    if (live.current.at === home) go({ ...pose, piece: id });
+  };
+  const walkIn = (loud: boolean) => {
+    sound.hushed = !loud;
+    setNoise(loud);
+    press(moves.up);
+  };
+
   useEffect(() => {
     sound.on = noise;
-  }, [noise]);
+    sound.music(noise && !away);
+  }, [noise, away]);
   useEffect(() => {
     calm.current = paused;
     if (state === 'ready') scene.current?.live(!paused && !still());
@@ -428,6 +527,8 @@ export function Museum() {
       return { says: `${last ? 'Goal.' : 'Saved. By cardboard.'} ${shots.length < KICKS ? `${shots.length} of ${KICKS} taken.` : ''}`, aim: shots.length < KICKS };
     }
     if (kicked) return { says: kicked.line ?? 'Off it goes, through the left arch.', follow: kicked.to };
+    if (pose.at === 'hall' && !unlocked && !back && !visit.done)
+      return { says: visit.got.length > 1 ? `${visit.got.length} of the ${LOCKS.length} numbers are in. The gold ball is getting nervous.` : stop.says, unlock: true };
     if (pose.at === 'hall' && visit.done) return { says: back ? 'Welcome back. Fancy another round?' : stop.says };
     if (back && pose.at === 'hall' && visit.ball !== 'hall') return { says: `Welcome back. The ball is still in ${visit.ball === 'garden' ? 'the garden' : name(visit.ball)}.`, follow: visit.ball };
     return { says: stop.says, follow: visit.done ? undefined : visit.ball };
@@ -455,7 +556,7 @@ export function Museum() {
   return (
     <section ref={stage} tabIndex={-1} className="stage on-white" aria-label="Walk-through museum" onKeyDown={onKeyDown} data-state={state} data-at={pose.at} data-piece={piece ? '' : undefined} data-report={report || undefined}>
       <Image src="/museum/front.jpg" alt="" fill preload sizes="100vw" className="object-cover object-[50%_40%]" />
-      <canvas ref={canvas} className="stage-canvas" aria-hidden onPointerDown={() => stage.current?.focus({ preventScroll: true })} />
+      <canvas key={take} ref={canvas} className="stage-canvas" aria-hidden onPointerDown={() => stage.current?.focus({ preventScroll: true })} />
       <div className="stage-dip" data-on={dip || undefined} />
 
       <p className="sr-only" aria-live="polite">
@@ -466,11 +567,48 @@ export function Museum() {
       {piece && !asking && (
         <section className="sheet on-white" aria-labelledby="piece-title" key={piece.id}>
           <h2 id="piece-title" className="statement">
-            {piece.exhibit.title}
+            {piece.id === 'case' && unlocked ? "It's open" : piece.exhibit.title}
           </h2>
           {piece.exhibit.date && <p className="ui mt-2">{piece.exhibit.date}</p>}
-          <p className="mt-3">{piece.exhibit.text}</p>
+          {piece.exhibit.kind === 'picture' && piece.exhibit.plays && <Demo play={piece.exhibit.plays} state={games[piece.id]} act={(what, n) => scene.current?.act(piece.id, what, n)} retry={() => {
+            setGames(({ [piece.id]: _, ...rest }) => rest);
+            void scene.current?.begin(piece.id);
+          }} />}
+          {piece.id !== 'case' && piece.id !== 'chess' && <p className="mt-3">{piece.exhibit.text}</p>}
           {piece.id === 'guitar' && <Guitar />}
+          {piece.id === 'chess' && match && <Chess match={match} solved={visit.solved} board={() => scene.current?.chess()} />}
+          {piece.id === 'cards' && (
+            <>
+              <p className="mt-3" aria-live="polite">
+                {card === null ? 'Go on. I will know which one you take.' : both ? 'And mathematics. Trick question: I took both.' : 'Computer science, with a concentration in AI. I knew it. Now look at the other one.'}
+              </p>
+              {!both && (
+                <p className="mt-4 flex flex-wrap gap-3">
+                  {[0, 1].filter((i) => i !== card).map((i) => (
+                    <button key={i} type="button" className="btn btn-small" onClick={() => choose(i)}>
+                      {card === null ? (i ? 'The right one' : 'The left one') : 'Turn the other one'}
+                    </button>
+                  ))}
+                </p>
+              )}
+            </>
+          )}
+          {piece.id === SHIRT && (
+            <p className="mt-4">
+              <button type="button" className="btn btn-small" onClick={() => sound.siu(true)}>
+                Again (plays sound)
+              </button>
+            </p>
+          )}
+          {piece.id === 'case' && <Case got={visit.got} onGot={gotNumber} onShow={visitWork} onBall={() => go({ at: visit.ball, yaw: front(visit.ball) }, near(pose.at, visit.ball) || pose.at === visit.ball ? 'walk' : 'cut')} />}
+          {lockFor(piece.id, visit.got) && (
+            <p className="lock-hint ui">
+              One of the numbers here helps open the locked case in the hall.{' '}
+              <button type="button" className="text-button ui" onClick={() => visitWork('case')}>
+                Try it
+              </button>
+            </p>
+          )}
           <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
             {piece.exhibit.href && (
               <Link href={piece.exhibit.href} className="btn">
@@ -527,7 +665,9 @@ export function Museum() {
           <p className="lead mt-3">
             {state === 'none'
               ? "Your browser can't draw the rooms, but the whole collection is on one wall just below."
-              : 'Two floors of research, projects, trophies and home, with me as your guide. There is a ball waiting in the hall.'}
+              : state === 'failed'
+                ? "The rooms didn't load. That is usually the connection."
+                : 'Two floors of research, projects, trophies and home, with me as your guide. There is a gold ball locked up in the hall, and four of my numbers let it out.'}
           </p>
           <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             {state === 'none' ? (
@@ -535,8 +675,21 @@ export function Museum() {
                 See the collection
               </a>
             ) : (
-              <button type="button" className="btn" onClick={() => press(moves.up)} disabled={state !== 'ready'}>
-                {state === 'ready' ? 'Walk in' : 'Opening the doors…'}
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  if (state !== 'failed') return walkIn(true);
+                  setState('loading');
+                  setTake((n) => n + 1);
+                }}
+                disabled={state === 'loading'}>
+                {{ ready: 'Walk in with music', failed: 'Try again', loading: 'Opening the doors…' }[state]}
+              </button>
+            )}
+            {state === 'ready' && (
+              <button type="button" className="text-button ui min-h-[2.75rem]" onClick={() => walkIn(false)}>
+                Walk in quietly
               </button>
             )}
             <button type="button" className="text-button ui min-h-[2.75rem]" onClick={() => setAsking(true)}>
@@ -571,8 +724,13 @@ export function Museum() {
                           {talk.follow === 'garden' ? 'Take the penalty' : kicked || back ? `Follow it to ${name(talk.follow)}` : 'Find the ball'}
                         </button>
                       )}
+                      {talk.unlock && (
+                        <button type="button" className="btn btn-small" onClick={() => visitWork('case')}>
+                          Open the case
+                        </button>
+                      )}
                       {ballHere && !kicked && (
-                        <button type="button" className="btn btn-small" onClick={kick} aria-disabled={busy || undefined}>
+                        <button type="button" className={talk.unlock ? 'text-button ui' : 'btn btn-small'} onClick={kick} aria-disabled={busy || undefined}>
                           Kick the ball
                         </button>
                       )}
@@ -630,7 +788,10 @@ export function Museum() {
                   </span>
                 )}
                 {button('up', 0)}
-                <button type="button" className="steps-sound" aria-pressed={noise} aria-label="Sound" onClick={() => setNoise(!noise)}>
+                <button type="button" className="steps-sound" aria-pressed={noise} aria-label="Music and sound" onClick={() => {
+                    sound.hushed = noise;
+                    setNoise(!noise);
+                  }}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M4 9.5V14.5H7.5L12 18.5V5.5L7.5 9.5Z" fill="currentColor" />
                     <path d={noise ? 'M15.5 9.2a4 4 0 0 1 0 5.6M18 6.5a8 8 0 0 1 0 11' : 'M16 9.5L21 14.5M21 9.5L16 14.5'} />
