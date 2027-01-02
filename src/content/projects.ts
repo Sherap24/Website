@@ -5,7 +5,10 @@ const gh = (repo: string) => `https://github.com/Sherap24/${repo}`;
 export const JUTSUNAMI_ONLINE = 'https://jutsunami.playa.workers.dev/';
 /** Opens the game's own demo straight away. It never asks for a camera. */
 export const JUTSUNAMI_DEMO = `${JUTSUNAMI_ONLINE}?demo=1`;
+export const JUTSUNAMI_ONLINE_CODE = gh('Jutsunami-Online');
 const blob = (repo: string, path: string) => `${gh(repo)}/blob/main/${path}`;
+
+export const MCP_QUESTIONS = blob('NotADegen', 'docs/mcp_server.md#test-questions');
 
 /**
  * Projects, shown in `order`. Every number must trace to a file in the project's own repository.
@@ -217,7 +220,7 @@ export const projects: ProjectEntry[] = [
     role: 'Solo project, built with AI coding agents. Commits authored by Claude are labeled in the history; version 1.0 was merged as one combined commit.',
     repo: gh('NotADegen'),
     actions: [
-      { label: 'MCP evaluation', href: blob('NotADegen', 'docs/mcp_server.md#test-questions') },
+      { label: 'MCP evaluation', href: MCP_QUESTIONS },
       { label: 'Live forecasts', href: '/notadegen/live' },
       { label: 'Play the forecast games', href: '/notadegen' },
     ],
@@ -279,10 +282,10 @@ export const projects: ProjectEntry[] = [
     ],
     decisions: [
       "It stops instead of sending me a bill. A coding agent's first hosting plan looked good on paper: use the free allowance, carry on with credits, and alert me afterwards. I could have been asleep while the bill grew, so I turned it down. The game runs on a plan that shuts off at its daily limit. The cost: on a very busy day, duels with friends pause until the limit resets, and you get the bot.",
+      "A test user talked me into live video. I had left it out because of the risk of indecency and of children seeing it. But without it the game was easier to build and no fun to come back to. So it's in, with guard rails: it only works between two friends with a private link, it's off until you turn it on, and it has no sound. Matching strangers would need age checks, reporting and moderation first.",
       'The server keeps the score. A browser can only say "I made this sign", never "I won". The cost: a modified browser can still fake a sign, so I don\'t run rankings or prizes.',
       'Your hands are read on your own device. The server gets signs, not camera frames, unless you turn on video with a friend and your network blocks the direct call. The cost: a bigger first download, about 11 MB.',
       'Each duel gets its own small server, so a crowded match cannot slow the others down.',
-      'Live video is only between two invited friends. Matching strangers would need age checks, reporting and moderation first.',
     ],
     results: [
       'In a local test, 300 matches ran at the same time and every one finished.',
@@ -305,7 +308,7 @@ export const projects: ProjectEntry[] = [
       result:
         `The game is live. In a local test, ${stats.jutsunami.online.matchesAtOnce} matches ran at once and all finished. By my count the free plan fits about ${stats.jutsunami.online.matchesPerDay.replace('About ', '')} matches a day.`,
     },
-    repo: gh('Jutsunami-Online'),
+    repo: JUTSUNAMI_ONLINE_CODE,
     actions: [
       { label: 'Watch the demo', href: JUTSUNAMI_DEMO },
       { label: 'Play it', href: JUTSUNAMI_ONLINE },

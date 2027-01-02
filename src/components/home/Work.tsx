@@ -4,7 +4,7 @@ import { Playbook, type Play } from '@/components/site/Playbook';
 import { ClonePicture } from '@/components/work/ClonePicture';
 import { MatchPicture } from '@/components/work/MatchPicture';
 import { ShotPicture } from '@/components/work/ShotPicture';
-import { getProject, JUTSUNAMI_DEMO, JUTSUNAMI_ONLINE } from '@/content/projects';
+import { getProject, JUTSUNAMI_DEMO, JUTSUNAMI_ONLINE, JUTSUNAMI_ONLINE_CODE, MCP_QUESTIONS } from '@/content/projects';
 import { stats } from '@/content/stats';
 
 const { mcp } = stats.notadegen;
@@ -66,12 +66,13 @@ export function Work() {
               NotADegen
             </h3>
             <p className="lead mt-4">
-              Soccer forecasts Claude can look up and cite. My MCP server got {mcp.right} of {mcp.questions} test
-              questions right in one run, including {mcp.refused} it had to refuse.
+              Soccer forecasts Claude can look up and cite. In one run on {mcp.questions} questions I wrote for it, Claude used my
+              read-only MCP server to answer {mcp.answered} correctly, and rightly refused the other {mcp.refused}.
             </p>
             <p className="ui mt-4 max-w-[46ch]">{stack('notadegen')}</p>
             <p className="links ui mt-3">
               <Link href="/projects/notadegen#ask-claude">See it answer</Link>
+              <a href={MCP_QUESTIONS}>The {mcp.questions} questions</a>
               <Link href="/projects/notadegen">Case study</Link>
               <a href="/notadegen/live">Live forecasts</a>
             </p>
@@ -100,6 +101,7 @@ export function Work() {
               <a href={JUTSUNAMI_DEMO}>Watch the demo</a>
               <a href={JUTSUNAMI_ONLINE}>Play it</a>
               <Link href="/projects/jutsunami">Case study</Link>
+              <a href={JUTSUNAMI_ONLINE_CODE}>Code for the online game</a>
             </p>
           </article>
           <article aria-labelledby="work-airball">

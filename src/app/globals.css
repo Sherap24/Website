@@ -283,9 +283,21 @@
 .site-header[data-scroll='down']:not(:focus-within) {
   transform: translateY(-100%);
 }
+.site-nav {
+  column-gap: clamp(0.5rem, 2.4vw, 2rem);
+}
 .site-nav > a:first-child {
   white-space: nowrap;
   margin-right: auto;
+}
+/* The full name stays at every width: it takes two lines before anything else gives way */
+@media (max-width: 479px) {
+  .site-nav > a:first-child {
+    line-height: 1.1;
+  }
+  .surname {
+    display: block;
+  }
 }
 .nav-book {
   border-radius: 999px;
@@ -356,7 +368,15 @@
   display: flex;
   min-height: 3.25rem;
 }
-@media (min-width: 768px) {
+@media (max-width: 359px) {
+  .phone-menu > summary {
+    padding-inline: 0.7rem;
+  }
+  .phone-menu > summary svg {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
   .phone-menu {
     display: none;
   }
@@ -650,6 +670,33 @@
   border-radius: 50% 50% 0 0 / clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 5vw, 5rem) 0 0;
   background: var(--pine);
 }
+/* One link to the work: written on the grass, or beside the résumé on a phone */
+@media (min-width: 768px) {
+  .cover-actions a.cover-jump {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .cover .cover-down {
+    display: none;
+  }
+}
+.cover-down {
+  position: absolute;
+  z-index: 2;
+  left: 2rem;
+  bottom: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--paper);
+  font-size: 1.25rem;
+}
+.cover-down svg {
+  width: 1.1rem;
+  height: 1.5rem;
+}
 /* Behind the name and the player, in front of the hill */
 .cover-play {
   position: absolute;
@@ -695,6 +742,16 @@
   width: 1.5rem;
   height: 2.1rem;
   margin: 0.2rem 0 0 0.4rem;
+}
+/* "Copied" takes up room only once it says something */
+.cover-actions [role='status']:empty {
+  position: absolute;
+}
+/* Three short links share one line, so the player keeps the room below */
+@media (max-width: 389px) {
+  .cover-actions > :not(.btn) {
+    font-size: 0.97rem;
+  }
 }
 @media (min-width: 768px) {
   .ball-note {
@@ -917,20 +974,12 @@
     transform: scaleX(0.22);
   }
 }
-@media (max-width: 919px) {
+/* On phones the word matters more than the picture, so the door goes first */
+@media (max-width: 389px) {
   .museum-door {
-    padding-inline: 0.85rem;
+    padding-inline: 0.8rem;
   }
-  .museum-door span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-@media (max-width: 359px) {
-  .site-nav .museum-door {
+  .museum-door .door {
     display: none;
   }
 }

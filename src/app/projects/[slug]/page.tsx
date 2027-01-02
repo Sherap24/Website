@@ -11,6 +11,7 @@ import { ProjectExhibit, ProjectMedia, projectPlay } from '@/components/work/exh
 import { pageMetadata } from '@/content/pageMetadata';
 import { getAllProjects, getProject } from '@/content/projects';
 import { getResearch } from '@/content/research';
+import { siteData } from '@/content/siteData';
 
 type Params = { slug: string };
 
@@ -101,6 +102,13 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
           <CaseSection id="decisions" title="Three decisions">
             <TextList items={project.decisions.slice(0, 3)} />
+            <p className="ui mt-8">Would you have decided differently?</p>
+            <p className="links ui">
+              <a href={`mailto:${siteData.personal.email}?subject=${encodeURIComponent(`About ${project.title}`)}`}>
+                Email me about {project.title}
+              </a>
+              <a href={siteData.personal.resumePath}>Résumé (PDF)</a>
+            </p>
           </CaseSection>
 
           <div className="on-white mt-14 md:mt-20">
