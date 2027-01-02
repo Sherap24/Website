@@ -294,7 +294,7 @@ export const talk: Note[] = [
     id: 'video-safety',
     asks: "is the video in jutsunami safe | can strangers see me on camera | who can see my webcam | why does jutsunami have video | how do you keep children safe in your game | what stops people showing something bad on camera | do you record the video | does it use my microphone | guard rails on the video chat",
     answer:
-      "Jutsunami Online never pairs you with a stranger: the second seat goes to whoever opens your private link first, so send it only to a friend. The video has no sound, it runs only while both of you have it on, and either of you can stop it at any time. There is no public chat.",
+      "Jutsunami Online never pairs you with a stranger: the second seat goes to whoever opens your private link first, so send it only to a friend. The video has no sound. It starts switched on, with a switch to turn it off before you join, and it stops as soon as either of you turns it off. There is no public chat.",
     links: [{ label: 'Jutsunami', href: '/projects/jutsunami' }],
     about: 'jutsunami',
   },
