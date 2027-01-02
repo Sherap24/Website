@@ -105,7 +105,7 @@ export const siteData = {
       },
       {
         title: "Questioned by an ML engineer",
-        text: "At one of my research posters, a machine learning engineer interrogated me about the decisions behind my model, and I had to defend them on the spot.",
+        text: "At one of my research posters, a machine learning engineer interrogated me about my approach and why I chose the models I did. I walked through my thinking: how I narrowed the options to two or three, then picked one based on my data, how I was training it and what each model trades away.",
       },
       {
         title: "Past, present, future",

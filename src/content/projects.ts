@@ -282,10 +282,10 @@ export const projects: ProjectEntry[] = [
     ],
     decisions: [
       "It stops instead of sending me a bill. A coding agent's first hosting plan looked good on paper: use the free allowance, carry on with credits, and alert me afterwards. I could have been asleep while the bill grew, so I turned it down. The game runs on a plan that shuts off at its daily limit. The cost: on a very busy day, duels with friends pause until the limit resets, and you get the bot.",
+      "A test user talked me into live video. I had left it out because of the risk of indecency and of children seeing it. But without it the game was easier to build and no fun to come back to. So it's in, with guard rails: it only works between two friends with a private link, it's off until you turn it on, and it has no sound. Matching strangers would need age checks, reporting and moderation first.",
       'The server keeps the score. A browser can only say "I made this sign", never "I won". The cost: a modified browser can still fake a sign, so I don\'t run rankings or prizes.',
       'Your hands are read on your own device. The server gets signs, not camera frames, unless you turn on video with a friend and your network blocks the direct call. The cost: a bigger first download, about 11 MB.',
       'Each duel gets its own small server, so a crowded match cannot slow the others down.',
-      'Live video is only between two invited friends. Matching strangers would need age checks, reporting and moderation first.',
     ],
     results: [
       'In a local test, 300 matches ran at the same time and every one finished.',
